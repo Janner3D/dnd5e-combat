@@ -77,7 +77,7 @@ export async function onRegionCreated(region) {
     await repairSaveAbility(message);
     const usage = readUsage(message);
     const activity = message.getAssociatedActivity?.({ scaled: true });
-    if ( activity?.item?.type === "spell" && identifierOf(activity.item).id === "sleep" ) {
+    if ( activity?.item?.type === "spell" && identifierOf(activity.item).id === "sleep" && !contentOf(activity.item).withoutDas ) {
       try {
         const sleeping = await resolveSleep(area, activity, message);
         showTargetsTo(message.author, sleeping);

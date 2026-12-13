@@ -1,7 +1,7 @@
 /** Legacy Sharpshooter / Great Weapon Master. Store the decision on the attack message, never the actor. */
 import { MODULE_ID } from "../../constants.mjs";
 import { powerFeatFor } from "../../core/attack/legacy-weapons.mjs";
-import { identifierOf } from "../../adapter/content/content.mjs";
+import { contentOf, identifierOf } from "../../adapter/content/content.mjs";
 import { timedWait } from "../../adapter/table/dialogs.mjs";
 import { route } from "../router.mjs";
 import { esc } from "../shared.mjs";
@@ -14,7 +14,7 @@ export function choosePowerAttack(config, dialog, message) {
   const activity = config.subject;
   const feat = powerFeatFor(activity, config.attackMode);
   if ( !feat || !config.rolls?.[0] || !message?.data ) return true;
-  const item = Array.from(activity.actor?.items ?? []).find(i => i.type === "feat" && identifierOf(i).id === feat);
+  const item = Array.from(activity.actor?.items ?? []).find(i => i.type === "feat" && identifierOf(i).id === feat && !contentOf(i).withoutDas);
   if ( !item ) return true;
   const chosen = config[MODULE_ID]?.powerAttack;
   if ( chosen === false ) return true;

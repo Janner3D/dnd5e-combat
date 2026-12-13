@@ -7,9 +7,21 @@ import { factsFor, conditionImmunitiesAgainst, creatureTypeOf } from "../../adap
 import { contentOf } from "../../adapter/content/content.mjs";
 import { waitForDice } from "../shared.mjs";
 
+const pending = new Set();
+
 /** Executor-only region path. Resolve once per usage even if two createRegion callbacks are queued. */
 export async function resolveSleep(area, activity, message) {
-  if ( message.getFlag(MODULE_ID, "legacySleep") ) return [];
+  const key = message.uuid ?? message;
+  if ( pending.has(key) || message.getFlag(MODULE_ID, "legacySleep") ) return [];
+  pending.add(key);
+  try {
+    return await applySleep(area, activity, message);
+  } finally {
+    pending.delete(key);
+  }
+}
+
+async function applySleep(area, activity, message) {
   const { item, actor: source } = activity;
   const rule = contentOf(item).entry?.targets?.unaffectedIf;
   const unique = new Map();

@@ -1,14 +1,14 @@
 /**
  * Brique « dégâts bonus » (B2, SPEC §16, écrite en 0.31.0, vérifiée ici) sur deux déclarations de l'inventaire :
  *  - Maître d'armes lourdes (`great-weapon-master`, PHB) : le Guerrier touche le Zombi à l'épée à deux mains (Lourde) →
- *    le jet de dégâts porte en plus son bonus de maîtrise, du type de l'arme ;
+ *    aucun bonus de maîtrise aux dégâts selon les règles 2014.
  *  - Voile spirituel (`spirit-shroud`, Tasha : absent de `dnd-6`) : un item minimal portant cet identifiant et un effet
  *    transféré au Magicien — c'est tout ce que lit la déclaration (`source.hasEffect`) — puis Rayon de givre sur le Zombi à
  *    5 ft → +1d8 nécrotique ; le même tir à 15 ft ne le porte pas.
  * Les jets sont aléatoires : on rejoue jusqu'à toucher.
  */
 export default {
-  name: "dégâts bonus — Maître d'armes lourdes (+ maîtrise), Voile spirituel (+1d8 nécrotique à 10 ft)",
+  name: "dégâts bonus — Maître d'armes lourdes (sans maîtrise aux dégâts), Voile spirituel (+1d8 nécrotique à 10 ft)",
 
   async run(ctx) {
     const warrior = await ctx.token("Guerrier");
@@ -37,11 +37,17 @@ export default {
     };
 
     // --- Maître d'armes lourdes -------------------------------------------------------------------------------------
-    await ctx.ensureItem(warrior, "Compendium.dnd-players-handbook.feats.Item.phbftGreatWeapon");
+    const existing = (await ctx.call("get-actor", { actorId: warrior.actorId })).items?.find(i => i.system?.identifier === "great-weapon-master");
+    if ( existing?.system?.source?.rules === "2024" ) throw new Error("Great Weapon Master requires a legacy fixture.");
+    if ( !existing ) {
+      const feat = { name: "Great Weapon Master", type: "feat", system: { identifier: "great-weapon-master", source: { rules: "2014" } } };
+      const created = await ctx.call("upsert-actor-item", { actorId: warrior.actorId, itemData: feat, match: { path: "system.identifier", value: feat.system.identifier } });
+      const itemId = created.itemId ?? created.id ?? created.item?._id ?? await ctx.itemId(warrior.id, feat.system.identifier);
+      ctx.restore(() => ctx.call("remove-embedded-item", { documentType: "Actor", id: warrior.actorId, itemId }).catch(() => {}));
+    }
     const wPos = await ctx.position(warrior);
     await ctx.call("move-token", { tokenId: zombi.id, x: wPos.x + grid, y: wPos.y, elevation: wPos.elevation });
     const prof = (await ctx.call("get-actor", { actorId: warrior.actorId })).system?.attributes?.prof ?? 2;
-    // Le bonus ne vaut qu'à son tour (`source.onOwnTurn`, content/triggers.mjs) : un combat, au tour du Guerrier.
     const state = async () => { const s = await ctx.combat(); return s.combat ?? s.combats?.[0] ?? s; };
     const current = async () => { const c = await state(); return c.combatants?.find(x => x.id === c.currentCombatantId)?.tokenId ?? null; };
     await ctx.startCombat([warrior, zombi]);
@@ -58,8 +64,8 @@ export default {
     await ctx.call("end-combat", { combatId: ctx.ownCombat }).catch(() => {});
     ctx.ownCombat = null;
     if ( !gwm ) ctx.expect(false, "Maître d'armes lourdes : aucun toucher en 20 essais");
-    else ctx.expect(gwm.formula.split(" | ").slice(1).some(f => f.trim() === String(prof)),
-      `Maître d'armes lourdes : un jet de + ${prof} (bonus de maîtrise) s'ajoute — « ${gwm.formula} »`);
+    else ctx.expect(!gwm.formula.split(" | ").slice(1).some(f => f.trim() === String(prof)),
+      `Maître d'armes lourdes 2014 : aucun bonus de maîtrise aux dégâts — « ${gwm.formula} »`);
 
     // --- Voile spirituel -----------------------------------------------------------------------------------------
     const itemData = {

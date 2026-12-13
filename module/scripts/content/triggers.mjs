@@ -103,16 +103,6 @@ export const TRIGGERS = Object.freeze({
     if: { "activity.isAttack": true, "source.hasEffect": "spirit-shroud", "target.within": { distance: 10, units: "ft" } },
     do: [{ type: "damage", formula: "1d8", damageType: "necrotic" }]
   }],
-  // Grand maître d'armes 2024 (PHB, feats) : un coup porté avec une arme Lourde ajoute le bonus de maîtrise aux
-  // dégâts, du type de l'arme — à son tour seulement : pas une attaque d'opportunité ni une autre attaque faite au tour d'un
-  // autre (`source.onOwnTurn`, comme les dégâts bonus du Barbare). Une attaque en action Bonus faite à son tour le reçoit
-  // encore : le moteur ne distingue pas l'action d'où vient une attaque.
-  "great-weapon-master": [{
-    on: "preDamageRoll",
-    if: { "activity.isAttack": true, "activity.isWeapon": true, "activity.hasProperty": "hvy", "source.onOwnTurn": true },
-    do: [{ type: "damage", formula: "@prof", damageType: "weapon" }]
-  }],
-
   // Zone posée par une activité, rejouée par une sœur : « Créer un nuage » (utilitaire) pose la sphère,
   // « Sauvegarde de début de tour » agit sur qui commence son tour dedans. Deux identifiants pour la même sœur : `dnd5eactivity000`
   // (Manuel des joueurs, SRD jusqu'à dnd5e 6.0) et `pyaS54TcG7kx15V2` (SRD de dnd5e 6.1) — seule celle que l'item porte est retenue.

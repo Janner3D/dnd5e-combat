@@ -264,7 +264,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `thinWall` | 5 | `prismatic-wall`, `wall-of-force`, `wall-of-ice`, `wall-of-stone`, `wind-wall` |
 | `thrownDamage` | 1 | `thrown-weapon-fighting` |
 | `trace` | 6 | `armor-of-agathys`, `blade-ward`, `dispel-evil-and-good`, `flame-blade`, `produce-flame`, `steady-aim` |
-| `triggers` | 238 | `absorb-elements`, `absorption-ioun-stone`, `acid-arrow`, `air-element`, `ancient-might`, `animal-friendship`, … |
+| `triggers` | 237 | `absorb-elements`, `absorption-ioun-stone`, `acid-arrow`, `air-element`, `ancient-might`, `animal-friendship`, … |
 | `turnStartHeal` | 1 | `survivor` |
 | `untypedDamage` | 3 | `freezing-sphere`, `mm-wight-life-drain`, `otilukes-freezing-sphere` |
 | `upkeep` | 1 | `crown-of-madness` |
@@ -353,7 +353,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `preAttackRoll → attackBonus` | 1 | `blade-ward` |
 | `preAttackRoll → consume` | 6 | `distracting-strike`, `feinting-attack`, `guiding-bolt`, `ray-of-enfeeblement`, `steady-aim`, `vicious-mockery` |
 | `preAttackRoll → disadvantage` | 31 | `bestow-curse`, `blur`, `cloak-of-displacement`, `compelled-duel`, `demon-armor-enchanted`, `dispel-evil-and-good`, … |
-| `preDamageRoll → damage` | 25 | `ancient-might`, `bestow-curse`, `booming-blade`, `bracers-of-archery`, `circle-of-mortality`, `divine-fury`, … |
+| `preDamageRoll → damage` | 24 | `ancient-might`, `bestow-curse`, `booming-blade`, `bracers-of-archery`, `circle-of-mortality`, `divine-fury`, … |
 | `savedSave → mark` | 1 | `eyebite` |
 | `savedSave → move` | 1 | `bead-of-force` |
 | `startOfTurn → damage` | 12 | `air-element`, `aura-of-life`, `burnt-othur-fumes`, `earth-element`, `ensnaring-strike`, `fire-element`, … |

@@ -189,7 +189,7 @@ la sélection sans rien jouer.
 | `debogueur` |  | §380 | erreurs regroupées, piste, rapport sans noms |
 | `defenses` |  | §16.46 | Voile défensif, Résistance |
 | `degats-au-deplacement` |  | §594 | Invented Thunder Edge |
-| `degats-bonus` |  | §16 | Maître d'armes lourdes (+ maîtrise), Voile spirituel (+1d8 nécrotique à 10 ft) |
+| `degats-bonus` |  | §16 | Maître d'armes lourdes (sans maîtrise aux dégâts), Voile spirituel (+1d8 nécrotique à 10 ft) |
 | `degats-joueur` | Arène des refus | §507 | arme, Frappe assurée (§507) |
 | `degats-joueurs-au-clic` | Arène des refus | §524 | dégâts au clic pour les joueurs, d'office pour les créatures du MJ (#173) |
 | `deplacement-aleatoire` |  | §497 | Infestation : 1d4 visible, déplacement subi dans la direction tirée, rien si bloqué ou trop lent (§497, brique B17) |

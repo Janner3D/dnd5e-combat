@@ -1,6 +1,6 @@
 import { SHIPPED, REVISED_ONLY } from "../module/scripts/content/index.mjs";
 import { contentOf } from "../module/scripts/adapter/content/content.mjs";
-import { heroicMode } from "../module/scripts/adapter/rolls/heroic.mjs";
+import { hasHeroic, heroicMode } from "../module/scripts/adapter/rolls/heroic.mjs";
 import { MACROS } from "../tools/macros/index.mjs";
 import { describe, expect, it, vi } from "vitest";
 import { cannotReact } from "../module/scripts/core/turn/reaction-loss.mjs";
@@ -10,7 +10,6 @@ import { heavyTooWeak } from "../module/scripts/adapter/effects/conditions.mjs";
 import { costFor } from "../module/scripts/adapter/turn/turn.mjs";
 import { clearSurprise } from "../module/scripts/runtime/health/knockout.mjs";
 import { preferredSummonUuid } from "../module/scripts/adapter/summons/summons.mjs";
-import { hasHeroic } from "../module/scripts/adapter/rolls/heroic.mjs";
 
 describe("Legacy Core 2014 integration", () => {
   it("blocks actions and reactions until the surprised combatant finishes its turn", async () => {
@@ -62,6 +61,15 @@ describe("Legacy shipping boundary", () => {
   });
   it("does not apply a legacy rule to an explicitly revised spell", () => {
     expect(contentOf({ type: "spell", system: { identifier: "shield", source: { rules: "2024" } } }).entry).toBeNull();
+  });
+  it("deduplicates concurrent Sleep callbacks and releases the lock on failure", async () => {
+    const { resolveSleep } = await import("../module/scripts/runtime/spells/legacy-sleep.mjs");
+    const message = { uuid: "ChatMessage.sleep", getFlag: () => false };
+    const activity = { get item() { throw new Error("missing item"); } };
+    const first = resolveSleep({}, activity, message);
+    await expect(resolveSleep({}, activity, { ...message })).resolves.toEqual([]);
+    await expect(first).rejects.toThrow("missing item");
+    await expect(resolveSleep({}, activity, message)).rejects.toThrow("missing item");
   });
   it("does not distribute revised handbook update tools", () => {
     expect(MACROS.some(m => /phb3-|reparer-effets-phb|reparer-objets/.test(m.file))).toBe(false);

@@ -4,7 +4,7 @@ import { powerFeatFor, twoWeaponEligible } from "../module/scripts/core/attack/l
 import { choosePowerAttack, powerDamage } from "../module/scripts/runtime/attack/power-attack.mjs";
 import { timedWait } from "../module/scripts/adapter/table/dialogs.mjs";
 
-vi.mock("../module/scripts/adapter/content/content.mjs", () => ({ identifierOf: item => item }));
+vi.mock("../module/scripts/adapter/content/content.mjs", () => ({ identifierOf: item => item, contentOf: item => ({ withoutDas: item.disabled }) }));
 vi.mock("../module/scripts/adapter/table/dialogs.mjs", () => ({ timedWait: vi.fn() }));
 vi.mock("../module/scripts/runtime/router.mjs", () => ({ route: vi.fn() }));
 vi.mock("../module/scripts/runtime/shared.mjs", () => ({ esc: s => s }));
@@ -14,6 +14,13 @@ const weapon = (category, properties=[], value="melee", classification="weapon",
   item: { type: "weapon", system: { type: { value: category }, properties: new Set(properties), proficiencyMultiplier } },
   actor: { items: ["sharpshooter", "great-weapon-master"].map(id => ({ type: "feat", id, name: id })) },
   rollAttack: vi.fn()
+});
+
+it("ignores an opted-out or revised feat", () => {
+  const subject = weapon("martialR", [], "ranged");
+  subject.actor.items[0].disabled = true;
+  expect(choosePowerAttack({ subject, rolls: [{}] }, {}, { data: {} })).toBe(true);
+  expect(timedWait).not.toHaveBeenCalled();
 });
 
 afterEach(() => { vi.resetAllMocks(); vi.unstubAllGlobals(); });

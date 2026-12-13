@@ -30,6 +30,12 @@ Development build derived from Darshyne Core 5db40ce5. This fork targets the 201
 
 ## Verification
 
-Run `npm ci`, `npm run packs`, `npm run reference`, `npm test`, `npm run lint` and `git diff --check`. The module has been exercised offline. No live multiplayer acceptance or migration has been performed.
+Run `npm ci`, `npm run packs`, `npm run reference`, `npm test`, `npm run lint` and `git diff --check`. The following checks ran in a fresh local Foundry 14.370 world on dnd5e 6.1.2 with Core alone, a GM and a separate player owning a linked NPC. No campaign migration was tested.
+
+- The GM saw Core decline Modern rules. Both clients reported active Core in Legacy mode, shared the same scene and synchronized the player's token movement.
+- Surprise blocked the action check and cleared on both clients at the end of the first turn.
+- Player-initiated native attack rolls exercised the choice dialog and automated damage. Legacy Sharpshooter applied −5 and +10 once. An explicitly revised feat gave no choice or bonus. A powered Great Weapon Master hit reduced HP from 50 to 29, then a declined critical hit reduced it to 13. Neither added proficiency damage.
+- Direct calls to the contest resolver with automatic defense selection produced opposed rolls and both outcomes. Concurrent calls to the Sleep resolver on one chat message produced one HP pool and one 60-second effect. One point of damage woke the target on both clients.
+- These resolver checks did not cover manual defense selection or template placement. The remaining scenarios above, additional players, companion modules and network interruptions still need separate acceptance testing.
 
 Rules reference: [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014), especially [Combat](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat), [Using Ability Scores](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/using-ability-scores) and [Conditions](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/appendix-a-conditions).
