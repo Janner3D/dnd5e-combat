@@ -2,7 +2,7 @@
 
 > Généré par `npm run reference` (`tools/reference.mjs`) : ne pas modifier à la main. `npm test` échoue si cette page n'est plus à jour.
 
-399 fonctions dans 36 groupes, relevées sur l'objet réel du module chargé. La description est le
+396 fonctions dans 35 groupes, relevées sur l'objet réel du module chargé. La description est le
 commentaire de la fonction dans le code (début seulement) ; le fichier est relatif à `module/scripts/`. Les valeurs non
 fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de test du connecteur, MJ seulement.
 
@@ -112,7 +112,7 @@ fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de t
 | Chemin | Signature | Fichier | Description |
 |---|---|---|---|
 | `api.content.aliases` | `()` | `content/index.mjs` | Registered aliases: `{ source: { foreign identifier: engine identifier } }`. |
-| `api.content.builtin` | _données (1160 clés)_ |  |  |
+| `api.content.builtin` | _données (895 clés)_ |  |  |
 | `api.content.facts` | _liste (101)_ |  |  |
 | `api.content.identifierOf` | `(item)` | `adapter/content/content.mjs` | L'identifiant sous lequel un item est reconnu, et d'où il vient. §19.9 : un item premium sans identifiant (Ravenloft) en reçoit un à sa création sur une fiche — dnd5e 6 l'écrit d'après le nom (documents/item.mjs:1146, `… |
 | `api.content.inspect` | `(actor)` | `adapter/content/content.mjs` | Pour l'inspection en jeu : ce que chaque item d'un acteur déclare, et d'où. |
@@ -135,7 +135,7 @@ fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de t
 | `api.content.register` | `(source, table, { sources={}, aliases={} }={})` | `runtime/content/content.mjs` | Enregistre la table de contenu d'un autre module (voir l'en-tête). Validée entrée par entrée comme le contenu livré. @param {string} source L'id du module qui l'apporte. @param {Record<string, object>} table `{ identifi… |
 | `api.content.registered` | `()` | `content/index.mjs` | Ce qui est enregistré : `{ source: [identifiants] }`. |
 | `api.content.set` | `(identifier, entry)` | `adapter/content/content.mjs` | Écrit (ou retire, avec `null`) l'entrée d'un identifiant dans la surcouche du monde. MJ uniquement. |
-| `api.content.shipped` | _données (1160 clés)_ |  |  |
+| `api.content.shipped` | _données (895 clés)_ |  |  |
 | `api.content.sources` | `()` | `content/index.mjs` | Les sources enregistrées : `{ source: { id de document: identifiant } }`. |
 | `api.content.textFingerprint` | `(item)` | `adapter/content/reading.mjs` | The fingerprint of the text a reading of this item would be made from — to tell, without reading anything, that the text a stored draft came from has changed since. "" for an item without text. @param {Item} item @retur… |
 | `api.content.unregister` | `(source)` | `content/index.mjs` | Retire la table d'un module (et ses sources, §277). @returns {boolean} Si elle était enregistrée. |
@@ -242,17 +242,9 @@ fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de t
 
 | Chemin | Signature | Fichier | Description |
 |---|---|---|---|
-| `api.heroic.has` | `(actor)` | `adapter/rolls/heroic.mjs` | Le personnage joueur a-t-il l'Inspiration héroïque ? |
+| `api.heroic.has` | `()` | `adapter/rolls/heroic.mjs` | Le personnage joueur a-t-il l'Inspiration héroïque ? |
 | `api.heroic.mode` | `()` | `adapter/rolls/heroic.mjs` | Le réglage de ce client : « on », « failure » ou « off » (« on » s'il n'est pas lisible). |
 | `api.heroic.set` | `(actor, on)` | `dnd5e-combat.mjs` | MJ : donne (`on` vrai) ou retire l'Inspiration héroïque d'un personnage joueur, avec une carte de chat → vrai si elle a changé. |
-
-## `api.mastery`
-
-| Chemin | Signature | Fichier | Description |
-|---|---|---|---|
-| `api.mastery.judge` | `(actor, keys)` | `ui/mastery.mjs` | Juge un choix de bottes (`keys` : identifiants d'arme) pour l'acteur, sans rien écrire → `{ ok, reason, slots, removed }`. |
-| `api.mastery.open` | `(actor)` | `ui/mastery.mjs` | §222 : ouvre, sur ce client, la fenêtre des bottes d'arme de l'acteur (déjà ouverte : elle passe devant). |
-| `api.mastery.sources` | `(actor)` | `ui/mastery.mjs` | Les sources de bottes d'arme de l'acteur (avancements « Trait » en mode « mastery » de ses classes, sous-classes et dons), lues dans ses items. |
 
 ## `api.mcp`
 
@@ -436,7 +428,7 @@ fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de t
 | Chemin | Signature | Fichier | Description |
 |---|---|---|---|
 | `api.nonLethal.get` | `(actor)` | `adapter/health/knockout.mjs` | Les coups de cet acteur sont-ils non létaux ? |
-| `api.nonLethal.knockedOut` | `(actor)` | `adapter/health/knockout.mjs` | La créature est-elle assommée (Inconsciente à 1 PV par un coup non létal) ? |
+| `api.nonLethal.knockedOut` | `(actor)` | `adapter/health/knockout.mjs` | La créature est-elle assommée (Inconsciente à 0 PV par un coup non létal) ? |
 | `api.nonLethal.set` | `(actor, on)` | `adapter/health/knockout.mjs` | Active ou coupe les coups non létaux de cet acteur. |
 
 ## `api.perf`
@@ -507,7 +499,7 @@ fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de t
 |---|---|---|---|
 | `api.sneak.check` | `()` | `runtime/vision/stealth.mjs` | Règles `bg3` : juge tout de suite la scène affichée (qui entre dans la vue de qui, tests de Discrétion, repérages). À lancer chez le MJ actif. |
 | `api.sneak.is` | `(token)` | `adapter/vision/stealth.mjs` | Le token (ou l'acteur) est-il caché ? |
-| `api.sneak.rules` | `()` | `runtime/vision/stealth.mjs` | Les règles de furtivité du monde (réglage `stealthRules`) : `"2024"`, `"bg3"` ou `"off"` (non gérée, issue #65). |
+| `api.sneak.rules` | `()` | `runtime/vision/stealth.mjs` | Les règles de furtivité du monde (réglage `stealthRules`) : `"2014"`, `"bg3"` ou `"off"` (non gérée, issue #65). |
 | `api.sneak.set` | `(token, on=undefined)` | `runtime/vision/stealth.mjs` | Se cacher ou ne plus l'être (`on` absent : basculer). |
 | `api.sneak.spottedBy` | `(token)` | `adapter/vision/stealth.mjs` | Les tokens qui ont repéré ce token caché (ids, règles BG3). |
 | `api.sneak.toggle` | `(token)` | `runtime/vision/stealth.mjs` | Bascule l'action Furtivité du token (caché ↔ visible), comme le raccourci Alt+C → `{ hidden, … }` (le résultat de `set`). |

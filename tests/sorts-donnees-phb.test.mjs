@@ -5,10 +5,10 @@ import { dataFixPlan, planIsEmpty } from "../module/scripts/core/content/data-fi
 const plan = (ident, system) => dataFixPlan({ system, effects: [] }, CONTENT[ident].dataFixes);
 
 describe("données de sorts du Manuel des joueurs corrigées (dataFixes)", () => {
-  it("Invocation de céleste : la Lumière curative ajoute le modificateur d'incantation", () => {
+  it("Conjure Celestial does not apply revised healing data", () => {
     const id = "ke8eykrnAdAq5nfZ";
     const heal = bonus => ({ activities: { [id]: { _id: id, healing: { number: 4, denomination: "12", bonus } } } });
-    expect(plan("conjure-celestial", heal("")).item).toEqual({ "system.activities.ke8eykrnAdAq5nfZ.healing.bonus": "@mod" });
+    expect(planIsEmpty(plan("conjure-celestial", heal("")))).toBe(true);
     expect(planIsEmpty(plan("conjure-celestial", heal("@mod")))).toBe(true);
     // Un bonus saisi à la main n'est pas écrasé ; un sort d'une autre source (pas cette activité) non plus.
     expect(planIsEmpty(plan("conjure-celestial", heal("5")))).toBe(true);
@@ -40,7 +40,10 @@ describe("données de sorts du Manuel des joueurs corrigées (dataFixes)", () =>
   /** Une activité de sauvegarde à dégâts, comme la donnée la porte : `damage.onSave` et ses parts. */
   const save = (id, onSave) => ({ activities: {
     [id]: { _id: id, type: "save", damage: { onSave, parts: [{ number: 3, denomination: 6 }] } } } });
-  for ( const [ident, id] of [["conjure-animals", "dnd5eactivity100"], ["dream", "dnd5eactivity000"]] ) {
+  it("Conjure Animals does not modify attacks into revised pack damage", () => {
+    expect(planIsEmpty(plan("conjure-animals", save("dnd5eactivity100", "half")))).toBe(true);
+  });
+  for ( const [ident, id] of [["dream", "dnd5eactivity000"]] ) {
     it(`${ident} : aucun dégât sur une sauvegarde réussie`, () => {
       expect(plan(ident, save(id, "half")).item).toEqual({ [`system.activities.${id}.damage.onSave`]: "none" });
       // Déjà juste, réglé à la main sur « full », ou un sort d'une autre source (pas cette activité) : rien ne bouge.

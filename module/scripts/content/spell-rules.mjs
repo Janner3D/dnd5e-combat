@@ -40,11 +40,12 @@ const BESTOW_CURSE = {
 const DANCE_IN_PLACE = Object.freeze(["walk", "fly", "swim", "climb", "burrow"].map(m => ({ key: `system.attributes.movement.${m}`, type: "override", value: 0 })));
 
 export const SPELL_RULES = Object.freeze({
+  "counterspell": { counter: {} },
   // §43.1 : Pétrification — l'effet d'une sauvegarde réussie (Vitesse 0) tombe au début du prochain tour du lanceur.
   // §402 : Discours captivant — « les créatures que vous ou vos compagnons combattez réussissent automatiquement ».
   "enthrall": { saveAutoSuccess: { fighting: true } },
-  // Flétrissement (SRD 5.2) : « une Plante rate automatiquement la sauvegarde ».
-  "blight": { saveAutoFail: { types: ["plant"] } },
+  // Blight: plant creatures save with disadvantage. Noncreature plants are adjudicated separately.
+  "blight": { saveDisadvantageFor: ["plant"], targets: { unaffectedIf: { any: [{ "target.creatureType": "undead" }, { "target.creatureType": "construct" }] } } },
   // §402 : « une Créature artificielle réussit automatiquement » (l’effet sur réussite, Incapable de se déplacer, reste posé).
   "flesh-to-stone": { saveAutoSuccess: { types: ["construct"] }, effectEnds: { sFyjp6wt9bjyIl9W: "casterTurnStart" } },
   // §43.2 — une action met fin à l'effet.
@@ -113,7 +114,7 @@ export const SPELL_RULES = Object.freeze({
   // Secouer un dormeur : « quelqu'un prend une action pour la secouer » — Sommeil (à 1,50 m), Motif hypnotique, Mauvais œil
   // (« Asleep »), Symbole (« Sleeping »).
   // §296 : « chaque créature de votre choix dans la sphère » — les alliés épargnés.
-  "sleep": { actionEnds: { "04Wa4xUzjA31kPno": { by: "other", verb: "wake" } }, zoneAffects: "enemy" },
+  "sleep": { actionEnds: { "status:unconscious": { by: "other", verb: "wake" } } },
   "hypnotic-pattern": { actionEnds: { mjAs8ssQlgp0AQOp: { by: "other", verb: "wake" } } },
   "eyebite": { actionEnds: { "5btX5iwwleMMzkvj": { by: "other", verb: "wake" } }, targets: { unaffectedIf: { "target.hasMark": "eyebite-saved" } } },
   // §91 : Symbole, Discorde — « ses tests de caractéristique s'effectuent avec le Désavantage » (l'effet de la donnée est vide).
@@ -149,7 +150,8 @@ export const SPELL_RULES = Object.freeze({
   "gust-of-wind": { windward: true },
   // §403 : Rayon de lune — « tant qu'elle reste dans la lumière, elle ne peut pas prendre une autre forme » : une transformation lancée
   // depuis le cylindre est refusée (la créature qui en vise une autre dedans : au MJ).
-  "moonbeam": { formLock: true },
+  "moonbeam": { formLock: true, quietPose: true },
+  "cloud-of-daggers": { quietPose: true },
   // §403 : Liberté de mouvement — « la Vitesse de la cible ne peut pas être réduite par la magie » (l'immunité à Paralysé et
   // Entravé, le terrain difficile ignoré : l'effet « Unrestricted Movement » de la donnée). Une réduction déjà posée avant le sort
   // reste ; « 1,50 m de déplacement pour échapper à une empoignade » : au MJ.
@@ -194,7 +196,7 @@ export const SPELL_RULES = Object.freeze({
   // action pour un test de Force (Athlétisme) contre votre DD ». Les 2d4 de feu de la donnée sont ceux d'une toile qui brûle : pas
   // lancés au rejeu (la combustion reste au MJ). Zone légèrement obscurcie : non reprise.
   "web": {
-    difficultTerrain: { types: ["webs"] },
+    quietPose: true, difficultTerrain: { types: ["webs"] },
     noDamage: ["dnd5eactivity000"],
     triggers: [{ on: ["enter", "turnStart"], do: [{ type: "replay" }] }, { on: "failedSave", do: [{ type: "status", status: "restrained" }] }],
     actionEnds: { "status:restrained": { by: "bearer", roll: "check" } },
@@ -248,21 +250,21 @@ export const SPELL_RULES = Object.freeze({
   // pour un test de Force (Athlétisme) contre votre DD » met fin à Entravé. « Sur un échec, elle subit 3d6 dégâts » : rien sur une
   // réussite, mais l'activité de la donnée porte `onSave: "half"` (relevé des trous, 2026-10-22 : 4 PV sur une réussite, vu en jeu).
   "evards-black-tentacles": {
-    difficultTerrain: {},
-    triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }],
+    quietPose: true, difficultTerrain: {},
+    triggers: [{ on: ["enter", "turnStart"], do: [{ type: "replay" }] }],
     actionEnds: { NDytclFrNmC418CS: { by: "bearer", roll: "check" } },
     saveDamage: { dnd5eactivity000: "none" }
   },
   // Brume mortelle, Nuage incendiaire : la sphère rejoue sa sauvegarde à l'entrée et en fin de tour, et « s'éloigne de 3 m de vous au
   // début de chacun de vos tours » (fortement obscurcie : content/bursts.mjs).
-  "cloudkill": { triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }], casterPulse: { at: "turnStart", by: [], away: { distance: 10, units: "ft" } } },
+  "cloudkill": { quietPose: true, triggers: [{ on: ["enter", "turnStart"], do: [{ type: "replay" }] }], casterPulse: { at: "turnStart", by: [], away: { distance: 10, units: "ft" } } },
   "incendiary-cloud": { triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }], casterPulse: { at: "turnStart", by: [], away: { distance: 10, units: "ft" } } },
   // Fléau d'insectes : rejeu à l'entrée et en fin de tour, terrain difficile (légèrement obscurci : non repris).
   "insect-plague": { difficultTerrain: {}, triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }] },
   // Barrière de lames : mur ou anneau, rejeu à l'entrée et en fin de tour, terrain difficile. (L'abri des trois quarts à travers le
   // mur : non repris.)
   // §172 : posée sur une rangée de cases ; « le mur offre un abri aux trois quarts ».
-  "blade-barrier": { difficultTerrain: {}, cellWall: true, coverThrough: "threeQuarters", triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }] },
+  "blade-barrier": { quietPose: true, difficultTerrain: {}, cellWall: true, coverThrough: "threeQuarters", triggers: [{ on: ["enter", "turnStart"], do: [{ type: "replay" }] }] },
   // Tempête radieuse de Jallarzi : « tant qu'elle est dans le Cylindre, une créature est Aveuglée et Assourdie et ne peut lancer de
   // sort à composante verbale » — porté par la zone, pas par la sauvegarde ; dégâts à l'entrée et en fin de tour.
   "jallarzis-storm-of-radiance": { zoneEffects: true, triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }] },
@@ -514,13 +516,6 @@ export const SPELL_RULES = Object.freeze({
     { path: "system.activities.dnd5eactivity000.effects", from: [], value: [{ _id: "dasTinyHut000000" }] }] },
   // Clignotement : 1d6 en fin de tour, 4–6 → Éthéré jusqu'au début du tour suivant (runtime/spells/blink.mjs).
   "blink": { blink: "La5ofK0TnPSTL3iq" },
-  // Invocation d'élémentaires mineurs : « tant que le sort dure, vos attaques infligent 2d8 dégâts de plus (acide, froid, feu ou foudre,
-  // au choix) à une créature dans l'Émanation de 4,50 m ». §403 : « l'Émanation est un terrain difficile pour vos ennemis » — l'activité
-  // « Cast » pose l'émanation sur le lanceur (`selfZone`, rattachée à son token), terrain difficile sauf pour sa disposition.
-  "conjure-minor-elementals": { selfZone: { VSwMJFQoi3KU3Ais: { type: "radius", size: 15, units: "ft" } }, difficultTerrain: { enemiesOnly: true },
-    triggers: [{ on: "preDamageRoll",
-    if: { "activity.isAttack": true, "source.hasEffect": "conjure-minor-elementals", "target.within": { distance: 15, units: "ft" } },
-    do: [{ type: "damage", formula: "2d8", damageType: ["acid", "cold", "fire", "lightning"] }] }] },
   // §162 : les murs se posent par points (ui/pointer.mjs, `aimWall`) et lèvent les murs du cœur qu'ils sont. Mur de force, Mur de glace,
   // Cage de force : rien ne les traverse (la vue, si : le Mur de force est invisible, la glace et la cage laissent voir) ; Mur de
   // pierre : ni le déplacement ni la vue ; Mur prismatique, Mur d'épines : la vue est arrêtée, on peut les traverser (et en subir les
@@ -553,16 +548,6 @@ export const SPELL_RULES = Object.freeze({
   "earth-element": { triggers: [{ on: "startOfTurn", via: "effect", fromEffect: "i5T6yzxlsSnXxGGa", do: [{ type: "resave" }, { type: "damage", to: "bearer", activity: "BpPMuUAvi25WtIqp" }] }] },
   "fire-element": { choice: { pool: { kKPSUm9WDEDhhQtt: ["BWZxm9qxlXDSF6Dy"] } }, triggers: [{ on: "startOfTurn", via: "effect", fromEffect: "BWZxm9qxlXDSF6Dy", do: [{ type: "resave" }, { type: "damage", to: "bearer", activity: "5PCXGij7otAlYyL2" }] }] },
   "water-element": { triggers: [{ on: "startOfTurn", via: "effect", fromEffect: "fwIobATMREr7g26x", do: [{ type: "resave" }, { type: "damage", to: "bearer", activity: "K1lCqatPi2PsSDio" }] }] },
-  // Invocation de céleste : le Cylindre rejoue, une fois par tour, quand une créature y entre ou y finit son tour — Lumière guérisseuse
-  // pour un allié, Lumière brûlante pour un ennemi (déplaçable : content/movables.mjs). C12-b : aussi sur celles qu'il recouvre en
-  // apparaissant (`enterOnPose`).
-  "conjure-celestial": { enterOnPose: true,
-    // « Lumière curative » : le texte ajoute le modificateur d'incantation aux 4d12 — la donnée n'a que les dés.
-    dataFixes: [{ path: "system.activities.ke8eykrnAdAq5nfZ.healing.bonus", from: "", value: "@mod" }],
-    triggers: [
-    { on: ["enter", "turnEnd"], if: { "target.allied": true }, do: [{ type: "replay", activity: "ke8eykrnAdAq5nfZ" }] },
-    { on: ["enter", "turnEnd"], if: { "target.allied": false }, do: [{ type: "replay", activity: "naMU3mLP7jLZu1IG" }] }
-  ] },
   // Suites d'un sort déjà lancé, que la donnée (PHB 3.0.0) fait payer d'un second emplacement — `consumption.spellSlot` resté à vrai,
   // alors que les suites des autres sorts (Tempête vengeresse, Embruns prismatiques, Ennemi subconscient) l'ont à faux.
   // Détection des pensées : « par une action Magie à votre tour suivant, vous pouvez tenter de sonder plus profondément » (« Probe
@@ -574,7 +559,6 @@ export const SPELL_RULES = Object.freeze({
   "detect-thoughts": { dataFixes: [{ path: "system.activities.dnd5eactivity000.consumption.spellSlot", from: true, value: false }],
     sense: { kind: "locate", range: 30, units: "ft", via: "effect", magic: "div", reveals: "presence",
       detects: { "target.speaksLanguage": true } } },
-  "conjure-fey": { dataFixes: [{ path: "system.activities.sKmRcy0IDp9aOuAt.consumption.spellSlot", from: true, value: false }] },
   "guardian-of-faith": { dataFixes: [{ path: "system.activities.dnd5eactivity100.consumption.spellSlot", from: true, value: false }] },
   "flaming-sphere": { dataFixes: [{ path: "system.activities.dnd5eactivity100.consumption.spellSlot", from: true, value: false }] },
   // §644, Flame Blade: « if you let go of the blade, it disappears, but you can evoke it again as a Bonus Action » — while its
@@ -632,13 +616,6 @@ export const SPELL_RULES = Object.freeze({
   "gate": { pointWall: false },
   "demiplane": { pointWall: false },
   "mordenkainens-magnificent-mansion": { pointWall: false },
-  "conjure-woodland-beings": {
-    // C12-c : « Disengage » — l'action Bonus de l'activité donne l'action Se désengager.
-    basicActions: { GAQKUmYcWR3SjxiV: "disengage" },
-    selfZone: { dnd5eactivity000: { type: "radius", size: 10, units: "ft" } },
-    zoneAffects: "enemy",
-    triggers: [{ on: ["enter", "turnEnd"], do: [{ type: "replay", activity: "UkXLSgFbCBI9CHMf" }] }]
-  },
   // §295 (repasse terme par terme, lot C1) —
   // Bouclier : « jusqu'au début de votre prochain tour » ; lancé en Réaction au tour d'un ennemi, la durée « 1 round » de la donnée se
   // comptait depuis ce combattant.
@@ -660,9 +637,5 @@ export const SPELL_RULES = Object.freeze({
   "contact-other-plane": { saveDamage: { dnd5eactivity000: "none" } },
   // Quête : les 5d10 ne tombent que si la cible désobéit (au MJ, dégâts de l'effet) — pas au lancement.
   "geas": { noDamage: ["dnd5eactivity000"] },
-  // Invocation d'animaux, Songe : les dégâts ne tombent que sur une sauvegarde ratée, mais l'activité de la donnée porte
-  // `onSave: "half"`. Pour la meute, l'objet « Pack Damage » de la créature invoquée (que le moteur joue : content/summons.mjs)
-  // dit déjà « none » ; l'activité du sort, cliquée sur la fiche, infligeait la moitié sur une réussite.
-  "conjure-animals": { dataFixes: [{ path: "system.activities.dnd5eactivity100.damage.onSave", from: "half", value: "none" }] },
   "dream": { dataFixes: [{ path: "system.activities.dnd5eactivity000.damage.onSave", from: "half", value: "none" }] }
 });

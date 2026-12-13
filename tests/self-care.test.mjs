@@ -62,7 +62,7 @@ describe("regainOnInitiative `{ items, activity }` — Métabolisme surnaturel (
   });
   it("le schéma et l'entrée", async () => {
     const { validateEntry } = await import("../module/scripts/core/content/content.mjs");
-    const { CONTENT } = await import("../module/scripts/content/index.mjs");
+    const { CONTENT } = await import("./fixtures/revised-examples.mjs");
     expect(validateEntry(CONTENT["uncanny-metabolism"])).toEqual([]);
     expect(CONTENT["uncanny-metabolism"].regainOnInitiative).toEqual(rule);
     expect(validateEntry({ regainOnInitiative: { items: ["monks-focus"], activity: "trop-court" } }).length).toBe(1);

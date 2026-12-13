@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { vitalityApplies, vitalityRecipients, vitalityGain } from "../module/scripts/core/characters/vitality.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("vitalityApplies", () => {
   const rule = { class: "cleric", requires: ["blessed-strikes-potent-spellcasting", "potent-spellcasting"] };

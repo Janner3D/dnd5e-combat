@@ -36,7 +36,7 @@ import { seersOf, foretellFor } from "../../adapter/characters/portent.mjs";
 import { route } from "../router.mjs";
 import { log, loc, say, locEsc, notice, waitForDice } from "../shared.mjs";
 import { isSpellCast, scrollReadingFor, scrollActivityOf } from "../../adapter/items/scrolls.mjs";
-import { castLevelFor } from "../../adapter/spells/counter.mjs";
+import { castLevelFor, payCounteredSlot } from "../../adapter/spells/counter.mjs";
 import { absorbPlan } from "../../core/spells/counter.mjs";
 import { wasteUse } from "../turn/turn.mjs";
 import { areEnemies } from "../../adapter/table/factions.mjs";
@@ -186,20 +186,22 @@ async function passTargeted(activity, origin, candidates, { auto }) {
  */
 export function failureAgainst(activity, actor) {
   const rules = [];
+  let slow = false;
   for ( const effect of actor?.effects ?? [] ) {
     if ( effect.disabled || effect.isSuppressed ) continue;
     // Not the caster's concentration on Slow: only the creatures it slows (`borneItemOf`).
     const item = borneItemOf(effect);
+    if ( item && identifierOf(item).id === "slow" && activity.activation?.type === "action" ) slow = true;
     const rule = item ? contentOf(item).entry?.spellFailure : null;
     if ( !rule ) continue;
     const dc = rule.save ? Number(originActorOf(effect)?.system?.attributes?.spell?.dc) : null;
     rules.push({ ...rule, name: item.name, ...(rule.save ? { dc } : {}) });
   }
-  if ( !rules.length ) return null;
+  if ( !rules.length && !slow ) return null;
   const properties = activity.item.system?.properties;
   const chance = failureFor(rules, properties);
   const saves = savesToCast(rules, properties);
-  return (chance || saves.length) ? { chance, saves } : null;
+  return (chance || saves.length || slow) ? { chance, saves, slow } : null;
 }
 
 /**
@@ -220,7 +222,26 @@ async function passSaveToCast(activity, origin, rule) {
 }
 
 /** The d100 (Slow) then each saving throw to cast (Power Word Pain); true if the spell goes through. */
+// 2014 Slow: re-use the same action on the following turn to finish a delayed spell.
+// Track only the spell identity and combat round. The player retains control of the second action.
+async function passSlow(activity, origin) {
+  const actor = origin.actor;
+  const combat = game.combat;
+  const roll = await new Roll("1d20").evaluate();
+  const delayed = roll.total >= 11;
+  const message = await roll.toMessage({
+    speaker: ChatMessage.getSpeaker({ token: origin }),
+    flavor: delayed ? "Slow — spend your action next turn to finish casting this spell or lose it." : "Slow — cast normally."
+  });
+  await waitForDice(message);
+  if ( delayed && combat?.started ) await actor.setFlag(MODULE_ID, "slowCast2014", {
+    combat: combat.id, round: combat.round + 1, activity: activity.uuid
+  });
+  return !delayed;
+}
+
 async function passFailures(activity, origin, failure) {
+  if ( failure.slow && !(await passSlow(activity, origin)) ) return false;
   if ( failure.chance && !(await passFailure(activity, origin, failure.chance)) ) return false;
   for ( const rule of failure.saves ) if ( !(await passSaveToCast(activity, origin, rule)) ) return false;
   return true;
@@ -399,15 +420,23 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
   const isSpell = isSpellCast(activity.item) && (activity.activation?.type !== "reaction") && !spellCommandOf(activity)
     && !ours.projectileOf && !ours.leap;
   const auto = usageConfig[MODULE_ID]?.autoReact ?? false;
-  // §32 : Sort subtil — « sans composante verbale, somatique ni matérielle » : personne ne voit le sort se lancer, pas de Contresort.
+  // 2014 Subtle Spell leaves material components perceptible.
   // Arcana lot 6: a cast whose components are all waived by the caster's rules (`spellComponents`) is not perceived either.
-  const subtle = (usageConfig[MODULE_ID]?.metamagic ?? []).includes("subtle")
-    || (isSpell && noComponentLeft(activity.item.system.properties ?? [], waivedFor(activity, usageConfig)));
+  const waived = isSpell ? waivedFor(activity, usageConfig) : new Set();
+  if ( (usageConfig[MODULE_ID]?.metamagic ?? []).includes("subtle") ) {
+    waived.add("vocal");
+    waived.add("somatic");
+  }
+  const subtle = isSpell && noComponentLeft(activity.item.system.properties ?? [], waived);
   if ( isSpell && subtle ) log(`${origin.name} casts ${activity.item.name} with Subtle Spell: no Counterspell possible`);
   // §481 : le niveau de lancement, d'après la configuration d'utilisation — connu des conditions des réactions (`spell.castLevelAtMost`).
   const castLevel = isSpell ? castLevelFor(activity, usageConfig) : null;
   let candidates = (isSpell && !subtle) ? counterCandidates(activity, origin, castLevel) : [];
+  const pending = isSpell ? origin.actor.getFlag?.(MODULE_ID, "slowCast2014") : null;
+  const finishing = pending && game.combat?.started && pending.combat === game.combat.id
+    && pending.round === game.combat.round && pending.activity === activity.uuid;
   const failure = isSpell ? failureAgainst(activity, origin.actor) : null;
+  if ( finishing && failure ) failure.slow = false;
   // `autoReact: "none"` (scénarios) : personne ne réagit — et l'utilisation n'est pas suspendue du tout, sinon
   // l'appelant (connecteur) perd la main avant la relance (zone jamais posée, message jamais suivi).
   if ( (auto === "none") && candidates.length ) {
@@ -425,18 +454,22 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
   // §344 : aussi un sort à jet d'attaque, pour les seules réactions qui l'annulent (Sceptre d'absorption).
   const targeted = (((activity.type !== "attack") || isSpell) && (auto !== "none") && targets.length)
     ? targetedCandidates(activity, origin, targets, { isSpell, castLevel }) : [];
-  if ( !scrollCheck && !failure && !wards.length && !candidates.length && !reactors.length && !seers.length && !targeted.length ) return true;
+  if ( !finishing && !scrollCheck && !failure && !wards.length && !candidates.length && !reactors.length && !seers.length && !targeted.length ) return true;
 
   // Les cibles du lanceur, à remettre avant la relance : une réaction jouée sur ce même client (le MJ qui contrôle
   // les deux) les a remplacées par les siennes (vu le 2026-09-24 : le Rayon relancé sans cible, ou sur le lanceur).
   const chosen = Array.from(game.user.targets).map(t => t.id);
   // La relance est inscrite : qui enchaîne des utilisations (les projectiles d'un sort) l'attend au lieu de croire au refus.
   holdUsage(activity, suspendUse(activity.uuid, (async () => {
+    if ( finishing ) await origin.actor.unsetFlag(MODULE_ID, "slowCast2014");
     if ( scrollCheck && !(await passScrollCheck(activity, origin, scrollCheck)) ) return;
     // §298 : le sort raté (Lenteur) ou contré ne part pas, mais son action est perdue.
     if ( failure && !(await passFailures(activity, origin, failure)) ) return wasteUse(activity);
     if ( wards.length && !(await passWards(activity, origin, wards)) ) return;
-    if ( candidates.length && !(await passCounters(activity, origin, candidates, { auto, castLevel })) ) return wasteUse(activity);
+    if ( candidates.length && !(await passCounters(activity, origin, candidates, { auto, castLevel })) ) {
+      await payCounteredSlot(activity, usageConfig);
+      return wasteUse(activity);
+    }
     // §344 : le sort absorbé se dissipe ; les ressources engagées sont perdues.
     if ( targeted.length && !(await passTargeted(activity, origin, targeted, { auto })) ) return wasteUse(activity);
     let mods = reactors.length ? await askAttackReactions(activity, origin, reactors, { auto }) : null;
@@ -481,15 +514,15 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
  * soumis aux mêmes Contresorts que les autres, avant de partir ; contré, sa Réaction est perdue (`wasteUse`) et il ne part pas. Le lanceur
  * d'origine, qui a déjà lancé ce tour, n'a en général qu'une Réaction : la chaîne s'arrête d'elle-même.
  */
-async function passReactionSpell(activity, actor) {
+async function passReactionSpell(activity, actor, config={}) {
   const origin = usageToken(activity) ?? actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null;
   if ( !origin?.parent || !canvas?.ready ) return true;
   // §481 : le niveau du sort de réaction (celui de l'item, ou de la capacité qui le lance), connu des conditions `spell.castLevel…`.
-  const castLevel = castLevelFor(activity);
+  const castLevel = castLevelFor(activity, config);
   const candidates = counterCandidates(activity, origin, castLevel);
   if ( !candidates.length ) return true;
   const passed = await passCounters(activity, origin, candidates, { auto: false, castLevel });
-  if ( !passed ) await wasteUse(activity);
+  if ( !passed ) { await payCounteredSlot(activity, config); await wasteUse(activity); }
   return passed;
 }
 

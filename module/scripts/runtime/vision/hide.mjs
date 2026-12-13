@@ -1,8 +1,7 @@
 /**
  * Furtivité (Hide, SPEC §15.2, §185), sur le client de celui qui se cache. Un seul état « caché » (décision de l'utilisateur,
  * 2026-10-14 : l'action et le mode furtif ne font plus qu'un) — l'effet de Furtivité, invisible pour les ennemis seuls (adapter/vision/stealth.mjs) :
- *  - règles `2024` : test de Discrétion DD 15 ; réussi, l'effet porte le total (le DD pour vous localiser) ; raté, hors combat, on ne
- *    peut retenter qu'après 10 s (contre le spam ; en combat, l'Action est le coût) ;
+ *  - 2014: record the Stealth roll for opposed Perception, with no fixed DC.
  *  - règles `bg3` : pas de jet ; l'effet porte la Discrétion passive (pour Chercher) ; chaque ennemi doit ensuite repérer la créature
  *    (runtime/vision/stealth.mjs).
  * Dans les deux : il faut être hors du champ de vision de tout ennemi (cônes compris hors combat ; la légalité le vérifie pour l'item,
@@ -23,11 +22,6 @@ import { areEnemies } from "../../adapter/table/factions.mjs";
 import { coverFor } from "../../adapter/attack/cover.mjs";
 import { enqueue } from "../queue.mjs";
 import { STEPS } from "../../core/engine/action.mjs";
-
-/** DD du test de Discrétion (règle 2024). */
-const HIDE_DC = 15;
-/** Hors combat, après un échec (règles 2024) : attendre avant de retenter. */
-const RETRY_MS = 10000;
 
 const fighting = doc => !!game.combats?.some(c => c.started && c.combatants.some(cb => cb.tokenId === doc?.id));
 const tokensOf = actor => actor?.getActiveTokens?.(false, true) ?? [];
@@ -141,27 +135,13 @@ export async function attemptHide(actor, token=null) {
     ui.notifications.info(loc("Furtivite.MJ", { name: actor.name }));
     return { hidden: false, reason: "off" };
   }
-  if ( (rules === "2024") && t && !fighting(t) ) {
-    const retry = Number(t.getFlag(MODULE_ID, "hideRetryAt")) || 0;
-    if ( Date.now() < retry ) {
-      ui.notifications.info(loc("Furtivite.Attendre", { name: actor.name, s: Math.ceil((retry - Date.now()) / 1000) }));
-      return { hidden: false, reason: "cooldown" };
-    }
-  }
   let dc;
   if ( rules === "bg3" ) dc = Number(actor.system?.skills?.ste?.passive) || (10 + (Number(actor.system?.skills?.ste?.total) || 0));
   else {
     // §252 : le verdict attend la fin des dés 3D, puis se voit et s'entend chez tous.
-    const rolls = await rolledAndShown(() => actor.rollSkill({ skill: "ste", target: HIDE_DC }, { configure: false }));
+    const rolls = await rolledAndShown(() => actor.rollSkill({ skill: "ste" }, { configure: false }));
     const total = rolls?.[0]?.total;
     if ( !Number.isFinite(total) ) return { hidden: false, reason: "noRoll" };
-    if ( total < HIDE_DC ) {
-      log(`hide: ${actor.name} fails (${total} vs DC ${HIDE_DC})`);
-      if ( t ) notice(t, { key: "Retour.Action.PasCache" }, "refused", { all: true, action: "hide", outcome: "failure" });
-      if ( t?.isOwner && !fighting(t) ) await t.setFlag(MODULE_ID, "hideRetryAt", Date.now() + RETRY_MS);
-      ui.notifications.info(loc("Furtivite.Rate", { name: actor.name, total }));
-      return { hidden: false, total, reason: "failed" };
-    }
     dc = total;
   }
   await actor.deleteEmbeddedDocuments("ActiveEffect", hiddenEffectsOf(actor).map(e => e.id));

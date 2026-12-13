@@ -25,7 +25,7 @@ vi.mock("../module/scripts/adapter/engine/choices.mjs", () => ({
 }));
 
 const { offerRollBonus } = await import("../module/scripts/adapter/characters/inspiration.mjs");
-const { SHIPPED } = await import("../module/scripts/content/index.mjs");
+const { SHIPPED } = await import("./fixtures/revised-examples.mjs");
 
 const cards = [];
 globalThis.game = { i18n: { format: (key, data) => `${key} ${JSON.stringify(data ?? {})}`, localize: key => key } };

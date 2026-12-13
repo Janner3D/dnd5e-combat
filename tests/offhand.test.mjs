@@ -25,20 +25,23 @@ describe("attaque de la main secondaire (§15.2, propriété Légère)", () => {
     expect(checkUse(after, offhand, mine)).toEqual(["lightExtraUsed", "noBonus"]);
   });
 
-  it("Nick: the Light extra attack is free once, then a second off-hand attack is refused (forceable, Bonus Action) — §532", () => {
+  it("ignores a migrated Nick flag and spends the bonus action", () => {
     const b = spendUse(freshBudget(), dagger, mine);
-    expect(effectiveCost(b, offhandNick)).toBe(null);
-    expect(checkUse(b, offhandNick, mine)).toEqual([]);
+    expect(effectiveCost(b, offhandNick)).toBe("bonus");
     const once = spendUse(b, offhandNick, mine);
-    expect(once.bonus).toBe(1);
-    expect(once.nickUsed).toBe(true);
-    expect(once.offhandUsed).toBe(true);
-    // SRD 5.2: Nick moves the one extra attack into the Attack action; it does not add another.
-    expect(checkUse(once, offhandNick, mine)).toEqual(["lightExtraUsed"]);
-    expect(checkUse(once, offhand, mine)).toEqual(["lightExtraUsed"]);
-    // Forced anyway: it costs the Bonus Action.
-    expect(effectiveCost(once, offhandNick)).toBe("bonus");
-    expect(spendUse(once, offhandNick, mine).bonus).toBe(0);
+    expect(once.bonus).toBe(0);
+    expect(once.nickUsed).toBe(false);
+    expect(checkUse(once, offhandNick, mine)).toEqual(["lightExtraUsed", "noBonus"]);
+  });
+
+  it("requires two eligible weapons and supports a stack of identical daggers", () => {
+    const b = spendUse(freshBudget(), { ...dagger, handWeaponId: "first" }, mine);
+    const other = { ...offhand, handWeaponId: "second", handQuantity: 1 };
+    expect(checkUse(b, other, mine)).toEqual([]);
+    expect(checkUse(b, { ...other, lightWeapon: false }, mine)).toContain("noLightAttack");
+    expect(checkUse(b, { ...other, handWeaponId: "first" }, mine)).toContain("noLightAttack");
+    expect(checkUse(b, { ...other, handWeaponId: "first", handQuantity: 2 }, mine)).toEqual([]);
+    expect(refundUse(b, freshBudget(), b)).toEqual(freshBudget());
   });
 
   it("Bonus Action off-hand attack first: Nick does not open a second, free one — §532", () => {

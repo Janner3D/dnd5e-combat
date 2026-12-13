@@ -1,9 +1,9 @@
 /**
- * L'abri (SPEC §14.1, P1 b ; règles 2024 et méthode du DMG sur quadrillage) : depuis un coin de
+ * L'abri (SPEC §14.1, P1 b ; règles 2014 et méthode du DMG sur quadrillage) : depuis un coin de
  * l'espace de l'attaquant — le meilleur pour lui —, tracer une ligne vers chacun des quatre coins
  * de l'espace de la cible. Aucune ligne bloquée : pas d'abri ; une ou deux : abri partiel (+2 CA) ;
  * trois : abri supérieur (+5) ; quatre : abri total (intouchable). Une créature interposée
- * ne donne jamais plus qu'un abri partiel (2024), qu'elle soit alliée ou ennemie de la cible.
+ * ne donne jamais plus qu'un abri partiel (2014), qu'elle soit alliée ou ennemie de la cible.
  *
  * Géométrie en pixels ; ce qui bloque une ligne (murs, surfaces) est un prédicat fourni par
  * l'adaptateur. Les coins sont rentrés d'un peu (`inset`) : une ligne qui longe exactement un mur

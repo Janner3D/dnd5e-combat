@@ -6,7 +6,7 @@
 /** Critical hit: "standard" (dnd5e's doubled dice), "choice" (the attacker picks), "table" (always the table). */
 export const CRITICAL_MODES = Object.freeze(["standard", "choice", "table"]);
 
-/** Critical failure on a natural 1: "off" (a plain miss, 2024 rule), "choice" (the attacker picks), "table" (always the table). */
+/** Critical failure on a natural 1: "off" (a plain miss, 2014 rule), "choice" (the attacker picks), "table" (always the table). */
 export const FUMBLE_MODES = Object.freeze(["off", "choice", "table"]);
 
 /**

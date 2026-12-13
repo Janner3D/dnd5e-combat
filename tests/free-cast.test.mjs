@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { freeCastApplies, freeCastHeld } from "../module/scripts/core/characters/free-cast.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("freeCastApplies — le sort qui prend le lancement gratuit", () => {
   const rule = { activity: "dnd5eactivity000", maxLevel: 5, class: "cleric" };

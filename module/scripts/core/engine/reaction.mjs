@@ -39,17 +39,15 @@ export function entersAt(distances, reach) {
 }
 
 /**
- * §136 : Maître d'hast, Attaque réactive — « vous pouvez prendre une Réaction pour porter une attaque de corps à corps contre une
- * créature qui entre dans l'allonge que vous avez avec cette arme ». Ce n'est pas une attaque d'opportunité : Se désengager ne
- * l'évite pas. Une téléportation n'entre pas « dans » l'allonge en s'y déplaçant (limite assumée, comme l'attaque d'opportunité).
+ * Polearm Master (2014) grants an opportunity attack on entry. Disengage prevents it unless the reactor has Sentinel.
  * @param {{disposition: number, teleported: boolean}} mover
  * @param {Array<{token: string, disposition: number, enters: number, reactionAvailable: boolean, incapacitated?: boolean,
  *   hasLineOfEffect?: boolean|null}>} others  `enters` : l'indice d'entrée (entersAt), -1 si elle n'entre pas.
  * @returns {string[]}
  */
 export function reachStrikers(mover, others) {
-  if ( mover.teleported ) return [];
-  return others.filter(o => (o.enters >= 0) && o.reactionAvailable && !o.incapacitated && (o.hasLineOfEffect !== false)
+  if ( mover.teleported || mover.carried || mover.avoids ) return [];
+  return others.filter(o => (!mover.disengaged || o.sentinel) && (o.seesMover !== false) && (o.enters >= 0) && o.reactionAvailable && !o.incapacitated && (o.hasLineOfEffect !== false)
     && hostileSides(mover, o)).map(o => o.token);
 }
 
@@ -84,9 +82,9 @@ export function isCarried(blocker, hp=null) {
  * @returns {string[]}  UUID des tokens qui peuvent réagir.
  */
 export function opportunityAttackers(mover, others) {
-  if ( mover.disengaged || mover.teleported || mover.carried ) return [];
+  if ( mover.avoids || mover.teleported || mover.carried ) return [];
   return others.filter(o =>
-    o.hasMeleeAttack && o.reactionAvailable && !o.incapacitated && (o.seesMover !== false) && (o.hasLineOfEffect !== false)
+    (!mover.disengaged || o.sentinel) && o.hasMeleeAttack && o.reactionAvailable && !o.incapacitated && (o.seesMover !== false) && (o.hasLineOfEffect !== false)
     && hostileSides(mover, o)
     && (o.before <= o.reach + 1e-6) && (o.after > o.reach + 1e-6)
   ).map(o => o.token);
@@ -104,7 +102,7 @@ export function opportunityMisses(mover, others) {
   const out = [];
   for ( const o of others ) {
     if ( !((o.before <= o.reach + 1e-6) && (o.after > o.reach + 1e-6)) ) continue;
-    const reason = mover.teleported ? "teleported" : mover.carried ? "carried" : mover.disengaged ? "disengaged"
+    const reason = mover.teleported ? "teleported" : mover.carried ? "carried" : (mover.avoids || (mover.disengaged && !o.sentinel)) ? "disengaged"
       : !hostileSides(mover, o) ? "notHostile" : !o.hasMeleeAttack ? "noMelee"
       : o.incapacitated ? "incapacitated" : !o.reactionAvailable ? "noReaction"
       : (o.seesMover === false) ? "cantSee" : (o.hasLineOfEffect === false) ? "noLineOfEffect" : null;
@@ -132,4 +130,15 @@ export function attributeTargetsAffordable(targets, valueAt) {
     if ( Number.isFinite(left) && (left < cost) ) return false;
   }
   return true;
+}
+
+
+/** Only called for an actual opportunity attack, never for the separate retaliation reaction. */
+export function sentinelStops(resolution, tokenUuid) {
+  return !!(resolution?.step === "done" && resolution.plan?.attack
+    && resolution.targets?.some(t => (t.token === tokenUuid) && t.hit));
+}
+
+export function sentinelRetaliation(reactorId, targets, distance, fiveFeet) {
+  return distance <= fiveFeet + 1e-6 && targets.some(t => t.id && t.id !== reactorId && !t.sentinel);
 }

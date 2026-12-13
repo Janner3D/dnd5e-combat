@@ -24,7 +24,7 @@ class Actor {}
 let settings, registered;
 beforeEach(() => {
   routes.clear(); notices.length = 0; said.length = 0; observers = []; registered = null;
-  settings = { passivePerception: "auto", stealthRules: "2024" };
+  settings = { passivePerception: "auto", stealthRules: "2014" };
   globalThis.Actor = Actor;
   globalThis.game = { users: [{ id: "gm", isGM: true }, { id: "p1", isGM: false }, { id: "p2", isGM: false }],
     settings: { register: (scope, key, data) => { if ( key === "passivePerception" ) registered = data; }, get: (scope, key) => settings[key] } };
@@ -50,7 +50,7 @@ const watcher = (passive, extra={}) => ({ token: { id: `w${++n}`, uuid: `Token.w
 const settle = () => new Promise(r => setTimeout(r, 0));
 const fire = async (hook, ...args) => { for ( const h of routes.get(hook) ) h(...args); await settle(); };
 
-describe("VIS-100 — passive Perception against Hide is set by `passivePerception`: auto (default), gm or off; 2024 rules only", () => {
+describe("VIS-100 — passive Perception against Hide is set by `passivePerception`: auto (default), gm or off; 2014 rules only", () => {
   it("a world setting with three choices, \"auto\" by default", () => {
     expect(registered).toMatchObject({ scope: "world", type: String, default: "auto" });
     expect(Object.keys(registered.choices)).toEqual(["auto", "gm", "off"]);
@@ -58,7 +58,7 @@ describe("VIS-100 — passive Perception against Hide is set by `passivePercepti
 
   for ( const [label, change] of [["\"off\"", { passivePerception: "off" }], ["the \"bg3\" rules", { stealthRules: "bg3" }],
     ["the \"off\" stealth rules", { stealthRules: "off" }]] ) {
-    it(`${label}: nothing is judged; \"auto\" with the 2024 rules: judged`, async () => {
+    it(`${label}: nothing is judged; \"auto\" with the 2014 rules: judged`, async () => {
       const scene = { tokens: [] };
       globalThis.canvas = { scene };
       const { effect, actor } = hiddenCreature(scene, 12);
@@ -66,7 +66,7 @@ describe("VIS-100 — passive Perception against Hide is set by `passivePercepti
       Object.assign(settings, change);
       await fire("createActiveEffect", effect);
       expect(said).toEqual([]);
-      Object.assign(settings, { passivePerception: "auto", stealthRules: "2024" });
+      Object.assign(settings, { passivePerception: "auto", stealthRules: "2014" });
       await fire("createActiveEffect", effect);
       expect(actor.deleteEmbeddedDocuments).toHaveBeenCalled();
     });

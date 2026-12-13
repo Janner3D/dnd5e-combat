@@ -3,9 +3,9 @@ import { attackModifiers, grappleHolds } from "../module/scripts/core/effects/co
 
 const base = { attacker: ["grappled"], target: [], adjacent: true, ranged: false };
 
-describe("Agrippé (règles 2024)", () => {
-  it("désavantage contre toute cible autre que l'agrippeur", () => {
-    expect(attackModifiers({ ...base, grappledElsewhere: true }).disadvantage).toEqual([{ who: "attacker", key: "grappled" }]);
+describe("Agrippé (règles 2014)", () => {
+  it("aucun désavantage contre une cible autre que l'agrippeur", () => {
+    expect(attackModifiers({ ...base, grappledElsewhere: true }).disadvantage).toEqual([]);
   });
   it("aucun désavantage contre l'agrippeur, ni si l'agrippeur est inconnu", () => {
     expect(attackModifiers({ ...base, grappledElsewhere: false }).disadvantage).toEqual([]);
@@ -20,7 +20,7 @@ describe("Agrippé (règles 2024)", () => {
   });
 });
 
-describe("Soutien (règles 2024), partie attaque", () => {
+describe("Soutien (règles 2014), partie attaque", () => {
   it("un allié a distrait la cible : avantage", () => {
     const r = attackModifiers({ attacker: [], target: [], adjacent: true, ranged: false, helped: true });
     expect(r.advantage).toEqual([{ who: "situation", key: "helped" }]);

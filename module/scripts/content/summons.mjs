@@ -54,10 +54,8 @@ export const SUMMONS = Object.freeze({
   // 2024) porte ses propres activités d'invocation « Find Familiar » : l'invocation a pour origine l'item du pacte.
   "find-familiar": { initiative: "own", familiar: true },
   "pact-of-the-chain": { initiative: "own", familiar: true },
-  // Compagnon sauvage (druide, PHB 2024, §16.39) : « vous lancez Appel de familier sans composantes matérielles » ; « le
-  // familier dure un nombre d'heures égal à la moitié de votre niveau de druide » — pas d'autre fin (dnd5e : `inst`).
-  // §305 : règle 2024 — « le familier dure jusqu'à la fin de votre prochain Repos long » (la durée en heures était celle de 2014).
-  "wild-companion": { initiative: "own", familiar: true, endsOnLongRest: true },
+  // Tasha's Cauldron of Everything, Wild Companion.
+  "wild-companion": { initiative: "own", familiar: true, lasts: { value: "floor(@classes.druid.levels / 2)", units: "hour" } },
   // §305 : Engagement du maître des chaînes — ses activités d'invocation du familier : un familier comme celui du Pacte.
   "investment-of-the-chain-master": { initiative: "own", familiar: true },
   // §305 : Créatures fantasmagoriques (Illusionniste 6) — l'invocation lancée par l'aptitude suit la règle du sort (après le lanceur,
@@ -85,15 +83,13 @@ export const SUMMONS = Object.freeze({
     initiative: "none", mimic: true, endsIfIncapacitated: true, castFrom: true,
     pilot: { cost: "bonus", distance: 30, units: "ft", occupies: false, tether: { distance: 120, units: "ft" } }
   },
-  // Invocation d'animaux (PHB 2.2.0) : une meute d'esprits de taille G, sans substance, que le lanceur peut déplacer de 9 m
-  // quand il bouge à son tour ; dès qu'elle arrive à 3 m d'une créature visible, ou qu'une telle créature entre à 3 m d'elle
-  // ou y termine son tour, cette créature peut devoir faire une sauvegarde de Dextérité, au plus une fois par tour (§16.22).
-  // §368 : « une créature que vous voyez » — une créature que le lanceur ne voit pas (Invisible…) est épargnée.
-  "conjure-animals": {
-    initiative: "none", endsSpell: true,
-    pilot: { cost: "free", distance: 30, units: "ft", occupies: false },
-    pulse: { item: "pack-damage", radius: 10, units: "ft", on: ["turnEnd", "enter", "moves"], affects: "enemy", seenBy: "caster" }
-  },
+  // 2014 conjuration spells summon creatures with their own initiative. The spell profiles provide their count.
+  "conjure-animals": { initiative: "own", vanishesAtZero: true },
+  "conjure-woodland-beings": { initiative: "own", vanishesAtZero: true },
+  "conjure-minor-elementals": { initiative: "own", vanishesAtZero: true },
+  "conjure-celestial": { initiative: "own", vanishesAtZero: true },
+  "conjure-elemental": { initiative: "own", vanishesAtZero: true },
+  "conjure-fey": { initiative: "own", vanishesAtZero: true },
   // §159 (relevé des sorts, lot 3). Appel de destrier : « partage votre initiative et agit juste après vous ». Épée de Mordenkainen :
   // « attaque à l'apparition, puis par une action Bonus, se déplace de 9 m et attaque » (« Move and Attack »). Invocation de fée :
   // l'esprit attaque à l'apparition, puis par une action Bonus « se téléporte de 9 m et attaque » (le pilote le déplace : la
@@ -112,12 +108,7 @@ export const SUMMONS = Object.freeze({
   // §259 : « la monture disparaît si elle tombe à 0 point de vie ».
   // §305 : « le destrier disparaît… si vous mourez ».
   "find-steed": { ...vanishing, replaces: true, vanishesWithCaster: true, minLevels: { o4YsONnsS8rOOEaS: 4 } },
-  // §164 : Invocation d'élémentaire — « quand une créature entre dans l'espace de l'esprit ou commence son tour à 1,50 m de lui », la
-  // sauvegarde de l'élément (8d8, Entravée) ; un item par élément (air, terre, feu, eau). L'esprit n'agit pas. (« Une seule créature
-  // Entravée à la fois » : au MJ.)
-  "conjure-elemental": { initiative: "none", pulse: { item: ["air-element", "earth-element", "fire-element", "water-element"], radius: 5, units: "ft", on: ["enter", "turnStart"], affects: "enemy" } },
   "mordenkainens-sword": piloted(30, "use"),
-  "conjure-fey": piloted(30, "use"),
   // §402 : Monture fantôme — « si elle subit des dégâts, elle disparaît » (le sort continue, comme une invocation qui disparaît).
   "phantom-steed": { initiative: "none", vanishesWhenHurt: true },
   "guardian-of-faith": { initiative: "none", vanishesAfterDamage: 60, pulse: { item: "guarded-area", radius: 10, units: "ft", on: ["enter", "turnStart"], affects: "enemy" } },

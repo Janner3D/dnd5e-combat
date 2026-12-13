@@ -53,14 +53,14 @@ export const TRIGGERS = Object.freeze({
   // « …par une créature à 60 ft que vous pouvez voir » : la vision (P1) tient la condition.
   "hellish-rebuke": [{ on: "isDamaged", if: { "target.seesSource": true }, do: [{ type: "use", target: "source" }] }],
 
-  // Zones qui durent : « sauvegarde en entrant ou en finissant son tour dedans, une fois par tour »
+  // Zones 2014 : première entrée dans la zone ou début du tour.
   // §402 : « une créature métamorphosée (Forme sauvage, Métamorphose) qui rate reprend sa forme véritable » (`revertForm`).
-  "moonbeam": [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }, { on: "failedSave", do: [{ type: "revertForm" }] }],
+  "moonbeam": [{ on: ["enter", "turnStart"], do: [{ type: "replay" }] }, { on: "failedSave", do: [{ type: "revertForm" }] }],
   // §438 : Manuel 3.0.0 (SRD de dnd5e 6.1) — l'émanation est posée par « Cast Spell » (utilitaire, comportement de dnd5e : la Vitesse
   // divisée par deux) ; la sauvegarde est l'activité `dnd5eactivity000`, sans zone. Le rejeu la nomme : sur l'ancienne forme, c'est
   // l'activité qui a posé la zone (même résultat qu'avant).
-  "spirit-guardians": [{ on: ["enter", "turnEnd"], do: [{ type: "replay", activity: "dnd5eactivity000" }] }],
-  "cloud-of-daggers": [{ on: ["enter", "turnEnd"], do: [{ type: "replay" }] }],
+  "spirit-guardians": [{ on: ["enter", "turnStart"], do: [{ type: "replay", activity: "dnd5eactivity000" }] }],
+  "cloud-of-daggers": [{ on: ["enter", "turnStart"], do: [{ type: "replay" }] }],
   // §75 : Cordon de flèches (version simple, demandée par l'utilisateur) — la sphère de 9 m que pose l'action du sort ; une créature qui y
   // entre ou y termine son tour reçoit un projectile : la sauvegarde de Dextérité de l'activité sœur (2d4 perforants). Quatre
   // projectiles (`zoneCharges`, content/spell-rules.mjs), puis le sort prend fin. Les créatures désignées : les alliés (§366).
@@ -77,7 +77,7 @@ export const TRIGGERS = Object.freeze({
   // §85 : Mur d'épines — « Create Wall » / « Create Circle » posent la zone (sauvegarde de Dextérité, 7d8 perforants, à la pose) ;
   // « la première fois qu'une créature entre dans le mur au cours d'un tour, ou qu'elle y termine son tour » : la sœur « Traversal
   // Save » (dMiM7Qec4keU3w7B, 7d8 tranchants), une fois par tour. Le coût de déplacement ×4 n'est pas repris.
-  "wall-of-thorns": [{ on: ["enter", "turnEnd"], do: [{ type: "replay", activity: "dMiM7Qec4keU3w7B" }] }],
+  "wall-of-thorns": [{ on: ["enter", "turnStart"], do: [{ type: "replay", activity: "dMiM7Qec4keU3w7B" }] }],
   // §80 : Faim de Hadar — « Ouvrir le portail » (utilitaire) pose la sphère ; qui commence son tour dedans subit 2d6 de froid
   // (« Start of Turn Damage », G6bH5mBR3kkEYjYe), qui le termine dedans fait un JS de Dextérité contre 2d6 d'acide (« End of Turn
   // Save », FGDyvqQz5JQQc5mf). Une activité par moment, chacune une fois par tour.
@@ -127,8 +127,8 @@ export const TRIGGERS = Object.freeze({
   // sauvegarde de Dextérité, À terre sur un échec (l'item n'a pas d'effet : l'état est posé par le moteur).
   "sleet-storm": [
     { on: ["enter", "turnStart"], do: [{ type: "replay" }] },
-    // §158 : « … elle a l'état À terre ; si elle se concentre, sa Concentration est rompue ».
-    { on: "failedSave", do: [{ type: "status", status: "prone" }, { type: "breakConcentration" }] }
+    // The separate 2014 concentration save is independent of falling prone.
+    { on: "failedSave", do: [{ type: "status", status: "prone" }] }
   ],
 
   // Déplacement forcé (SPEC §16) : « le choc l'éloigne de 3 m de vous » sur un échec…
@@ -233,12 +233,7 @@ export const TRIGGERS = Object.freeze({
 
   // Effet qui cesse sur dégâts (SPEC §16, B8) : « le sort prend fin pour une cible qui subit des dégâts ». Porté par
   // l'effet posé (Neutralisé ; Charmé et Neutralisé). Secouer la créature (une action d'un autre) reste à la main.
-  "sleep": [
-    { on: "isDamaged", via: "effect", do: [{ type: "remove" }] },
-    // §157 : « Neutralisée jusqu'à la fin de son prochain tour, où elle refait le jet ; ratée, Inconsciente pour la durée » — une
-    // sauvegarde, comptée : réussie, l'effet tombe ; ratée, plus de jet, l'effet reste et reçoit Inconscient.
-    { on: "endOfTurn", via: "effect", do: [{ type: "resave", tally: { successes: 1, failures: 1, status: "unconscious" } }] }
-  ],
+  "sleep": [{ on: "isDamaged", via: "effect", do: [{ type: "remove" }] }],
   "hypnotic-pattern": [{ on: "isDamaged", via: "effect", do: [{ type: "remove" }] }],
   // §65 : Suggestion — « la suggestion prend fin si vous ou vos alliés infligez des dégâts à la cible » : seulement ces dégâts-là.
   "suggestion": [{ on: "isDamaged", via: "effect", by: "originSide", do: [{ type: "remove" }] }],
@@ -262,7 +257,6 @@ export const TRIGGERS = Object.freeze({
   // dégâts ne le font pas tomber (`otherActivity` ; le Renvoi, lui, n'inflige aucun dégât).
   "channel-divinity": [{ on: "isDamaged", via: "effect", fromEffect: "iUeSbfduM7K8XrCF", by: "otherActivity", do: [{ type: "remove" }] }],
   "channel-divinity-cleric": [{ on: "isDamaged", via: "effect", fromEffect: "iUeSbfduM7K8XrCF", by: "otherActivity", do: [{ type: "remove" }] }],
-  "sear-undead": [{ on: "isDamaged", via: "effect", fromEffect: "OftTd0Eiwnls76cX", by: "otherActivity", do: [{ type: "remove" }] }],
 
   // Riposte (SPEC §16.9, B9) : « si une créature vous touche avec une attaque au corps à corps… ».
   // Bouclier de feu (spells24 et PHB, mêmes ids d'effets) : « située dans un rayon de 1,50 m », 2d8 — de feu avec le

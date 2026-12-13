@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { supersededEffects, endsHeldEffect, riderAffordable } from "../module/scripts/core/characters/held-effect.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("supersededEffects — une seule créature à la fois", () => {
   const rule = { effect: "GnIJc9uI54mfAQz8", single: true };

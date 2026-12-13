@@ -1,5 +1,5 @@
 /**
- * Soutien (Help, règles 2024), partie attaque : on distrait un ennemi à 1,50 m ; la prochaine attaque
+ * Soutien (Help, règles 2014), partie attaque : on distrait un ennemi à 1,50 m ; la prochaine attaque
  * d'un de NOS alliés contre lui a l'avantage, avant le début de notre prochain tour. La marque est un
  * effet sur l'ennemi (`flags["dnd5e-combat"].help`), posé et retiré par le MJ actif (runtime/attack/help.mjs) ;
  * le client de l'attaquant la lit pour l'avantage (adapter/effects/conditions.mjs).

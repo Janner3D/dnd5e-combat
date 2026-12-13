@@ -1,3 +1,4 @@
+import { ARCANA_UNLEASHED } from "../module/scripts/content/arcana-unleashed.mjs";
 /**
  * Arcana Unleashed lot 9, sub-session 6c: the last items to decide — Death's Master (`explode`), Waves of Exhaustion
  * (`temporaryExhaustion`), Evocation Adept (`hitDiceDamage`), Spirit Lantern (`onFell` extended), Cursed Invocation
@@ -8,7 +9,9 @@ import { describe, it, expect, beforeAll } from "vitest";
 import fs from "node:fs";
 import { validateEntry, STEP_TYPES, OUTCOME_STEPS, ENTRY_KEYS } from "../module/scripts/core/content/content.mjs";
 import { dataFixPlan, validateDataFixes } from "../module/scripts/core/content/data-fixes.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+import { CONTENT as legacy } from "../module/scripts/content/index.mjs";
+// Test the optional upstream fixture independently of the Legacy registry.
+const CONTENT = { ...legacy, ...ARCANA_UNLEASHED };
 import { highestSlot } from "../module/scripts/core/spells/slot-drain.mjs";
 import { validateHitDiceDamage, hitDiceMax, hitDiceDamageOffered, hitDiceChoices } from "../module/scripts/core/damage/hit-dice-damage.mjs";
 import { temporaryExhaustionGain, exhaustionAfterRelease, validateTemporaryExhaustion } from "../module/scripts/core/health/hp-moments.mjs";

@@ -1,8 +1,10 @@
+import { CONTENT as legacyRules } from "../module/scripts/content/index.mjs";
 /** §80 : Faim de Hadar (une activité sœur par moment de zone) et Frappe piégeuse (dégâts au début du tour de l'entravée). */
 import { describe, it, expect } from "vitest";
 import { siblingFor, hitKey, siblingsByMoment, shouldTrigger, markHit, openArea, pulseFor, pulseTargets } from "../module/scripts/core/areas/area.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("une activité sœur par moment", () => {
   it("siblingsByMoment : seulement quand elles diffèrent", () => {
@@ -59,9 +61,9 @@ describe("noDamage (§81)", () => {
 });
 
 describe("Mur d'épines (§85)", () => {
-  it("entrée et fin de tour : la sœur « Traversal Save », une fois par tour", () => {
-    expect(CONTENT["wall-of-thorns"].triggers).toEqual([{ on: ["enter", "turnEnd"], do: [{ type: "replay", activity: "dMiM7Qec4keU3w7B" }] }]);
-    expect(validateEntry(CONTENT["wall-of-thorns"])).toEqual([]);
+  it("entrée et début de tour : la sœur « Traversal Save », une fois par tour", () => {
+    expect(legacyRules["wall-of-thorns"].triggers).toEqual([{ on: ["enter", "turnStart"], do: [{ type: "replay", activity: "dMiM7Qec4keU3w7B" }] }]);
+    expect(validateEntry(legacyRules["wall-of-thorns"])).toEqual([]);
   });
 });
 
@@ -89,7 +91,8 @@ describe("Aura sacrée (§86)", () => {
 describe("gabarit fourni par le contenu : Yolande, êtres sylvestres (§86)", () => {
   it("selfZone et zoneAffects, validés", () => {
     const facts = {};
-    for ( const id of ["yolandes-regal-presence", "conjure-woodland-beings"] ) {
+    expect(legacyRules["conjure-woodland-beings"].selfZone).toBeUndefined();
+    for ( const id of ["yolandes-regal-presence"] ) {
       expect(CONTENT[id].zoneAffects).toBe("enemy");
       expect(Object.values(CONTENT[id].selfZone)[0]).toEqual({ type: "radius", size: 10, units: "ft" });
       expect(validateEntry(CONTENT[id], { facts })).toEqual([]);

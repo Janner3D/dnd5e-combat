@@ -193,7 +193,7 @@ export function validateReleases(releases, { version=null, checkIds=null }={}) {
       if ( f.image && !/^docs\/releases\/[\w.-]+\/[\w.-]+\.(webp|png|jpg)$/.test(f.image) ) problems.push(`${at} : capture « ${f.image} » hors de docs/releases/`);
     }
     const t = r.tested;
-    if ( !t || !VERSION.test(t.foundry ?? "") || !VERSION.test(t.system ?? "") ) problems.push(`${at} : versions testées de Foundry et du système manquantes (tested)`);
+    if ( !(r.development && !t) && (!t || !VERSION.test(t.foundry ?? "") || !VERSION.test(t.system ?? "")) ) problems.push(`${at} : versions testées de Foundry et du système manquantes (tested)`);
     for ( const [id, v] of [...Object.entries(t?.modules ?? {}), ...Object.entries(t?.books ?? {})] ) {
       if ( !VERSION.test(v ?? "") ) problems.push(`${at} : version testée de ${id} illisible`);
     }

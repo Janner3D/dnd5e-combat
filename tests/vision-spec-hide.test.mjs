@@ -31,7 +31,7 @@ const { registerStealthUI } = await import("../module/scripts/ui/stealth.mjs");
 
 let rules, now, info, keybinding;
 beforeEach(() => {
-  rules = "2024"; now = 1_000_000; locates = () => true; light = 1;
+  rules = "2014"; now = 1_000_000; locates = () => true; light = 1;
   notices.length = 0; said.length = 0; routes.clear(); info = [];
   vi.spyOn(Date, "now").mockImplementation(() => now);
   globalThis.game = {
@@ -72,25 +72,13 @@ const sceneOf = () => ({ tokens: [] });
 const fightingWith = (...tokens) => { game.combats = [{ started: true, combatants: tokens.map(t => ({ tokenId: t.id })) }]; };
 const hiddenDc = token => token.actor.effects.find(e => e.getFlag("dnd5e-combat", "hidden"))?.getFlag("dnd5e-combat", "hidden")?.dc ?? null;
 
-describe("VIS-74 — 2024 rules, out of combat: after a failed check, a new try waits 10 seconds", () => {
-  it("a failed check out of combat: a try at once is turned down without a roll; 10 seconds later it rolls", async () => {
+describe("VIS-74 — 2014 uses the actual Stealth roll", () => {
+  for ( const fighting of [true, false] ) it(`records even a 5 for opposed Perception (combat: ${fighting})`, async () => {
     const me = creature(sceneOf(), { roll: 5 });
-    expect((await attemptHide(me.actor, me)).reason).toBe("failed");
-    expect((await attemptHide(me.actor, me)).reason).toBe("cooldown");
-    expect(me.actor.rollSkill).toHaveBeenCalledTimes(1);
-    now += 9_000;
-    expect((await attemptHide(me.actor, me)).reason).toBe("cooldown");
-    now += 1_001;
-    expect((await attemptHide(me.actor, me)).reason).toBe("failed");
-    expect(me.actor.rollSkill).toHaveBeenCalledTimes(2);
-  });
-
-  it("in combat there is no wait: a failed check can be tried again at once", async () => {
-    const me = creature(sceneOf(), { roll: 5 });
-    fightingWith(me);
+    if ( fighting ) fightingWith(me);
     await attemptHide(me.actor, me);
-    expect((await attemptHide(me.actor, me)).reason).toBe("failed");
-    expect(me.actor.rollSkill).toHaveBeenCalledTimes(2);
+    expect(hiddenDc(me)).toBe(5);
+    expect(me.actor.rollSkill).toHaveBeenCalledWith({ skill: "ste" }, { configure: false });
   });
 });
 
@@ -141,7 +129,7 @@ describe("VIS-83 — \"bg3\" mode: no roll to hide; the DC to find the creature 
     expect(hiddenDc(me)).toBe(13);
   });
 
-  it("2024: a roll, and the DC is its total", async () => {
+  it("2014: a roll, and the DC is its total", async () => {
     const me = creature(sceneOf(), { roll: 17, passive: 13 });
     await attemptHide(me.actor, me);
     expect(me.actor.rollSkill).toHaveBeenCalledTimes(1);
@@ -208,9 +196,9 @@ describe("\"bg3\" detection (runtime/vision/stealth.mjs)", () => {
       });
     }
 
-    it("2024 rules: no such detection, in or out of combat", async () => {
+    it("2014 rules: no such detection, in or out of combat", async () => {
       const { scene, sneak, enemy } = await watched();
-      rules = "2024";
+      rules = "2014";
       await enter(scene);
       await enter(scene);
       expect(spotted(sneak, enemy)).toBe(false);
@@ -221,12 +209,12 @@ describe("\"bg3\" detection (runtime/vision/stealth.mjs)", () => {
   describe("VIS-88 — \"bg3\" mode: the hidden creature's token moves at half speed on screen", () => {
     const moveOf = token => { const options = {}; for ( const h of routes.get("preMoveToken") ) h(token, {}, options); return options.animation?.speedMultiplier; };
 
-    it("bg3 and hidden: half speed; bg3 not hidden, or hidden under the 2024 rules: the usual speed", async () => {
+    it("bg3 and hidden: half speed; bg3 not hidden, or hidden under the 2014 rules: the usual speed", async () => {
       registerStealthMode();
       const { sneak, enemy } = await watched();
       expect(moveOf(sneak)).toBe(0.5);
       expect(moveOf(enemy)).toBeUndefined();
-      rules = "2024";
+      rules = "2014";
       expect(moveOf(sneak)).toBeUndefined();
     });
   });

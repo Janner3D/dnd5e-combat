@@ -1,12 +1,4 @@
-/**
- * §214 : Formation au port d'armure (règles 2024, glossaire « Armor Training »). Sans formation pour l'armure portée : Désavantage aux
- * tests d20 qui font appel à la Force ou à la Dextérité, et pas de sorts ; sans formation pour le bouclier : pas de bonus de CA.
- *
- * dnd5e 6 calcule la formation (`EquipmentData#proficiencyMultiplier`, data/item/equipment.mjs:180 — un PNJ est toujours formé aux
- * armures de son profil) mais n'en tire rien : ni Désavantage, ni sorts, et le bouclier compte toujours dans la CA
- * (data/actor/templates/attributes.mjs:290-296).
- */
-
+/** Armor or shield nonproficiency penalizes Strength and Dexterity rolls and prevents spellcasting. */
 /** Les caractéristiques dont les tests d20 ont le Désavantage. */
 export const UNTRAINED_ABILITIES = Object.freeze(["str", "dex"]);
 
@@ -16,7 +8,7 @@ const untrained = item => !!item && (Number(item.system?.proficiencyMultiplier ?
 export function untrainedArmor(actor) {
   if ( actor?.type !== "character" ) return null;
   const armor = actor.system.attributes?.ac?.equippedArmor ?? null;
-  return untrained(armor) ? armor : null;
+  return untrained(armor) ? armor : untrainedShield(actor);
 }
 
 /** Le bouclier porté sans formation, ou null (un personnage seulement). */

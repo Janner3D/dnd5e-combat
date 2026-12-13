@@ -80,8 +80,8 @@ describe("§21 Guerrier : schéma et contenu", () => {
   });
   it("le contenu livré", () => {
     expect(CONTENT["action-surge"].grantsAction).toBe(true);
-    expect(CONTENT["tactical-shift"].movesAfter).toBe("second-wind");
-    expect(CONTENT["studied-attacks"].studiedAttacks).toBe(true);
+    expect(CONTENT["tactical-shift"]).toBeUndefined();
+    expect(CONTENT["studied-attacks"]).toBeUndefined();
     expect(CONTENT["thrown-weapon-fighting"].thrownDamage).toBe(2);
   });
   it("Attaques avisées tombent comme l'Ouverture", () => {
@@ -99,7 +99,7 @@ describe("§22 Barbare : schéma, contenu, Témérité", () => {
   it("le contenu livré", () => {
     expect(CONTENT.rage.rage.effect).toBe("G5XZTi4zYTFiHVll");
     expect(CONTENT["instinctive-pounce"].movesAfter).toEqual({ item: "rage", disengage: false });
-    expect(CONTENT.frenzy.triggers[0].oncePerTurn).toBe(true);
+    expect(CONTENT.frenzy?.triggers).toBeUndefined();
     expect(CONTENT["divine-fury"].triggers[0].do[0]).toEqual({ type: "damage", formula: "1d6 + floor(@classes.barbarian.levels / 2)", damageType: ["radiant", "necrotic"] });
   });
   it("la Témérité tombe au début de son prochain tour", () => {
@@ -117,15 +117,15 @@ describe("§23 tours de magie : schéma et contenu", () => {
     expect(validateEntry({ byWounds: { healthy: "LFXYm5sLg6D3ZilN" } })).toEqual(["byWounds: { healthy, wounded } (activity ids)"]);
   });
   it("le contenu livré", () => {
-    expect(CONTENT["chill-touch"]).toMatchObject({ blocksHealing: true, effectEnds: { zwks0mAqBHGZC1Pk: "casterTurnEnd" } });
+    expect(CONTENT["chill-touch"]).toMatchObject({ blocksHealing: true, effectEnds: { zwks0mAqBHGZC1Pk: "casterTurnStart" } });
     expect(CONTENT["ray-of-frost"].effectEnds).toEqual({ "7dnnwBMWLykrVJub": "casterTurnStart" });
     expect(CONTENT["mind-sliver"].breaksOn).toEqual(["save"]);
-    expect(CONTENT["shocking-grasp"].noOpportunityAttacks).toBe(true);
+    expect(CONTENT["shocking-grasp"].noReactions).toBe(true);
     // Moquerie cruelle garde sa marque consommée (§16.12) et reçoit sa fin de durée.
     expect(CONTENT["vicious-mockery"].triggers[0].do.map(s => s.type)).toEqual(["disadvantage", "consume"]);
     expect(CONTENT["vicious-mockery"].effectEnds).toEqual({ suEeAQQXl0X2JqzF: "bearerTurnEnd" });
-    expect(CONTENT.friends.targets.types).toEqual(["humanoid"]);
-    expect(CONTENT["true-strike"]).toMatchObject({ enchantTarget: "ownWeapon", oneAttack: true });
+    expect(CONTENT.friends?.targets).toBeUndefined();
+    expect(CONTENT["true-strike"]?.oneAttack).toBeUndefined();
   });
 });
 
@@ -155,10 +155,10 @@ describe("§24 Moine : Parade et schéma", () => {
       .toEqual(["triggers[0].do: \"reduce\" requires the isHit or allyIsHit moment and a \"use\" reaction"]);
   });
   it("le contenu livré", () => {
-    // Deux formes : payée (Manuel 2.2.0) et gratuite (SRD 5.2, Manuel 3.0.0) — tests/basic-kinds.test.mjs.
-    expect(CONTENT["monks-focus"].basicActions["0MuRZ0Ur95xQTKFq"]).toEqual({ paid: ["dash", "disengage"], free: "dash" });
-    expect(CONTENT["deflect-attacks"].triggers[0].do.map(s => s.type)).toEqual(["use", "reduce"]);
-    expect(CONTENT["stunning-strike"].savedEffects).toEqual(["cj9HhBNKtF6iOsH4"]);
+    expect(CONTENT["monks-focus"]).toBeUndefined();
+    expect(CONTENT["deflect-attacks"]).toBeUndefined();
+    expect(CONTENT["stunning-strike"].stunningStrike.focus).toBe("ki");
+    expect(CONTENT["stunning-strike"].savedEffects).toBeUndefined();
   });
 });
 

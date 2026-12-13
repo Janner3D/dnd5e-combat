@@ -1,6 +1,8 @@
+import { CONTENT as legacyRules } from "../module/scripts/content/index.mjs";
 import { describe, it, expect } from "vitest";
 import { validateEntry, mergeEntries } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 import { originBreakRule, originBreaks, reusedEnds, unperceivedEnds } from "../module/scripts/core/effects/endings.mjs";
 
 /** Effect endings left for later by the Arcana Unleashed lots: Hypnotic Presence, Grasping Shot, Beguiling Shot. */
@@ -98,6 +100,6 @@ describe("chosenOrigin: the caster chooses the creature an effect comes from", (
   });
 
   it("Friends keeps its ending on any creature", () => {
-    expect(CONTENT.friends.breaksOnOrigin).toEqual(["attack", "damage", "forcesSave"]);
+    expect(legacyRules.friends?.breaksOnOrigin).toBeUndefined();
   });
 });

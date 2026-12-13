@@ -1,3 +1,5 @@
+import { assassinCritical } from "../../core/characters/legacy.mjs";
+import { isGrappleContest } from "../turn/basics.mjs";
 /**
  * La chance de toucher lue dans Foundry pour le cœur (core/attack/hitchance.mjs, SPEC §15.3) : ce que le
  * jet d'attaque de dnd5e ferait, sans le lancer.
@@ -122,7 +124,7 @@ export function hitChanceOf(attacker, target, activity, { attackMode=null, posA,
   const chance = hitChance({
     ac, bonus: bonus.flat, dice: bonus.dice, mode,
     critical: activity.criticalThreshold ?? 20,
-    autoCritical: isAutoCritical(context.target, context.adjacent),
+    autoCritical: isAutoCritical(context.target, context.adjacent) || assassinCritical(context.target, attacker.actor),
     margin: critMargin()   // §207
   });
   return { ...chance, ac, baseAc, cover, mode, advantage: ours.advantage, disadvantage: ours.disadvantage,
@@ -143,6 +145,7 @@ export function hitChanceOf(attacker, target, activity, { attackMode=null, posA,
  *   immune: boolean, legendary: number, advantage: string[], disadvantage: string[]}|null}
  */
 export function saveChanceOf(caster, target, activity) {
+  if ( isGrappleContest(activity) ) return null;
   const actor = target?.actor;
   if ( (activity?.type !== "save") || !actor?.system?.abilities ) return null;
   const dc = activity.save?.dc?.value;

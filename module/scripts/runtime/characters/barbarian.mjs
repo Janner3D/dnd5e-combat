@@ -1,21 +1,9 @@
-/**
- * Le Barbare (SPEC §22) : ce que dnd5e ne tient pas de la Rage, et la Témérité.
- *
- *  - Rage entretenue (MJ actif) : prendre la Rage, attaquer un ennemi, imposer une sauvegarde à un ennemi marquent le tour
- *    (`rageKept`) ; à la fin de son tour, une Rage ni entretenue ni nourrie d'une action Bonus prend fin (sauf Rage persistante).
- *    Elle prend fin aussi quand le barbare devient Neutralisé (Inconscient seulement avec Rage persistante). Prendre la Rage met
- *    fin à la concentration ; en Rage, un sort est un souci de légalité (runtime/turn/turn.mjs).
- *  - Rage implacable (MJ actif) : à 0 PV en Rage, la sauvegarde de Constitution de l'item, lancée par le moteur ; réussie, les PV
- *    deviennent le double du niveau de Barbare (une utilisation dépensée : le DD monte de 5) ; ratée, la Rage cesse et il tombe.
- *  - Témérité (client de l'auteur) : à la première attaque de Force de son tour, la question ; l'utilisation est suspendue puis
- *    relancée avec la réponse (`usageConfig["dnd5e-combat"].reckless`, qu'une intention peut aussi donner d'avance). Oui : une
- *    marque « Témérité » (adapter/attack/mastery.mjs) jusqu'au début de son prochain tour.
- */
-
+/** 2014 Rage persists through an attack on a hostile creature or damage since the previous turn. */
+import { mindlessChanges } from "../../core/characters/legacy.mjs";
 import { MODULE_ID, hpByEngine } from "../../constants.mjs";
 import { isRaging, barbarianRule, statusEndsRage, endRage, keepRage, rageKeptOn, relentlessAtZero, recklessChoice } from "../../adapter/characters/rage.mjs";
 import { markData, marksOn } from "../../adapter/attack/mastery.mjs";
-import { combatantFor, isOwnTurn, readBudget, currentTurnKey, usageTokenOf, speakerTokenOf, turnKeyAt } from "../../adapter/turn/turn.mjs";
+import { combatantFor, isOwnTurn, currentTurnKey, usageTokenOf, speakerTokenOf } from "../../adapter/turn/turn.mjs";
 import { ensureDowned, AFTER_ZERO_HP_MS } from "../../adapter/health/death.mjs";
 import { contentOf, identifierOf } from "../../adapter/content/content.mjs";
 import { tokenOf, originItemOf } from "../../adapter/engine/facts.mjs";
@@ -59,26 +47,22 @@ async function onMessage(message) {
     const activity = message.getAssociatedActivity?.();
     // Prendre la Rage : « vous ne pouvez pas maintenir de concentration ».
     if ( activity?.item && contentOf(activity.item).entry?.rage ) {
-      await keepRage(actor);
       if ( actor.concentration?.effects?.size ) await actor.endConcentration();
       return;
     }
-    // « Imposer un jet de sauvegarde à un ennemi ».
-    if ( isRaging(actor) && token && (activity?.type === "save") && hostileTarget(message, token) ) await keepRage(actor);
     return;
   }
   // « Faire un jet d'attaque contre un ennemi ».
-  if ( (message.type === "attack") && token && isRaging(actor) && hostileTarget(message, token) ) await keepRage(actor);
+  if ( (message.type === "attack") && token && barbarianRule(actor, "rage") && hostileTarget(message, token) ) await keepRage(actor);
 }
 
 function onTurnEnd(combat, prior) {
   const combatant = combat.combatants.get(prior?.combatantId);
   const actor = combatant?.actor;
-  if ( !actor || !isRaging(actor) || barbarianRule(actor, "persistentRage") ) return;
-  const priorKey = turnKeyAt(combat, prior);
-  // « Prendre une action Bonus pour entretenir la Rage » : l'action Bonus dépensée à ce tour.
-  const bonusSpent = (readBudget(combatant)?.bonus ?? 1) < 1;
-  if ( (rageKeptOn(actor) === priorKey) || bonusSpent ) return;
+  if ( !actor ) return;
+  const maintained = rageKeptOn(actor)?.startsWith(combat.id + ".");
+  if ( maintained ) return actor.unsetFlag(MODULE_ID, "rageKept");
+  if ( !isRaging(actor) || barbarianRule(actor, "persistentRage") ) return;
   return enqueue(`rage:${actor.uuid}`, () => stopRage(actor, "entretien"));
 }
 
@@ -106,7 +90,7 @@ function onZero(actor) {
       { data: { flavor: loc("Rage.ImplacableCarte", { name: actor.name, dc }), flags: { [MODULE_ID]: { relentless: { actor: actor.uuid, dc } } } } });
     const total = rolls?.[0]?.total;
     if ( Number.isFinite(total) && (total >= dc) ) {
-      const hp = 2 * (actor.classes?.barbarian?.system?.levels ?? 1);
+      const hp = 1;
       await spendItemUses(found.item);
       await actor.update({ "system.attributes.hp.value": hp }, hpByEngine());   // PV > 0 : Inconscient, échecs et Stabilisé retirés (runtime/health/death.mjs)
       const token = tokenOf(actor);
@@ -135,7 +119,7 @@ async function beReckless(actor, token) {
 
 function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
   const actor = activity?.actor;
-  if ( !actor || (activity.type !== "attack") || (activity.ability !== "str") || !barbarianRule(actor, "reckless") ) return true;
+  if ( !actor || (activity.type !== "attack") || (activity.ability !== "str") || (activity.attack?.type?.value !== "melee") || (activity.item?.type === "spell") || !barbarianRule(actor, "reckless") ) return true;
   const combatant = combatantFor(actor);
   if ( !combatant || !isOwnTurn(combatant) ) return true;
   const token = usageTokenOf(activity);
@@ -301,6 +285,9 @@ async function syncDuringRage(actor) {
   if ( (actor?.documentName !== "Actor") || !game.users.activeGM?.isSelf ) return;
   const raging = isRaging(actor);
   const was = !!actor.getFlag(MODULE_ID, DURING_RAGE_FLAG);
+  const mindless = raging && actor.items.some(i => identifierOf(i).id === "mindless-rage");
+  const suspended = mindlessChanges(actor.effects, mindless, MODULE_ID);
+  if ( suspended.length ) await actor.updateEmbeddedDocuments("ActiveEffect", suspended);
   // Plus aucune aptitude tenue par la Rage (retirée pendant une Rage) : la marque d'entrée ne doit pas survivre, sinon la prochaine entrée
   // en Rage ne serait pas vue comme telle.
   if ( !actor.items.some(i => contentOf(i).entry?.duringRage) ) {
@@ -348,6 +335,9 @@ export function registerBarbarian() {
   }
   route("createChatMessage", message => (["usage", "attack"].includes(message.type) ? onMessage(message) : null),
     { executor: true, label: "Rage: upkeep not recorded" });
+  route("dnd5e.applyDamage", (actor, amount) => {
+    if ( (amount > 0) && actor?.isOwner && barbarianRule(actor, "rage") ) return keepRage(actor);
+  }, { label: "Rage: damage upkeep" });
   route("combatTurnChange", onTurnEnd, { executor: true, label: "Rage: end not evaluated" });
   route("createActiveEffect", onEffectCreated, { executor: true, label: "Rage: end on condition not evaluated" });
   route("updateActor", (actor, changed) => {

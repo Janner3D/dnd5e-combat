@@ -243,14 +243,14 @@ export function useIssues(activity, { cost: forcedCost=null, attackMode=null, re
   const budget = combatant ? readBudget(combatant) : null;
   const own = combatant ? isOwnTurn(combatant) : true;
   let request = requestFor(activity, forcedCost, { attackMode });
-  if ( pilot ) request = { ...request, cost: commandPlan(pilot, "use").pay, weaponAttack: false, usesSpellSlot: false, offhand: false };
+  if ( pilot ) request = { ...request, cost: commandPlan(pilot, "use").pay, weaponAttack: false, spell: null, usesSpellSlot: false, offhand: false };
   // §16.21 : relance sans emplacement ; §164 : au coût de la règle (Vif carquois : une action Bonus).
   const recastCost = contentOf(activity.item).entry?.recastCost ?? null;
-  if ( recast ) request = { ...request, usesSpellSlot: false, ...(recastCost ? { cost: recastCost } : {}) };
+  if ( recast ) request = { ...request, spell: null, usesSpellSlot: false, ...(recastCost ? { cost: recastCost } : {}) };
   request = monkRequest(activity, request, budget);
   // « Move Lights » : la commande de déplacement portée par le sort — gratuite si elle est déjà ouverte ce tour.
   const ordered = pilot ? null : spellCommandOf(activity);
-  if ( ordered ) request = { ...request, cost: commandPlan(ordered, "move").pay, usesSpellSlot: false };
+  if ( ordered ) request = { ...request, cost: commandPlan(ordered, "move").pay, spell: null, usesSpellSlot: false };
   const issues = combatant ? checkUse(budget, request, { isOwnTurn: own, turnKey: currentTurnKey() }) : [];
   // Silence : un sort à composante verbale est impossible (adapter/effects/conditions.mjs, SPEC §16.6).
   const silenced = verbalBlockOf(activity);
@@ -815,7 +815,7 @@ function onPostAttackRollConfiguration(rolls, config, dialogConfig, messageConfi
     activity.rollAttack({
       event: config.event, ability, ammunition, attackMode, mastery,
       advantage: advantageMode === 1, disadvantage: advantageMode === -1,
-      [MODULE_ID]: { confirmed: true, modeChosen: true, ammoChosen: true }
+      [MODULE_ID]: { confirmed: true, modeChosen: true, ammoChosen: true, powerAttack: config[MODULE_ID]?.powerAttack }
     }, { configure: false },
     { data: { system: { origin: foundry.utils.getProperty(messageConfig ?? {}, "data.system.origin") },
       flags: { [MODULE_ID]: { overridden: overriddenFlag(reasons) } } } });
@@ -830,8 +830,7 @@ function onPostAttackRollConfiguration(rolls, config, dialogConfig, messageConfi
 const WASTE_QUERY = `${MODULE_ID}.wasteUse`;
 
 /**
- * §298 (repasse C3) : une utilisation qui ne part pas mais dont l'action est perdue — un sort contré (Contresort 2024 : « l'action,
- * l'action Bonus ou la Réaction utilisée pour le lancer est perdue ; l'emplacement n'est pas dépensé »), un sort raté sous Lenteur.
+ * §298 (repasse C3) : une utilisation qui ne part pas mais dont l'action est perdue — un sort contré (emplacement débité par la porte), un sort retardé sous Lenteur.
  * Le coût de l'activité est débité au budget de son lanceur (sans emplacement, sans « un sort à emplacement par tour »). MJ actif.
  */
 async function handleWasteUse({ activity: uuid }, { user=null }={}) {
@@ -904,6 +903,7 @@ async function onUsageMessage(message) {
   }
   if ( request && message.getFlag(MODULE_ID, "recast") ) {
     request.usesSpellSlot = false;
+    request.spell = null;
     const recastCost = contentOf(activity.item).entry?.recastCost;
     if ( recastCost ) request.cost = recastCost;   // §164
   }

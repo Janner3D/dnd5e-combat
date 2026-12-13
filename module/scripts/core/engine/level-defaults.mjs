@@ -15,7 +15,6 @@ export const CORE_LEVEL_DEFAULTS = Object.freeze({
   autoFall: Object.freeze({ cinematic: "always" }),             // world: falls out of combat too
   clickToMove: Object.freeze({ cinematic: "always" }),          // client
   clickToAttack: Object.freeze({ cinematic: "combat" }),        // client
-  heroicInspiration: Object.freeze({ cinematic: "failure" }),   // client
   ammoPrompt: Object.freeze({ cinematic: false })               // client: the last ammunition chosen, no window
 });
 

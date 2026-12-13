@@ -3,7 +3,11 @@ import { validateSources, validateTable, validateEntry } from "../module/scripts
 import { dataFixPlan, planIsEmpty, validateDataFixes, withDataFixes } from "../module/scripts/core/content/data-fixes.mjs";
 import { ARCANA_UNLEASHED } from "../module/scripts/content/arcana-unleashed.mjs";
 import { SOURCE_IDENTIFIERS } from "../module/scripts/content/sources.mjs";
-import { CONTENT, ENTRY_TABLES } from "../module/scripts/content/index.mjs";
+import { CONTENT as legacy, ENTRY_TABLES } from "../module/scripts/content/index.mjs";
+// Test the optional upstream fixture independently of the Legacy registry.
+import { mergeEntries } from "../module/scripts/core/content/content.mjs";
+const CONTENT = { ...legacy };
+for ( const [id, entry] of Object.entries(ARCANA_UNLEASHED) ) CONTENT[id] = mergeEntries([legacy[id] ?? null, entry]);
 import { afterCastRules, afterCastAction, scalingFor, healBonusFor, validateAfterCast } from "../module/scripts/core/spells/after-cast.mjs";
 import { onSummonRules, summonMatches } from "../module/scripts/core/summons/on-summon.mjs";
 import { hasEvasion } from "../module/scripts/core/effects/conditions.mjs";
@@ -28,7 +32,8 @@ const facts = Object.fromEntries(["activity.isSpell", "activity.school", "activi
 
 describe("Arcana Unleashed module: groundwork (lot 0)", () => {
   it("its table is one of the shipped entry tables", () => {
-    expect(ENTRY_TABLES).toContain(ARCANA_UNLEASHED);
+    expect(ENTRY_TABLES).not.toContain(ARCANA_UNLEASHED);
+    expect(legacy["uncertain-footing"]).toBeUndefined();
   });
 
   it("pins 14 spells, 9 origin feats, 32 magic items and 12 creature abilities to a valid identifier", () => {

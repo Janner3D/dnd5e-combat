@@ -1,16 +1,5 @@
-/**
- * La Rage du Barbare (SPEC §22) lue et écrite dans dnd5e 6.0. L'item Rage du Manuel des joueurs porte un effet transféré,
- * désactivé au repos (résistances contondant / perforant / tranchant, bonus aux dégâts de mêlée, Avantage aux tests et
- * sauvegardes de Force) ; l'activité « Expend Rage » l'active, pour 10 minutes. dnd5e ne tient ni la fin de la Rage à la fin du
- * tour suivant faute de l'avoir entretenue (règle 2024), ni sa fin quand le barbare est Neutralisé : le moteur le fait.
- *
- * Vu en jeu le 2026-09-28 : le moteur applique l'effet de l'activité comme le plateau d'effets de dnd5e, en COPIE sur l'acteur
- * (origine : l'item, `_stats.duplicateSource` : l'effet de l'item) ; l'effet de l'item, lui, peut aussi être activé à la main
- * depuis la fiche. La Rage est active si l'un ou l'autre l'est.
- */
-
+/** 2014 Rage and Persistent Rage. */
 import { MODULE_ID } from "../../constants.mjs";
-import { INCAPACITATING } from "../../core/effects/conditions.mjs";
 import { contentOf } from "../content/content.mjs";
 import { currentTurnKey } from "../turn/turn.mjs";
 import { comesFromItemEffect } from "../engine/triggers.mjs";
@@ -20,8 +9,8 @@ import { originItemOf } from "../engine/facts.mjs";
 export function rageOf(actor) {
   for ( const item of actor?.items ?? [] ) {
     const rule = contentOf(item).entry?.rage;
-    const effect = rule ? item.effects.get(rule.effect) : null;
-    if ( effect ) return { item, rule, effect };
+    const effect = rule ? item.effects.get(rule.effect) ?? item.effects.find(e => e.name === item.name) : null;
+    if ( effect ) return { item, rule: { ...rule, effect: effect.id }, effect };
   }
   return null;
 }
@@ -56,10 +45,9 @@ export function barbarianRule(actor, key) {
   return null;
 }
 
-/** La Rage cesse-t-elle avec cet état ? Neutralisé (et ce qui le donne) ; Inconscient seulement, avec Rage persistante. */
+/** Ordinary incapacitation alone does not end Rage. */
 export function statusEndsRage(actor, statuses) {
-  const list = barbarianRule(actor, "persistentRage") ? ["unconscious", "dead"] : INCAPACITATING;
-  return [...statuses].some(s => list.includes(s));
+  return [...statuses].some(s => ["unconscious", "dead"].includes(s));
 }
 
 /** Met fin à la Rage (l'effet de l'item désactivé). Rend true si elle était active. */

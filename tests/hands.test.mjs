@@ -209,15 +209,12 @@ describe("#320: content keys weaponMaterial and weaponFocus", () => {
     expect(SHIPPED["booming-blade"]?.weaponMaterial).toBe("melee");
     expect(SHIPPED["steel-wind-strike"]?.weaponMaterial).toBe("melee");
     for ( const id of ["conjure-barrage", "conjure-volley"] ) expect(SHIPPED[id]?.weaponMaterial).toBe("weapon");
-    // §663: True Strike's Material component is a weapon the caster is proficient with (PHB 2024).
-    expect(SHIPPED["true-strike"]?.weaponMaterial).toBe("proficient");
+    // §663: Legacy True Strike is somatic only.
+    expect(SHIPPED["true-strike"]?.weaponMaterial).toBeUndefined();
   });
 
-  it("the three features that make a held weapon a Spellcasting Focus", () => {
-    expect(SHIPPED["martial-training"]?.weaponFocus).toEqual({ weapons: "standard", class: "bard", list: true });
-    expect(SHIPPED["training-in-war-and-song"]?.weaponFocus).toEqual({ weapons: "melee", proficient: true, class: "wizard" });
-    expect(SHIPPED["battle-ready"]?.weaponFocus).toEqual({ weapons: "any", proficient: true, class: "artificer" });
-    for ( const id of ["martial-training", "training-in-war-and-song", "battle-ready"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
+  it("does not grant revised weapon foci", () => {
+    for ( const id of ["martial-training", "training-in-war-and-song", "battle-ready"] ) expect(SHIPPED[id]?.weaponFocus).toBeUndefined();
   });
 });
 
@@ -249,9 +246,9 @@ describe("#320: somaticBlockOf / withWeaponFoci (adapter)", () => {
     expect(bow).toMatchObject({ weapon: true, melee: false, standard: true, proficient: false });
   });
 
-  it("Training in War and Song: a Wizard spell with S and M passes with a proficient Melee weapon and another weapon in hand", () => {
+  it("Training in War and Song: 2014 proficiency alone is not a spellcasting focus", () => {
     const actor = bladesinger([weapon("sword", "martialM"), weapon("dagger", "simpleM")]);
-    expect(use(actor, castOf({ sourceItem: "class:wizard" }))).toBeNull();
+    expect(use(actor, castOf({ sourceItem: "class:wizard" }))).toEqual({ items: ["sword", "dagger"] });
     // Without the feature, the same hands block the spell.
     expect(use({ ...actor, items: actor.items.slice(1) }, castOf({ sourceItem: "class:wizard" }))).toEqual({ items: ["sword", "dagger"] });
   });
@@ -261,9 +258,9 @@ describe("#320: somaticBlockOf / withWeaponFoci (adapter)", () => {
     expect(use(actor, castOf({ sourceItem: "class:cleric" }))).toEqual({ items: ["sword", "dagger"] });
   });
 
-  it("a spell filed under no class counts as the rule's class when the caster has it", () => {
+  it("a spell filed under no class still needs a free hand", () => {
     const held = [weapon("sword", "martialM"), weapon("dagger", "simpleM")];
-    expect(use(bladesinger(held), castOf())).toBeNull();
+    expect(use(bladesinger(held), castOf())).toEqual({ items: ["sword", "dagger"] });
     expect(use(bladesinger(held, { cleric: {} }), castOf())).not.toBeNull();
   });
 

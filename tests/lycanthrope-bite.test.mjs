@@ -16,21 +16,14 @@ describe("Lycanthropes — the curse: a Humanoid, and 24 hours of immunity after
     expect(SOURCE_IDENTIFIERS["mmWereboar000000.mmGore0000000000"]).toBe("mm-wereboar-gore");
   });
 
-  it("the entry: the effects for a Humanoid without the mark, the 24-hour mark on a successful save", () => {
-    const entries = { ...Object.fromEntries(Object.values(BITES).map(k => [k, CONTENT[`mm-${k}-bite`]])),
-      wereboar: CONTENT["mm-wereboar-gore"] };
-    for ( const [kind, entry] of Object.entries(entries) ) {
-      const mark = `immune:${kind}-curse`;
-      expect(entry.effectsIf, kind).toEqual({ "target.creatureType": "humanoid", not: { "target.hasMark": mark } });
-      expect(entry.triggers, kind).toEqual([{ on: "savedSave",
-        do: [{ type: "mark", mark, label: "Marque.Immunite", seconds: 86400 }] }]);
-      expect(validateEntry(entry, { facts }), kind).toEqual([]);
+  it("2014 bites have no immunity period on a successful save", () => {
+    const ids = [...Object.values(BITES).map(k => `mm-${k}-bite`), "mm-wereboar-gore"];
+    for ( const id of ids ) {
+      const entry = CONTENT[id];
+      expect(entry.effectsIf).toEqual({ "target.creatureType": "humanoid" });
+      expect(entry.triggers).toBeUndefined();
+      expect(validateEntry(entry, { facts })).toEqual([]);
     }
-  });
-
-  it("one mark per kind: succeeding against a Werewolf gives no immunity against a Werebear", () => {
-    const marks = ["werebear", "wererat", "weretiger", "werewolf"].map(k => CONTENT[`mm-${k}-bite`].triggers[0].do[0].mark);
-    expect(new Set([...marks, CONTENT["mm-wereboar-gore"].triggers[0].do[0].mark]).size).toBe(5);
   });
 
   it("elle ne porte pas le drain de l'identifiant « bite » (aucun lycanthrope ne réduit le maximum de points de vie)", () => {

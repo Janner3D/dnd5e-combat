@@ -1,5 +1,5 @@
 /**
- * L'empoignade en jeu (SPEC §15.2, règles 2024, glossaire « Agrippé » et « Attaque à mains nues »).
+ * L'empoignade en jeu (SPEC §15.2, règles 2014, glossaire « Agrippé » et « Attaque à mains nues »).
  *
  * Sur le MJ actif :
  *  - l'agrippeur porte une marque visible « Agrippe : <victime> », liée à l'effet Agrippé de la victime :
@@ -11,7 +11,7 @@
  *  - l'empoignade cesse d'elle-même quand l'agrippeur est neutralisé ou que la distance dépasse sa
  *    portée (poussée, téléportation, victime qu'on n'a pas pu poser).
  * Pour toute créature agrippée : S'échapper (menu contextuel sur son token, ou item d'action de base) —
- * test d'Athlétisme ou d'Acrobaties, le meilleur, contre le DD de l'agrippeur, pour une action.
+ * test d'Athlétisme ou d'Acrobaties, contre l’Athlétisme de l’agrippeur, pour une action.
  * Vitesse 0 : dnd5e la pose déjà (`noMovement`, data/actor/templates/attributes.mjs:533-537) ; le moteur
  * refuse en plus le déplacement volontaire d'un agrippé avec un message clair (runtime/engine/actions.mjs).
  */
@@ -25,7 +25,9 @@ import {
 } from "../../adapter/attack/grapple.mjs";
 import { originItemOf } from "../../adapter/engine/facts.mjs";
 import { basicActionOf } from "../../adapter/turn/basics.mjs";
-import { inescapableFor } from "../../adapter/attack/grapple-rules.mjs";
+import { targetRoll } from "../rolls/contest.mjs";
+import { defenseSkill } from "./grapple-contest.mjs";
+import { contestOutcome } from "../../core/rolls/contest.mjs";
 import { swallowerOf } from "../../adapter/monsters/swallow.mjs";
 import { escapeSwallow } from "../monsters/swallow.mjs";
 import { escapableRestraintsOf } from "../../adapter/effects/escape.mjs";
@@ -157,7 +159,7 @@ export function holdsOf(grapplerToken, victimToken) {
 }
 
 /**
- * §18.23 : relâcher sa victime (règles 2024 : quand on veut, sans action). La marque retirée emporte l'Agrippé de la
+ * §18.23 : relâcher sa victime (règles 2014 : quand on veut, sans action). La marque retirée emporte l'Agrippé de la
  * victime (`unlink`, sur le MJ actif) : le propriétaire de l'agrippeur n'a besoin d'aucun droit sur elle.
  */
 export async function releaseGrapple(grapplerToken, victimToken) {
@@ -241,7 +243,7 @@ async function attemptEscape(actor) {
   const swallowed = await escapeSwallow(actor);
   if ( swallowed !== null ) return swallowed;
   const options = [
-    ...grappleEffectsOf(actor).slice(0, 1).map(effect => ({ kind: "grapple", effect,
+    ...grappleEffectsOf(actor).map(effect => ({ kind: "grapple", effect,
       label: loc("Entrave.Empoignade", { by: grapplerOf(effect)?.name ?? "?" }) })),
     ...escapableRestraintsOf(actor).map(r => ({ kind: "restraint", ...r, label: r.item.name })),
     // §43.2 : les effets auxquels une action du porteur met fin (contenu `actionEnds`) — par le test de l'item (comme une
@@ -257,26 +259,22 @@ async function attemptEscape(actor) {
   if ( chosen.kind === "ending" ) return endOwn(chosen.ending);
   const effect = chosen.effect;
   const dc = escapeDcOf(effect);
-  if ( dc === null ) { ui.notifications.warn(loc("Empoignade.DDInconnu", { name: actor.name })); return false; }
-  const skills = actor.system.skills ?? {};
-  const skill = ((skills.acr?.total ?? -Infinity) > (skills.ath?.total ?? -Infinity)) ? "acr" : "ath";
-  // §281 : Inexorable — l'agrippeur impose le Désavantage aux tests contre sa prise.
-  const disadvantage = await inescapableFor(grapplerOf(effect), actor.name);
-  if ( disadvantage ) log(`${actor.name}: Disadvantage on the escape check (${grapplerOf(effect)?.name})`);
-  // §304 (repasse C9) : Forte carrure du goliath — « Avantage aux tests pour mettre fin à l'état Agrippé » (drapeau de dnd5e posé par le trait).
-  const advantage = actor.flags?.dnd5e?.powerfulBuild === true;
-  if ( advantage ) log(`${actor.name}: Advantage on the escape check (Powerful Build)`);
-  const rolls = await rolledAndShown(() => actor.rollSkill({ skill, target: dc, ...(disadvantage ? { disadvantage: true } : {}), ...(advantage ? { advantage: true } : {}) }, { configure: false }));
+  const holder = grapplerOf(effect);
+  if ( dc === null && !holder ) { ui.notifications.warn(loc("Empoignade.DDInconnu", { name: actor.name })); return false; }
+  const skill = await defenseSkill(actor, loc("Menu.Echapper"));
+  const rolls = await rolledAndShown(() => actor.rollSkill({ skill, ...(dc === null ? {} : { target: dc }) }, { configure: false }));
   const total = rolls?.[0]?.total;
   if ( !Number.isFinite(total) ) return false;
-  escapeNotice(actor, total >= dc);
-  if ( total >= dc ) {
+  const opposed = dc === null ? await targetRoll(holder, ["ath"]) : null;
+  if ( dc === null && !opposed ) return false;
+  const free = dc === null ? contestOutcome(total, opposed.total) === "win" : total >= dc;
+  escapeNotice(actor, free);
+  log(`${actor.name} escape: ${total} vs ${dc ?? opposed.total}`);
+  if ( free ) {
     await effect.delete();
-    log(`${actor.name} escapes (${total} vs DC ${dc})`);
-    ui.notifications.info(loc("Empoignade.Echappe", { name: actor.name, by: grapplerOf(effect)?.name ?? "" }));
+    ui.notifications.info(loc("Empoignade.Echappe", { name: actor.name, by: holder?.name ?? "" }));
     return true;
   }
-  log(`${actor.name} does not escape (${total} vs DC ${dc})`);
   ui.notifications.info(loc("Empoignade.Rate", { name: actor.name }));
   return false;
 }

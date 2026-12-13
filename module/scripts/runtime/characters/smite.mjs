@@ -13,6 +13,8 @@
  * §402 : un châtiment à concentration la commence au coup, ses effets en dépendent. Limite : la lueur du Châtiment lumineux reste au MJ.
  */
 
+import { creatureTypeOf, originItemOf } from "../../adapter/engine/facts.mjs";
+import { hurlDamage, wardSpellParts } from "../../core/characters/legacy.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { STEPS } from "../../core/engine/action.mjs";
 import { strikeAgainst } from "../../adapter/areas/areas.mjs";
@@ -166,6 +168,7 @@ async function onResolution(resolution) {
   const item = fromUuidSync(smite.item, { strict: false });
   const actor = item?.actor;
   if ( !actor ) return;
+  if ( smite.kind === "divine" ) return; // 2014 class feature. Only the chosen slot costs a resource.
   if ( smite.kind === "rider" ) return applyRider(smite, item, resolution);
   // « Action Bonus, que vous prenez immédiatement après avoir touché ».
   const combatant = combatantFor(actor);
@@ -226,6 +229,14 @@ async function applyRider(smite, item, resolution) {
   if ( !target?.actor || !hit || ((target.actor.system.attributes?.hp?.value ?? 0) <= 0) ) return;
   // §372 : posé comme l'effet d'un châtiment (`placeItemEffect` : origine et `_stats.duplicateSource`) — une règle qui vise CET effet de
   // l'item (`maxNextHit` par id : Mise en danger) le reconnaît.
+  if ( (smite.effect === "dasHurlThrough14") && (identifierOf(item).id === "hurl-through-hell") ) {
+    // Let the standard banishment and timed-effect handlers return this creature on the warlock's next turn.
+    if ( !target.actor.effects.has(smite.effect) ) await target.actor.createEmbeddedDocuments("ActiveEffect", [{
+      _id: smite.effect, name: item.name, img: item.img, origin: item.uuid, statuses: ["incapacitated"],
+      ...(game.combat?.started ? {} : { duration: { value: 6, units: "seconds" } })
+    }], { keepId: true });
+    return;
+  }
   if ( smite.effect ) {
     const placed = await placeItemEffect(item, smite.effect, target.actor);
     if ( placed ) log(`${smite.name}: "${placed.name}" placed on ${target.name}`);
@@ -251,7 +262,28 @@ async function applyRider(smite, item, resolution) {
   }
 }
 
+async function hurlReturn(effect) {
+  if ( (effect.id !== "dasHurlThrough14") || (effect.parent?.documentName !== "Actor") ) return;
+  const source = originItemOf(effect);
+  if ( !source || (identifierOf(source).id !== "hurl-through-hell") ) return;
+  const actor = effect.parent;
+  const formula = hurlDamage(creatureTypeOf(actor));
+  if ( !formula ) return;
+  const roll = await new CONFIG.Dice.DamageRoll(formula, {}, { type: "psychic", types: ["psychic"] }).evaluate();
+  await roll.toMessage({ flavor: source.name, speaker: ChatMessage.implementation.getSpeaker({ actor: source.actor }) });
+  await actor.applyDamage([{ value: roll.total, type: "psychic" }]);
+}
+
 export function registerSmite() {
+  route("deleteActiveEffect", effect => {
+    if ( effect.id === "dasHurlThrough14" ) return enqueue("banish:" + effect.parent?.uuid, () => hurlReturn(effect));
+  }, { executor: true, label: "Hurl Through Hell: damage on return" });
+  route("dnd5e.calculateDamage", (actor, damages, options) => {
+    if ( !actor?.flags?.[MODULE_ID]?.warding ) return;
+    const origin = [options?.origin, options?.originatingMessage].find(m => m?.getAssociatedActivity || m?.getAssociatedItem);
+    const item = origin?.getAssociatedActivity?.()?.item ?? origin?.getAssociatedItem?.();
+    if ( item?.type === "spell" ) wardSpellParts(damages, options?.ignore);
+  }, { label: "Aura of Warding: spell resistance" });
   route("dnd5e.preRollDamageV2", onPreRollDamage, { cancellable: true, label: "smite" });
   route(`${MODULE_ID}.resolution`, resolution => enqueue(`smite:${resolution?.id}`, () => onResolution(resolution)),
     { executor: true, label: "smite: saving throw not played" });

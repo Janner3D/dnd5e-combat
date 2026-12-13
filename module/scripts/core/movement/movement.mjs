@@ -111,15 +111,13 @@ export function freePushPath({ origin, center, distance, step, towards=false, di
 }
 
 /**
- * Coût du déplacement d'un agrippeur qui tire ou porte sa victime (règle 2024, glossaire « Agrippé » :
- * « ses coûts de déplacement sont doublés, sauf si vous êtes de taille TP ou que votre catégorie est
- * inférieure d'au moins deux crans à la sienne »). Tailles en rangs numériques (TP 0, P 1, M 2, G 3, TG 4, Gig 5).
+ * 2014: dragging halves speed unless the victim is at least two size categories smaller.
  * @param {number} grapplerSize
  * @param {number[]} victimSizes  Les victimes traînées (vide : pas de surcoût).
  * @returns {1|2}
  */
 export function dragMultiplier(grapplerSize, victimSizes) {
-  const heavy = victimSizes.some(v => (v > 0) && (v > grapplerSize - 2));
+  const heavy = victimSizes.some(v => v > grapplerSize - 2);
   return heavy ? 2 : 1;
 }
 

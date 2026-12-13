@@ -1,3 +1,4 @@
+import { twoWeaponEligible } from "../../core/attack/legacy-weapons.mjs";
 /**
  * Le tour vu depuis dnd5e 6.0 et le cœur de Foundry V14 : combattant, budget persistant, coût
  * d'une activité, distances, déplacement.
@@ -204,6 +205,8 @@ export function spellInAttackOf(activity, used=[]) {
  * Le coût d'une activité au budget du tour (§137 : aussi lu par l'interface, `api.ui.cost`) : l'activation de la donnée, sauf règle.
  */
 export function costFor(activity) {
+  const potion = activity.item?.type === "consumable" && activity.item.system?.type?.value === "potion";
+  if ( potion && activity.activation?.type === "bonus" ) return "action";
   const item = activity.item;
   // §31 : une activité qui « remplace une de vos attaques » (Souffle) se décompte comme une attaque de l'action Attaquer — §90 : même
   // sans activation dans la donnée (Frappe commandée : « lorsque vous entreprenez l'action Attaque »).
@@ -232,12 +235,14 @@ function fleetStepOf(activity) {
  * Ce qu'une activité demande au budget (UseRequest du cœur). `costOverride` : « utiliser ma réaction ».
  * `attackMode` : le mode d'attaque s'il est connu. `offhand` est le mode de dnd5e pour une arme Légère
  * (data/item/weapon.mjs:188-195 ; les dégâts y perdent déjà le modificateur positif, attack-data.mjs:426) ;
- * Coup double se lit dans les bottes que l'acteur maîtrise pour cette arme (`masteryOptions`, weapon.mjs:331).
+ * Dual Wielder permits one-handed melee weapons without the Light property.
  */
 export function requestFor(activity, costOverride=null, { attackMode=null }={}) {
   const item = activity.item;
   const weapon = item?.type === "weapon";
   const offhand = weapon && (attackMode?.endsWith("offhand") === true);
+  const dualWielder = weapon && !item.system.properties?.has("lgt") &&
+    Array.from(activity.actor?.items ?? []).some(i => i.type === "feat" && identifierOf(i).id === "dual-wielder");
   const spellSlot = (item?.type === "spell") && ((item.system.level ?? 0) > 0)
     && !["atwill", "innate", "ritual"].includes(item.system.method)
     && (activity.consumption?.spellSlot !== false)
@@ -267,11 +272,11 @@ export function requestFor(activity, costOverride=null, { attackMode=null }={}) 
     usesSpellSlot: spellSlot,
     // §503 (B23) : le sort utilisé (niveau), pour « plus de sort ce tour, sauf un sort mineur ».
     spell: (item?.type === "spell") ? { level: Number(item.system.level) || 0 } : null,
-    lightWeapon: weapon && (item.system.properties?.has("lgt") === true),
+    lightWeapon: twoWeaponEligible(activity, attackMode, dualWielder),
+    ...(weapon ? { handWeaponId: item.id, handQuantity: item.system.quantity ?? 1 } : {}),
     // O5a (§339) : propriété Chargement, sauf si un don la lève (Expert des arbalètes).
     loading: weapon && (activity.type === "attack") && (item.system.properties?.has("lod") === true) && !rangedFeatsOf(activity.actor, activity, attackMode).loading,
     offhand,
-    nick: offhand && !!item.system.masteryOptions?.some(m => m.value === "nick"),
     // M1 (§18.6) : les Attaques multiples d'un monstre, lues dans son texte anglais.
     multiattack: multiattackOf(activity.actor),
     keys: useKeysOf(activity),
@@ -384,6 +389,8 @@ function spellSniperRange(activity, range) {
   const rule = Array.from(activity.actor?.items ?? []).map(i => contentOf(i).entry?.rangedFeat)
     .find(r => (r?.kind === "spell") && r.spellRange && (r.spellRange.school ? (r.spellRange.school === school) : (activity.type === "attack")));
   if ( !rule ) return range;
+  if ( rule.spellRange.units === "multiplier" ) return { ...range, value: range.value * rule.spellRange.value,
+    long: Number.isFinite(range.long) ? range.long * rule.spellRange.value : range.long };
   const factors = readUnitFactors();
   let add, least;
   try {
@@ -537,6 +544,9 @@ export function movementOf(combatant, factors) {
   const budget = readBudget(combatant);
   const spent = historyCosts(token).spent + (Number(budget.climbed) || 0) + (Number(budget.stood) || 0) - (Number(budget.jumped) || 0);
   const speed = speedOf(combatant.actor, factors, token._source?.movementAction ?? null, token.parent);
+  if ( speed && combatant.actor.statuses?.has("surprised") ) return { spent, ...speed, speed: 0 };
+  const halted = combatant.getFlag(MODULE_ID, "sentinelTurn");
+  if ( speed && typeof halted === "string" && halted === currentTurnKey() ) return { spent, ...speed, speed: 0 };
   // Hébétement : une action ou une action Bonus prise, plus de déplacement à ce tour.
   const stored = combatant.getFlag(MODULE_ID, "turn");
   if ( speed && stored && carriesRuleEffect(combatant.actor, "oneThingPerTurn")

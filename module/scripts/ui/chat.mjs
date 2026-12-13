@@ -524,7 +524,16 @@ function renderResolution(message, html, resolution) {
     let css = "hit";
     if ( plan.attack ) { parts.push(verdictText(t)); if ( !t.hit ) css = "miss"; }
     const reached = !plan.attack || t.hit;
-    if ( plan.save && reached ) {
+    if ( plan.save?.contest && reached ) {
+      if ( !t.save ) { parts.push("…"); css = "pending"; }
+      else {
+        const contest = t.save.contest;
+        const result = contest?.won ? "Gagne" : contest?.tie ? "Egalite" : "Perdu";
+        parts.push(loc(`Opposition.${result}`));
+        if ( t.save.success ) css = "miss";
+      }
+    }
+    else if ( plan.save && reached ) {
       if ( !t.save ) { parts.push(loc("SauvegardeAttendue")); css = "pending"; }
       else {
         // §232 : `willing` — une créature consentante (Sphère résiliente d'Otiluke).
@@ -540,14 +549,14 @@ function renderResolution(message, html, resolution) {
     if ( t.damage && plan.attack && t.hit && t.critical && resolution.damageRoll?.critical?.length ) parts.push(loc("CoupCritique.DesCritiques"));
     if ( t.effects?.length ) parts.push(loc("EffetsAppliques", { n: t.effects.length }));
     // En rangées : le jet de sauvegarde de la cible (total, réussite) a sa place à droite ; une sauvegarde d'office n'en a pas.
-    const rolled = (plan.save && reached && t.save && !t.save.auto)
+    const rolled = (plan.save && !plan.save.contest && reached && t.save && !t.save.auto)
       ? { total: t.save.total, success: !!t.save.success, messageId: t.save.messageId } : null;
     return { css: undone ? "undone" : css, text: `${t.name} — ${parts.join(", ")}`,
       name: t.name, token: t.token, detail: parts.join(", "), critical: !!(plan.attack && t.hit && t.critical),
       attack: !!plan.attack, ac: plan.attack ? t.ac : null, ...(rolled ? { save: rolled } : {}) };
   });
   const caster = message.speakerActor ?? ChatMessage.getSpeakerActor?.(message.speaker) ?? null;
-  const div = block(lines, { save: plan.save, damage: !!plan.damage, plain: !plan.attack && !plan.save, caster });
+  const div = block(lines, { save: plan.save?.contest ? null : plan.save, damage: !!plan.damage, plain: !plan.attack && !plan.save, caster });
   if ( (step === STEPS.DONE) || undone ) appendUndo(div, message, undone);
   content.append(div);
 }

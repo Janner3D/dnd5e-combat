@@ -1,5 +1,5 @@
 /**
- * Résolution d'un jet d'attaque contre des cibles. Règles 2024 : un 20 naturel touche toujours
+ * Résolution d'un jet d'attaque contre des cibles. Règles 2014 : un 20 naturel touche toujours
  * et c'est un coup critique, un 1 naturel rate toujours. Un seuil de critique abaissé (Critique amélioré : 19) ne fait pas
  * toucher : un 19 naturel n'est un coup critique que si le total atteint la CA. Aucune dépendance à Foundry.
  */

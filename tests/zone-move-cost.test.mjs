@@ -14,9 +14,9 @@ describe("zoneMoveCost", () => {
     expect(zoneMoveCost({ distance: 30, units: "ft" }, "minute")).toBeNull();
     expect(zoneMoveCost(null, "action")).toBe("action");
   });
-  it("le contenu livré : Invocation de céleste suit le déplacement, Rayon de lune et Nuée de dagues prennent l'action", () => {
-    expect(MOVABLES["conjure-celestial"]).toEqual({ distance: 30, units: "ft", cost: "none" });
-    expect(zoneMoveCost(MOVABLES["conjure-celestial"], "action")).toBeNull();
+  it("only Moonbeam remains movable", () => {
+    expect(MOVABLES["conjure-celestial"]).toBeUndefined();
+    expect(MOVABLES["cloud-of-daggers"]).toBeUndefined();
     expect(zoneMoveCost(MOVABLES.moonbeam, "action")).toBe("action");
     expect(zoneMoveCost(MOVABLES["cloud-of-daggers"], "action")).toBe("action");
   });

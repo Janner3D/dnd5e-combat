@@ -8,15 +8,22 @@ import { concentrationOn } from "../../adapter/summons/summons.mjs";
 import { route } from "../router.mjs";
 import { log } from "../shared.mjs";
 
-async function onUsage(message) {
-  if ( message.type !== "usage" ) return;
-  const activity = message.getAssociatedActivity?.();
+import { MODULE_ID } from "../../constants.mjs";
+import { STEPS } from "../../core/engine/action.mjs";
+
+export async function onTetherResolution(resolution) {
+  if ( resolution?.step !== STEPS.DONE || !resolution.plan?.attack ) return;
+  const activity = fromUuidSync(resolution.activity ?? "", { strict: false });
   const link = tetherOfActivity(activity);
   if ( link?.role !== "attack" ) return;
-  const target = message.system?.targets?.[0]?.token ?? null;
-  if ( !target ) return;
+  const target = resolution.targets?.find(t => t.hit === true)?.token;
+  if ( !target ) {
+    await clearTether(activity.item);
+    const concentration = concentrationOn(activity.item);
+    if ( concentration ) await concentration.delete();
+    return;
+  }
   await recordTether(activity.item, target);
-  log(`${activity.item.name}: ${activity.actor.name} tethered to ${message.system.targets[0].name ?? "?"}`);
 }
 
 /** Un token a bougé : les liens qui le concernent sont-ils rompus ? */
@@ -36,7 +43,7 @@ async function onMove(tokenDoc) {
 }
 
 export function registerTether() {
-  route("createChatMessage", onUsage, { executor: true, label: "tether: not recorded" });
+  route(`${MODULE_ID}.resolution`, onTetherResolution, { executor: true, label: "tether: not recorded" });
   route("moveToken", onMove, { executor: true, label: "tether: break not judged" });
   // Fin du sort (concentration supprimée, quelle qu'en soit la cause) : le lien s'oublie.
   route("deleteActiveEffect", async effect => {

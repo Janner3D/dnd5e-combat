@@ -64,7 +64,7 @@ async function load() {
   globalThis.game = {
     modules: { get: id => (id === MODULE_ID ? holder : null) },
     system: { version: "6.0.6" }, users: {},
-    settings: { register(namespace, key, data) { settings.push({ namespace, key, data, file: caller() }); }, get() { return undefined; } }
+    settings: { register(namespace, key, data) { settings.push({ namespace, key, data, file: caller() }); }, get(scope, key) { return key === "rulesVersion" ? "legacy" : undefined; } }
   };
   globalThis.CONFIG = { queries: {}, DND5E: { statusEffects: {} } };
   const log = console.log;

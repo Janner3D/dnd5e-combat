@@ -10,7 +10,7 @@
  *    point du token), repéré aussitôt ; sinon Discrétion contre sa Perception passive — active (test) s'il a déjà un doute ; un
  *    premier échec = doute (« ? »), un second = repéré ;
  *  - attaquer donne l'Avantage (la cible ne le voit pas), puis la Furtivité cesse (runtime/vision/hide.mjs).
- * Règles `2024` : la Perception passive des ennemis contre le DD de la cachette (runtime/vision/passive.mjs, §16.51), jugée à chaque
+ * Règles `2014` : la Perception passive des ennemis contre le DD de la cachette (runtime/vision/passive.mjs, §16.51), jugée à chaque
  * déplacement — ce qui revient à « quand il entre dans un cône » (rien n'y est tiré au dé).
  * Hook `dnd5e-combat.stealthNoticed(observer, target, { level: "suspicious" | "spotted", point, reason })`.
  */
@@ -139,7 +139,7 @@ export const stealthApi = Object.freeze({
   /** Bascule l'action Furtivité du token (caché ↔ visible), comme le raccourci Alt+C → `{ hidden, … }` (le résultat de `set`). */
   toggle: token => setHidden(token),
   spottedBy,
-  /** Les règles de furtivité du monde (réglage `stealthRules`) : `"2024"`, `"bg3"` ou `"off"` (non gérée, issue #65). */
+  /** Les règles de furtivité du monde (réglage `stealthRules`) : `"2014"`, `"bg3"` ou `"off"` (non gérée, issue #65). */
   rules: () => stealthRules(),
   /**
    * Règles `bg3` : juge tout de suite la scène affichée (qui entre dans la vue de qui, tests de Discrétion, repérages). À lancer chez le MJ
@@ -151,8 +151,8 @@ export const stealthApi = Object.freeze({
 export function registerStealthMode() {
   game.settings.register(MODULE_ID, RULES_SETTING, {
     name: `DND5ECOMBAT.Reglage.${RULES_SETTING}.Nom`, hint: `DND5ECOMBAT.Reglage.${RULES_SETTING}.Aide`, scope: "world", config: true,
-    type: String, choices: { 2024: `DND5ECOMBAT.Reglage.${RULES_SETTING}.2024`, bg3: `DND5ECOMBAT.Reglage.${RULES_SETTING}.bg3`,
-      off: `DND5ECOMBAT.Reglage.${RULES_SETTING}.off` }, default: "2024",
+    type: String, choices: { 2014: `DND5ECOMBAT.Reglage.${RULES_SETTING}.2014`, bg3: `DND5ECOMBAT.Reglage.${RULES_SETTING}.bg3`,
+      off: `DND5ECOMBAT.Reglage.${RULES_SETTING}.off` }, default: "2014",
     onChange: () => { views.clear(); schedule(); }
   });
   route("preMoveToken", onPreMove, { label: "hidden: half speed" });

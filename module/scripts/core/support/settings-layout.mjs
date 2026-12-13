@@ -33,7 +33,7 @@ export const SETTINGS_TABS = Object.freeze([
     tools: [{ id: "welcome", icon: "fa-solid fa-dragon" }, { id: "releaseNotes", icon: "fa-solid fa-bullhorn" }, { id: "diagnostic", icon: "fa-solid fa-stethoscope" },
       { id: "reports", icon: "fa-solid fa-flag" }, { id: "debugReport", icon: "fa-solid fa-bug", everyone: true }] },
   { id: "combat", icon: "fa-solid fa-shield-halved",
-    keys: ["heroicInspiration", "skipDefeatedNpcs", "cover", "coverProne", "flanking", "flankingSide", "flankingConga", "aurasOnlyInCombat", "zoneChoice", "areaVisibility", "npcSaveChoice", "legendaryResistance", "portent", "combatWindowUnlimited", "combatWindowSeconds",
+    keys: ["skipDefeatedNpcs", "cover", "coverProne", "flanking", "flankingSide", "flankingConga", "aurasOnlyInCombat", "zoneChoice", "areaVisibility", "npcSaveChoice", "legendaryResistance", "portent", "combatWindowUnlimited", "combatWindowSeconds",
       "critMargin", "criticalMode", "criticalTable", "criticalNpc", "fumbleMode", "fumbleTable", "fumbleNpc", "successAtCost", "successAtCostHold", "masteryRules", "sneakAttackMode", "savageAttackerMode", "potionHealing", "nonLethalMenu", "endUnaffected", "somaticHands"],
     groups: [
       g("combatGeneral", "fa-solid fa-shield-halved", ["skipDefeatedNpcs", "aurasOnlyInCombat", "zoneChoice", "areaVisibility", "endUnaffected", "combatWindowUnlimited", "combatWindowSeconds"],
@@ -50,7 +50,7 @@ export const SETTINGS_TABS = Object.freeze([
       g("weapons", "fa-solid fa-khanda", ["masteryRules", "sneakAttackMode", "savageAttackerMode", "nonLethalMenu"]),
       g("spellcasting", "fa-solid fa-hand-sparkles", ["somaticHands"]),   // §409
       g("potions", "fa-solid fa-flask", ["potionHealing"], { tag: "house" }),   // issue #31
-      g("rollAids", "fa-solid fa-star", ["portent", "heroicInspiration"])
+      g("rollAids", "fa-solid fa-star", ["portent"])
     ] },
   { id: "movement", icon: "fa-solid fa-shoe-prints",
     keys: ["climbSystem", "climbSystemButton", "altitude", "climbRules", "autoFall", "highJumpMenu", "fireSpread", "volumes", "clickToMove",
@@ -64,12 +64,12 @@ export const SETTINGS_TABS = Object.freeze([
       g("doors", "fa-solid fa-door-closed", ["lockFailure", "grateWalls"])   // §476 : murs grilles
     ] },
   { id: "vision", icon: "fa-solid fa-eye",
-    keys: ["vision", "passivePerception", "twilightDarkness", "unconsciousSenses", "hearingRange", "anonymousLocated", "visionCones", "coneAngles", "stealthRules", "surpriseFromStealth", "factionRules", "factionIcons",
+    keys: ["vision", "passivePerception", "twilightDarkness", "unconsciousSenses", "hearingRange", "anonymousLocated", "visionCones", "coneAngles", "stealthRules", "factionRules", "factionIcons",
       "lightIndicator"],
     groups: [
       g("sight", "fa-solid fa-eye", ["vision", "passivePerception", "twilightDarkness", "unconsciousSenses", "hearingRange", "anonymousLocated", "lightIndicator"]),
       g("cones", "fa-solid fa-binoculars", ["visionCones", "coneAngles"], { sub: { coneAngles: offIf("visionCones", false) } }),
-      g("stealth", "fa-solid fa-user-ninja", ["stealthRules", "surpriseFromStealth"]),
+      g("stealth", "fa-solid fa-user-ninja", ["stealthRules"]),
       g("factions", "fa-solid fa-flag", ["factionRules", "factionIcons"])
     ],
     tools: [{ id: "factions", icon: "fa-solid fa-flag" }] },

@@ -4,7 +4,8 @@
  * the entries taking over are still shipped.
  */
 import { describe, it, expect } from "vitest";
-import { SHIPPED, CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { SHIPPED, CONTENT } from "./fixtures/revised-examples.mjs";
 import { ROLES as SHIPPED_ROLES } from "../module/scripts/content/roles.mjs";
 
 describe("§601: Player's Handbook 2.2.0 entries removed", () => {

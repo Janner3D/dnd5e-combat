@@ -16,7 +16,7 @@ export const CONTEST_QUERY = `${MODULE_ID}.contest`;
 const CONTEST_TIMEOUT = 30000;
 
 /** Le jet de la cible : chez son joueur s'il est connecté (requête), sinon sur ce client. */
-async function targetRoll(actor, skills) {
+export async function targetRoll(actor, skills) {
   const player = playerOwnerOf(actor);
   if ( player && (player !== game.user) ) {
     const answer = await player.query(CONTEST_QUERY, { actor: actor.uuid, skills }, { timeout: CONTEST_TIMEOUT }).catch(logQuiet);

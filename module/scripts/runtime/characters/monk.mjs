@@ -1,10 +1,7 @@
 /**
  * Le Moine (SPEC §24) : ce qui suit un coup. Sur le MJ actif, une fois l'attaque résolue et ses dégâts appliqués
  * (`dnd5e-combat.resolution`) :
- *  - Frappe étourdissante : une fois par tour, après un coup d'une arme de moine ou d'une frappe à mains nues, s'il reste un point
- *    de concentration, la question au moine (`askChoice` : le joueur, sinon le MJ) ; oui : le point dépensé, la sauvegarde de
- *    Constitution de l'item jouée sur la cible (Étourdi sur un échec ; ralentie et l'attaque suivante contre elle avec l'Avantage
- *    sur une réussite — contenu `savedEffects`, `effectEnds`) ;
+ *  - Stunning Strike costs one ki on a melee weapon hit. No per-turn limit or benefit on a successful save.
  *  - Technique de la main ouverte : après un coup d'une frappe du Déluge de coups (carte marquée `flurry`), la question :
  *    Déstabiliser, Repousser ou Renverser — l'activité de l'item jouée sur la cible.
  * Arts martiaux et Déluge de coups (coût des frappes) : runtime/turn/turn.mjs ; la visée des frappes du Déluge : ui/pointer.mjs.
@@ -17,7 +14,7 @@ import { STEPS } from "../../core/engine/action.mjs";
 import { contentOf, identifierOf } from "../../adapter/content/content.mjs";
 import { askChoice } from "../../adapter/engine/choices.mjs";
 import { strikeAgainst } from "../../adapter/areas/areas.mjs";
-import { currentTurnKey, speakerTokenOf } from "../../adapter/turn/turn.mjs";
+import { speakerTokenOf } from "../../adapter/turn/turn.mjs";
 import { route } from "../router.mjs";
 import { enqueue } from "../queue.mjs";
 import { log, loc } from "../shared.mjs";
@@ -38,7 +35,8 @@ function monkWeapon(activity) {
   if ( (activity?.type !== "attack") || !item ) return false;
   if ( (identifierOf(item).id === "unarmed-strike") || (activity.attack?.type?.classification === "unarmed") ) return true;
   const type = item.system?.type?.value;
-  return (item.type === "weapon") && ((type === "simpleM") || ((type === "martialM") && item.system.properties?.has?.("lgt")));
+  return (item.type === "weapon") && ((item.system?.type?.baseItem === "shortsword")
+    || ((type === "simpleM") && !item.system.properties?.has?.("two") && !item.system.properties?.has?.("hvy")));
 }
 
 /**
@@ -91,12 +89,11 @@ function focusOf(actor, identifier) {
 
 async function stunningStrike(source, target, activity) {
   const found = ruleOf(source.actor, "stunningStrike");
-  if ( !found || !monkWeapon(activity) ) return;
-  const key = currentTurnKey();
-  if ( key && (source.actor.getFlag(MODULE_ID, "stunTurn") === key) ) return;   // « une fois par tour »
-  const focus = focusOf(source.actor, found.rule.focus);
+  if ( !found || (activity.attack?.type?.value !== "melee") || ((activity.item?.type !== "weapon")
+    && (activity.attack?.type?.classification !== "unarmed")) ) return;
+  const focus = [found.rule.focus, "ki-points"].map(id => focusOf(source.actor, id)).find(f => f.item) ?? {};
   if ( !focus.item || (focus.left < 1) ) return;
-  const save = found.item.system.activities?.get(found.rule.activity);
+  const save = found.item.system.activities?.get(found.rule.activity) ?? found.item.system.activities?.find(a => a.type === "save");
   if ( !save ) return;
   const answer = await askChoice(source.actor, {
     actor: source.actor.uuid, item: found.item.name,
@@ -104,7 +101,6 @@ async function stunningStrike(source, target, activity) {
     options: [{ id: "no", label: loc("Moine.Non") }, { id: "yes", label: loc("Moine.Etourdissante.Oui") }]
   });
   if ( answer?.id !== "yes" ) return log(`${found.item.name}: ${source.name} does not attempt to stun ${target.name}`);
-  if ( key ) await source.actor.setFlag(MODULE_ID, "stunTurn", key);
   await spendItemUses(focus.item);
   log(`${found.item.name}: ${source.name} spends a point, ${target.name} makes a Constitution saving throw`);
   await strikeAgainst(save, source, target, { flavor: "DND5ECOMBAT.Moine.Carte" });
@@ -138,7 +134,7 @@ async function onResolution(resolution) {
     const target = fromUuidSync(t.token, { strict: false });
     if ( !target?.actor || ((target.actor.system.attributes?.hp?.value ?? 0) <= 0) ) continue;
     if ( usage?.getFlag(MODULE_ID, "flurry") ) await openHand(source, target);
-    await stunningStrike(source, target, activity);
+    if ( !attackMessage?.system?.mode?.startsWith("thrown") ) await stunningStrike(source, target, activity);
   }
 }
 

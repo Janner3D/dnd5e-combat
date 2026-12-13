@@ -1,5 +1,5 @@
 /**
- * §213 : Armes improvisées (règles 2024) — demandées au MJ.
+ * §213 : Armes improvisées (règles 2014) — demandées au MJ.
  *  - L'action de base « Arme improvisée » (content/actions.mjs, sans coût par elle-même) : le joueur nomme l'objet (« une chaise ») et
  *    le geste (frapper au corps à corps, ou lancer).
  *  - Le MJ actif reçoit la demande et décide : refuser ; accepter comme arme improvisée (1d4, le type de dégâts qu'il juge logique,
@@ -92,7 +92,7 @@ async function handleRequest({ actor: actorUuid, object, mode, user }, { user: s
 /*  L'arme temporaire                           */
 /* -------------------------------------------- */
 
-/** Le don Bagarreur de taverne (2024) donne la maîtrise des armes improvisées. */
+/** Le don Bagarreur de taverne (2014) donne la maîtrise des armes improvisées. */
 const tavernBrawler = actor => (actor?.items ?? []).some(i => identifierOf(i).id === "tavern-brawler") || !!actor?.getFlag?.("dnd5e", "tavernBrawlerFeat");
 
 /** Les données de l'arme improvisée générique : 1d4 du type choisi, à lancer 6/18 m si lancée. */

@@ -25,7 +25,7 @@ describe("échec d'un sort sous Lenteur", () => {
   });
 
   it("Lenteur déclare la règle, et le schéma la valide", () => {
-    expect(CONTENT.slow?.spellFailure).toEqual({ chance: 25, component: "somatic" });
+    expect(CONTENT.slow?.spellFailure).toBeUndefined();
     expect(validateEntry({ spellFailure: { chance: 25, component: "somatic" } }, { at: "x." })).toEqual([]);
     expect(validateEntry({ spellFailure: { chance: 0 } }, { at: "x." }).length).toBeGreaterThan(0);
     expect(validateEntry({ spellFailure: { chance: 25, component: "gestures" } }, { at: "x." }).length).toBeGreaterThan(0);

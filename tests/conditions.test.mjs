@@ -283,6 +283,7 @@ describe("sauvegarde d'office selon le type de créature (saveAutoSuccess.types,
     expect(validateEntry({ saveAutoFail: { types: [] } })).toEqual(["saveAutoFail: { types: [creature types] }"]);
     expect(validateEntry({ saveAutoFail: { types: ["arbre"] } })).toHaveLength(1);
     expect(validateEntry({ saveAutoFail: { types: ["plant"], fighting: true } })).toHaveLength(1);
-    expect(CONTENT.blight.saveAutoFail).toEqual({ types: ["plant"] });
+    expect(CONTENT.blight.saveAutoFail).toBeUndefined();
+    expect(CONTENT.blight.saveDisadvantageFor).toEqual(["plant"]);
   });
 });

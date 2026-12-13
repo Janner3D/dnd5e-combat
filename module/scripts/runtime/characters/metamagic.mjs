@@ -6,7 +6,8 @@
  */
 
 import { MODULE_ID } from "../../constants.mjs";
-import { metamagicKindOf, pendingMetamagic, addMetamagic, clearMetamagic, metamagicRulesOf } from "../../adapter/characters/metamagic.mjs";
+import { spendItemUses } from "../../adapter/turn/uses.mjs";
+import { twinPool, eligibleForTwin, twinPayment, metamagicKindOf, pendingMetamagic, addMetamagic, clearMetamagic, metamagicRulesOf } from "../../adapter/characters/metamagic.mjs";
 import { freeOption } from "../../core/characters/metamagic-rules.mjs";
 import { currentTurnKey } from "../../adapter/turn/turn.mjs";
 import { route } from "../router.mjs";
@@ -35,10 +36,23 @@ function onPreUseOption(activity, usageConfig) {
 function onPreUse(activity, usageConfig) {
   const actor = activity?.actor;
   const kind = actor ? metamagicKindOf(activity) : null;
+  if ( kind === "twinned" ) {
+    // A linked 2014 point pool pays when the spell level is known. Otherwise keep native activity costs.
+    if ( twinPool(actor) ) usageConfig.consume = false;
+    return true;
+  }
   if ( kind ) return onPreUseOption(activity, usageConfig);
   if ( (activity?.item?.type !== "spell") || !actor ) return true;
   const kinds = pendingMetamagic(actor);
   if ( !kinds.length ) return true;
+  if ( kinds.includes("twinned") ) {
+    const { level, cost, pool } = twinPayment(activity, usageConfig);
+    if ( !eligibleForTwin(activity, level) || (pool && (Number(pool.system.uses.value) < cost)) ) {
+      ui.notifications.warn("Twinned Spell requires one eligible creature target and sufficient sorcery points. Twinning cancelled.");
+      void clearMetamagic(actor);
+      return false;
+    }
+  }
   const ours = (usageConfig[MODULE_ID] ??= {});
   ours.metamagic = kinds;
   // Sort accéléré : « un sort dont le temps d'incantation est égal à 1 action ».
@@ -46,7 +60,7 @@ function onPreUse(activity, usageConfig) {
   return true;
 }
 
-async function onPostUse(activity) {
+async function onPostUse(activity, usageConfig) {
   const actor = activity?.actor;
   if ( !actor?.isOwner ) return;
   const kind = metamagicKindOf(activity);
@@ -64,11 +78,15 @@ async function onPostUse(activity) {
   }
   if ( (activity.item?.type === "spell") && pendingMetamagic(actor).length ) {
     log(`${actor.name}: Metamagic applied to ${activity.item.name} (${pendingMetamagic(actor).join(", ")})`);
+    if ( usageConfig?.[MODULE_ID]?.metamagic?.includes("twinned") ) {
+      const { pool, cost } = twinPayment(activity, usageConfig);
+      if ( pool ) await spendItemUses(pool, cost);
+    }
     await clearMetamagic(actor);
   }
 }
 
 export function registerMetamagic() {
   route("dnd5e.preUseActivity", onPreUse, { cancellable: true, label: "metamagic: spell not modified" });
-  route("dnd5e.postUseActivity", activity => onPostUse(activity), { label: "metamagic not held" });
+  route("dnd5e.postUseActivity", onPostUse, { label: "metamagic not held" });
 }

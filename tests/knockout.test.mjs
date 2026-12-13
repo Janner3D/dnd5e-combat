@@ -17,10 +17,11 @@ describe("assommer (§210)", () => {
     expect(nonLethalAttackerOf(options({ mode: "thrown" }))).toBeNull();     // une arme de mêlée lancée
     expect(nonLethalAttackerOf(options({ type: "save" }))).toBeNull();       // pas une attaque
   });
-  it("des dégâts qui feraient tomber à 0 PV laissent à 1 PV ; sinon rien", () => {
+  it("des dégâts qui feraient tomber à 0 PV stabilisent à 0 PV ; sinon rien", () => {
     const updates = {};
     expect(knockOutAtZero(target(8), 12, updates, options())).toBe("Guerrier");
-    expect(updates["system.attributes.hp.value"]).toBe(1);
+    expect(updates["system.attributes.hp.value"]).toBe(0);
+    expect(updates["flags.dnd5e-combat.stableAtZero"]).toBe(true);
     const none = {};
     expect(knockOutAtZero(target(8), 5, none, options())).toBeNull();          // ne tombe pas
     expect(knockOutAtZero(target(0), 5, none, options())).toBeNull();          // déjà à 0

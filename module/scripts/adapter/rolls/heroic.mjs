@@ -11,7 +11,7 @@ import { MODULE_ID } from "../../constants.mjs";
 import { handleChoiceQuery } from "../engine/choices.mjs";
 import { rollerFor } from "../spells/concentration.mjs";
 import { queryPlayer, waitLabel } from "../table/player-wait.mjs";
-import { heroicWanted, HEROIC_MODES, liveDice } from "../../core/rolls/heroic.mjs";
+import { heroicWanted, liveDice } from "../../core/rolls/heroic.mjs";
 import { d20Keep } from "../../core/rolls/d20.mjs";
 
 export const HEROIC_QUERY = `${MODULE_ID}.heroic`;
@@ -21,17 +21,12 @@ export const HEROIC_SETTING = "heroicInspiration";
 const HEROIC_TIMEOUT = 25000;
 
 /** Le réglage de ce client : « on », « failure » ou « off » (« on » s'il n'est pas lisible). */
-export function heroicMode() {
-  try {
-    const mode = game.settings.get(MODULE_ID, HEROIC_SETTING);
-    return HEROIC_MODES.includes(mode) ? mode : "on";
-  }
-  catch { return "on"; }
-}
+export function heroicMode() { return "off"; }
 
 /** Le personnage joueur a-t-il l'Inspiration héroïque ? */
-export function hasHeroic(actor) {
-  return (actor?.type === "character") && !!actor.system?.attributes?.inspiration;
+export function hasHeroic() {
+  // Declare Legacy Inspiration before rolling and select advantage in the system dialog.
+  return false;
 }
 
 /**
@@ -84,6 +79,7 @@ export async function handleHeroicQuery(payload) {
  * répond pas : le jet est gardé (l'Inspiration ne se dépense pas sans accord, et le MJ n'est pas consulté à sa place).
  */
 export async function askHeroic(actor, payload) {
+  if ( !hasHeroic(actor) ) return { id: "skip" };
   const userId = rollerFor(actor);
   if ( !userId || (userId === game.user.id) ) return handleHeroicQuery(payload);
   try { return await queryPlayer(game.users.get(userId), HEROIC_QUERY, payload, { timeout: HEROIC_TIMEOUT, actor, label: waitLabel("Heroique") }); }

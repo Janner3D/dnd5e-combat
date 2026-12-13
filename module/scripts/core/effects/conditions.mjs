@@ -48,8 +48,6 @@ const SUBSUMED_BY_VISION = ["blinded", "invisible"];
  * @param {boolean} [context.closeCombat]   Un ennemi valide se tient à 5 ft de l'attaquant.
  * @param {{attackerSees: boolean, targetSees: boolean}|null} [context.vision]
  *        Qui voit qui, si on le sait (P1) : attaquer sans voir = désavantage, attaquer sans être vu = avantage.
- * @param {boolean|null} [context.grappledElsewhere]
- *        Agrippé (règle 2024) : désavantage aux attaques contre toute cible autre que celui qui agrippe.
  *        true = l'attaquant est agrippé et la cible n'est pas son agrippeur ; null = inconnu (pas de désavantage).
  * @param {boolean} [context.helped]
  *        Soutien (2024) : un allié de l'attaquant a distrait la cible — avantage.
@@ -63,7 +61,7 @@ const SUBSUMED_BY_VISION = ["blinded", "invisible"];
  *        Ce que le contenu déclare (§16, B6 : Lueurs féeriques, Tactique de meute…), par nom d'item.
  * @returns {{advantage: Reason[], disadvantage: Reason[]}}
  */
-export function attackModifiers({ attacker, target, adjacent, ranged, longRange=false, closeCombat=false, vision=null, frightenedSourceSeen=null, grappledElsewhere=null, helped=false, flankedWith=null, declared=null, elusive=false, untrainedArmor=false, heavyTooWeak=false }) {
+export function attackModifiers({ attacker, target, adjacent, ranged, longRange=false, closeCombat=false, vision=null, frightenedSourceSeen=null, helped=false, flankedWith=null, declared=null, elusive=false, untrainedArmor=false, heavyTooWeak=false }) {
   const advantage = (declared?.advantage ?? []).map(key => ({ who: "content", key }));
   const disadvantage = (declared?.disadvantage ?? []).map(key => ({ who: "content", key }));
   const kept = key => !vision || !SUBSUMED_BY_VISION.includes(key);
@@ -84,7 +82,6 @@ export function attackModifiers({ attacker, target, adjacent, ranged, longRange=
     if ( !vision.attackerSees ) disadvantage.push({ who: "target", key: "unseen" });
     if ( !vision.targetSees ) advantage.push({ who: "attacker", key: "unseen" });
   }
-  if ( grappledElsewhere === true ) disadvantage.push({ who: "attacker", key: "grappled" });
   if ( helped === true ) advantage.push({ who: "situation", key: "helped" });
   // §369 : prise en tenaille (règle optionnelle du DMG 2014, réglage `flanking`) — le nom de l'allié qui prend la cible à revers.
   if ( flankedWith && !ranged ) advantage.push({ who: "situation", key: "flanking", ally: String(flankedWith) });
@@ -94,7 +91,7 @@ export function attackModifiers({ attacker, target, adjacent, ranged, longRange=
   if ( ranged && closeCombat ) disadvantage.push({ who: "situation", key: "closeCombat" });
   // §214 : armure portée sans formation — Désavantage aux attaques de Force ou de Dextérité.
   if ( untrainedArmor ) disadvantage.push({ who: "situation", key: "untrainedArmor" });
-  // O5a (§339) : arme Lourde maniée sans 13 en Force (corps à corps) ou en Dextérité (distance).
+  // O5a (§339) : arme lourde utilisée par une créature de taille P ou TP.
   if ( heavyTooWeak ) disadvantage.push({ who: "situation", key: "heavyWeapon" });
   // §20 : Insaisissable — « aucun jet d'attaque ne peut avoir l'Avantage contre vous » : les raisons d'avantage ne comptent plus.
   if ( elusive ) return { advantage: [], disadvantage };
@@ -212,6 +209,7 @@ export function conditionUseIssues({ statuses, cost, noReactions=false, actionOr
   // §409 (issue #44) : lancer un sort (rituel ou temps d'incantation d'une minute ou plus compris) ou une activité longue demande d'agir,
   // tour après tour — un Neutralisé ne le peut pas, quel que soit le coût lu.
   const acting = ["action", "bonus", "reaction"].includes(cost);
+  if ( statuses.includes("surprised") && (acting || castsSpell || longActivation) ) return ["surprised"];
   if ( !acting && !castsSpell && !longActivation ) return [];
   if ( INCAPACITATING.some(s => statuses.includes(s)) ) return [acting ? "incapacitated" : "incapacitatedCasting"];
   if ( !acting ) return [];

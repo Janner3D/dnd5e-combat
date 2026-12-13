@@ -72,10 +72,6 @@ describe("§456 : la donnée corrigée, et la référence comparée corrigée (p
 
   it("Coup brutal : l'id orphelin de « Sundering Blow » est retiré, « Sundered » reste", async () => {
     const { BARBARIAN } = await import("../module/scripts/content/barbarian.mjs");
-    const { dataFixPlan } = await import("../module/scripts/core/content/data-fixes.mjs");
-    const item = { effects: [{ _id: "Q0ou16II1WEcCdyW" }], system: { activities: { MP1qQsApCj19F2M5: { _id: "MP1qQsApCj19F2M5",
-      effects: [{ _id: "tUyuyTQGmpUqMcFe", level: {} }, { _id: "Q0ou16II1WEcCdyW", level: {} }] } } } };
-    const plan = dataFixPlan(item, BARBARIAN["brutal-strike"].dataFixes);
-    expect(plan.item["system.activities.MP1qQsApCj19F2M5.effects"]).toEqual([{ _id: "Q0ou16II1WEcCdyW" }]);
+    expect(BARBARIAN["brutal-strike"]).toBeUndefined();
   });
 });

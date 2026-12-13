@@ -1,9 +1,11 @@
+import { identifierOf } from "../../adapter/content/content.mjs";
 /**
  * Forme sauvage en marche (SPEC §16.39) : le druide choisit une forme connue (ui/wildshape.mjs), l'activité est utilisée
  * (utilisation de Forme sauvage, action Bonus, carte), puis le MJ actif le transforme ; la forme prend fin par l'action Bonus
  * « Reprendre sa forme », à la fin de sa durée, ou quand le druide est Neutralisé ou tombe à 0 PV.
  */
 
+import { beastOverflow } from "../../core/characters/legacy.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { needsCheck } from "../../core/engine/requests.mjs";
 import { isWildShape, transformActor, revertForm, isWildShaped, formShouldEnd, expiredForms, knownForms, formInfo, formRefusedBy } from "../../adapter/characters/wildshape.mjs";
@@ -41,10 +43,13 @@ const reverting = new Set();
 async function handleRevert({ actor: actorUuid, reason=null }, { user }={}) {
   if ( reverting.has(actorUuid) ) return false;
   const actor = await fromUuid(actorUuid);
-  if ( !actor?.isPolymorphed || (user && !actor.testUserPermission(user, "OWNER")) ) return false;
+  if ( reverting.has(actorUuid) || !actor?.isPolymorphed || (user && !actor.testUserPermission(user, "OWNER")) ) return false;
   reverting.add(actorUuid);
   try {
+    const overflow = isWildShaped(actor) && (actor.system.attributes.hp.value === 0)
+      ? Number(actor.getFlag(MODULE_ID, "wildShape")?.overflow) || 0 : 0;
     const original = await revertForm(actor);
+    if ( original && (overflow > 0) ) await original.applyDamage(overflow);
     if ( original ) log(`${original.name} returns to their true form${reason ? ` (${reason})` : ""}`);
     return !!original;
   } finally { reverting.delete(actorUuid); }
@@ -64,7 +69,8 @@ function asGM(query, handler, payload) {
  * @param {string} formUuid
  */
 export function takeForm(activity, [config, dialog, message], formUuid) {
-  const use = { ...config, transform: { ...(config?.transform ?? {}), profile: MODULE_ID },
+  const unlimited = activity.actor?.items?.some(i => identifierOf(i).id === "archdruid");
+  const use = { ...config, ...(unlimited ? { consume: false } : {}), transform: { ...(config?.transform ?? {}), profile: MODULE_ID },
     [MODULE_ID]: { ...(config?.[MODULE_ID] ?? {}), wildForm: formUuid } };
   return relaunchUse(activity, use, { ...(dialog ?? {}), configure: false }, message);
 }
@@ -94,6 +100,13 @@ async function endIfNeeded(actor, reason) {
 }
 
 export function registerWildShape() {
+  // Carry damage on the same change as HP so the GM sees it even for a player-owned roll.
+  route("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+    if ( !isWildShaped(actor) || !updates ) return;
+    const hp = actor.system.attributes.hp;
+    const overflow = beastOverflow({ hp: hp.value, temp: hp.temp ?? 0, amount, absorbed: options?.[MODULE_ID]?.absorbed ?? 0 });
+    if ( overflow || actor.getFlag(MODULE_ID, "wildShape")?.overflow ) updates["flags." + MODULE_ID + ".wildShape.overflow"] = overflow;
+  }, { label: "Wild Shape: excess damage" });
   route("dnd5e.postUseActivity", onPostUse, { label: "Wild Shape: transformation not done" });
   route("updateActor", (actor, changes) => {
     if ( !isWildShaped(actor) || !foundry.utils.hasProperty(changes, "system.attributes.hp") ) return null;

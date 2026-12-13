@@ -391,6 +391,10 @@ const NO_LAYERS = Object.freeze({ text: false, enchant: false, module: false, wo
  */
 export function contentOf(item) {
   const { id } = identifierOf(item);
+  // Never bind a 2014 override to a document explicitly marked as revised.
+  if ( String(item?.system?.source?.rules) === "2024" ) {
+    return { identifier: id, entry: null, layers: NO_LAYERS, withoutDas: true };
+  }
   if ( id && withoutDasSet().has(id) ) return { identifier: id, entry: null, layers: NO_LAYERS, withoutDas: true };
   if ( !contentEnabled ) {
     // §416 : une action de base du moteur est une règle générale (niveau Assisté), pas le contenu d'un objet — sans le choix exclusif de

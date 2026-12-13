@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { checkOutcome } from "../module/scripts/core/rolls/contest.mjs";
 import { declaredEscapeCheck } from "../module/scripts/core/effects/escape.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 import { dataFixPlan } from "../module/scripts/core/content/data-fixes.mjs";
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { holds } from "../module/scripts/core/engine/triggers.mjs";
-import { SHIPPED } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { SHIPPED } from "./fixtures/revised-examples.mjs";
 
 /**
  * Core#358 step 1: on a weapon hit, the attacker chooses the type of four features' extra damage, and whether the optional ones are

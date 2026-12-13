@@ -31,10 +31,12 @@ export function ritualModeOf(activity) {
   const item = activity?.item;
   const actor = activity?.actor;
   if ( !actor || (item?.type !== "spell") ) return "none";
-  const adept = actor.items.some(i => {
+  const tradition = spellClassOf(item) ?? (Object.keys(actor.classes ?? {}).length === 1 ? Object.keys(actor.classes)[0] : null);
+  const adept = (tradition === "wizard") || actor.items.some(i => {
     const rule = contentOf(i).entry?.ritualAdept;
     return !!rule && fromClass(item, rule.class);
   });
+  if ( !adept && !["bard", "cleric", "druid", "artificer"].includes(tradition) ) return "none";
   return ritualMode({
     ritual: item.system.properties?.has?.("ritual") === true,
     requiresSlot: !!(activity.requiresSpellSlot && activity.consumption?.spellSlot),

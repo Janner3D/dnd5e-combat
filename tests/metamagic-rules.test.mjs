@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { metamagicLimit, mayHold, freeOption } from "../module/scripts/core/characters/metamagic-rules.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("metamagicLimit — combien d'options un sort peut porter", () => {
   it("une, sans règle ou quand la Sorcellerie innée n'est pas active", () => {

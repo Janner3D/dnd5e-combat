@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { SHIPPED } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { SHIPPED } from "./fixtures/revised-examples.mjs";
 
 /**
  * §433 : ce que la passe de scénarios sur dnd5e 6.1 a relevé — le SRD 6.1 change des identifiants d'activité et d'effet, déplace des

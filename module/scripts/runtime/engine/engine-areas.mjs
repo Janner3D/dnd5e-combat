@@ -14,7 +14,8 @@ import { areaRulesOf, isInstantaneous, writeAreaState, markTransient, shrinkToBo
 import { ensureRegionElevation } from "../../adapter/movement/space.mjs";
 import { stormOf, isBoltRegion } from "../../adapter/spells/storm.mjs";
 import { concentrationOn } from "../../adapter/summons/summons.mjs";
-import { contentOf } from "../../adapter/content/content.mjs";
+import { resolveSleep } from "../spells/legacy-sleep.mjs";
+import { contentOf, identifierOf } from "../../adapter/content/content.mjs";
 import { leaveDifficultTerrain } from "../../adapter/areas/zone-effects.mjs";
 import { scatterOf, scatterState } from "../items/scatter.mjs";
 import { flammableOf, groundFlammableState, igniteUnder } from "../areas/flammable.mjs";
@@ -76,6 +77,17 @@ export async function onRegionCreated(region) {
     await repairSaveAbility(message);
     const usage = readUsage(message);
     const activity = message.getAssociatedActivity?.({ scaled: true });
+    if ( activity?.item?.type === "spell" && identifierOf(activity.item).id === "sleep" ) {
+      try {
+        const sleeping = await resolveSleep(area, activity, message);
+        showTargetsTo(message.author, sleeping);
+      } finally {
+        await markTransient(region, message.id);
+        await hideRegion(region);
+        setTimeout(() => removeTransientRegions(message.id).catch(logQuiet), TRANSIENT_LINGER_MS);
+      }
+      return null;
+    }
     const rules = areaRulesOf(activity);
     // Une activité qui ne fait que POSER la zone (utilitaire sans effet) n'a rien à résoudre elle-même ;
     // si une sœur doit rejouer (Nuage nauséabond), la zone est quand même retenue comme zone qui dure.

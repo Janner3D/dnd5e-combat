@@ -16,7 +16,7 @@ function guardBody() {
   return source.slice(start, end);
 }
 
-describe("MOV-96 — under the 2024 rules, a player's step that leaves the wall is refused, forceable; the GM goes", () => {
+describe("MOV-96 — under the 2014 rules, a player's step that leaves the wall is refused, forceable; the GM goes", () => {
   it("a walking step with no wall to hold is refused with the forceable window (wallEnds)", () => {
     const body = guardBody();
     expect(body).toMatch(/if \( !steps\.some\(w => !holdsWallAt\(token, positionOf\(w\)\)\) \) return true;/);

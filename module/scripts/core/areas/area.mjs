@@ -376,3 +376,8 @@ export function expiryTime(now, { value, units }={}, minutesPer={}) {
   if ( !Number.isFinite(now) || !Number.isFinite(n) || (n <= 0) || !Number.isFinite(perUnit) || (perUnit <= 0) ) return null;
   return now + Math.round(n * perUnit * 60);
 }
+
+/** 2014 spell entry requires creature movement, including forced movement. Keep non-spell area behavior separate. */
+export function movingAreaTriggersEntry(item) {
+  return item?.type !== "spell";
+}

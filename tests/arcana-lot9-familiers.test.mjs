@@ -1,3 +1,4 @@
+import { ARCANA_UNLEASHED } from "../module/scripts/content/arcana-unleashed.mjs";
 /**
  * Arcana Unleashed lot 9, sub-session 6b: a summon as the source of a rule (Soothing Familiar, Warlike Familiar, Elemental Familiar,
  * Vestige Power), the paid "would drop to 0" ward (Vestige Recovery), reducing one's own damage before it lands (Heat Tolerant). The
@@ -5,7 +6,9 @@
  */
 import { describe, it, expect } from "vitest";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+import { CONTENT as legacy } from "../module/scripts/content/index.mjs";
+// Test the optional upstream fixture independently of the Legacy registry.
+const CONTENT = { ...legacy, ...ARCANA_UNLEASHED };
 import { MOMENTS, SELF_DAMAGE_WINDOWS } from "../module/scripts/core/engine/triggers.mjs";
 import { actionSound } from "../module/scripts/core/table/action-feedback.mjs";
 import {

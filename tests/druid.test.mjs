@@ -1,45 +1,42 @@
 import { describe, it, expect } from "vitest";
-import { holds } from "../module/scripts/core/engine/triggers.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+import { DRUID } from "../module/scripts/content/druid.mjs";
+import { divineSmiteDice, rerollWeaponOnesAndTwos, beastOverflow, assassinCritical, mindlessChanges } from "../module/scripts/core/characters/legacy.mjs";
 
-/** Les faits d'un attaquant, métamorphosé ou non, avec ou sans Fureur élémentaire améliorée. */
-const facts = ({ shaped=false, weapon=false, attack=true, improved=false, ownTurn=true }={}) => ({
-  "source.wildShaped": want => (shaped === want),
-  "source.onOwnTurn": want => (ownTurn === want),
-  "activity.isWeapon": weapon,
-  "activity.isAttack": attack,
-  "source.hasFeature": id => improved && (id === "improved-elemental-fury")
+describe("2014 class mechanics", () => {
+  it("retains Land recovery without revised Sea and Moon features", () => {
+    expect(DRUID["natural-recovery"].slotRecovery.maxLevel).toBe(5);
+    for ( const id of ["lunar-form", "moonlight-step", "wrath-of-the-sea"] ) expect(DRUID[id]).toBeUndefined();
+  });
+  it("caps Divine Smite at five dice, plus one against fiends and undead", () => {
+    expect([1, 3, 4, 5, 9].map(level => divineSmiteDice(level))).toEqual(["2d8", "4d8", "5d8", "5d8", "5d8"]);
+    expect(divineSmiteDice(5, true)).toBe("6d8");
+  });
+  it("rerolls weapon ones and twos only once", () => {
+    expect(rerollWeaponOnesAndTwos("2d6 + 1d8 + 4")).toBe("2d6r<3 + 1d8r<3 + 4");
+    expect(rerollWeaponOnesAndTwos("1d8r<3")).toBe("1d8r<3");
+  });
 });
 
-describe("§30 Druide : conditions du contenu", () => {
-  it("Forme lunaire : seulement une attaque sous Forme sauvage", () => {
-    const [d] = CONTENT["lunar-form"].triggers;
-    expect(holds(d.if, facts({ shaped: true }))).toBe(true);
-    expect(holds(d.if, facts({ shaped: false, weapon: true }))).toBe(false);
-    expect(holds(d.if, facts({ shaped: true, attack: false }))).toBe(false);
-    expect(d.do[0]).toMatchObject({ formula: "2d10", damageType: "radiant" });
-  });
-  it("Attaques primitives : une arme, ou une attaque de Bête ; 1d8, 2d8 une fois améliorées", () => {
-    const [basic, improved] = CONTENT["elemental-fury"].triggers;
-    expect(holds(basic.if, facts({ weapon: true }))).toBe(true);
-    expect(holds(basic.if, facts({ shaped: true }))).toBe(true);
-    expect(holds(basic.if, facts({}))).toBe(false);   // un sort, sans Forme sauvage
-    expect(holds(basic.if, facts({ weapon: true, improved: true }))).toBe(false);
-    expect(holds(improved.if, facts({ weapon: true, improved: true }))).toBe(true);
-    expect([basic.do[0].formula, improved.do[0].formula]).toEqual(["1d8", "2d8"]);
-  });
-  it("Primal Strike (Core#358): offered (ask) on the druid's own turn only, its type chosen — fire first", () => {
-    for ( const d of CONTENT["elemental-fury"].triggers ) {
-      expect(d.ask).toBe(true);
-      expect(d.do[0].damageType).toEqual(["fire", "cold", "lightning", "thunder"]);
-    }
-    const [basic] = CONTENT["elemental-fury"].triggers;
-    expect(holds(basic.if, facts({ weapon: true, ownTurn: false }))).toBe(false);
-  });
-  it("Foulée sélène : téléportation, trace, Avantage consommé, fin de tour", () => {
-    const e = CONTENT["moonlight-step"];
-    expect(e.teleport).toMatchObject({ distance: 30, units: "ft" });
-    expect(e.trace.activity).toBe("dnd5eactivity000");
-    expect(e.triggers.map(t => t.on)).toEqual(["preAttackRoll", "endOfTurn"]);
-  });
+it("uses excess damage after wards, temporary HP and beast HP", () => {
+  expect(beastOverflow({ hp: 7, temp: 3, amount: 20, absorbed: 4 })).toBe(6);
+  expect(beastOverflow({ hp: 7, amount: 7 })).toBe(0);
+  expect(beastOverflow({ hp: 7, amount: -10 })).toBe(0);
+});
+it("resolves Assassinate only against surprised targets, at any distance", () => {
+  const actor = { items: [{ system: { identifier: "assassinate" } }] };
+  expect(assassinCritical(["surprised"], actor)).toBe(true);
+  expect(assassinCritical([], actor)).toBe(false);
+  expect(assassinCritical(["surprised"], {})).toBe(false);
+});
+
+it("suspends Mindless Rage conditions without permanently curing them", () => {
+  const effect = { id: "charm", statuses: ["charmed"] };
+  const disabled = { ...effect, id: "old", disabled: true };
+  const mixed = { ...effect, id: "mixed", statuses: ["frightened", "prone"] };
+  expect(mindlessChanges([effect, disabled, mixed], true, "das")).toEqual([
+    { _id: "charm", disabled: true, "flags.das.mindlessSuspended": true }
+  ]);
+  const suspended = { ...effect, disabled: true, flags: { das: { mindlessSuspended: true } } };
+  expect(mindlessChanges([suspended, disabled], false, "das")[0].disabled).toBe(false);
+  expect(mindlessChanges([{ ...suspended, duration: { expired: true } }], false, "das")[0].disabled).toBe(true);
 });

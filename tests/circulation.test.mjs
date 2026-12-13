@@ -117,6 +117,7 @@ describe("circulation 1 bis — une activité réutilisée d'après un message d
  * choisi (§16) sont perdus.
  */
 const ORIGIN_EXCEPTIONS = {
+  "runtime/attack/power-attack.mjs#choosePowerAttack": "Resumes the original attack with its original message, including origin.",
   "adapter/engine/messages.mjs#rollDamageForAttack": "`system` bâti plus haut avec `origin: originOf(attackMessage)` (et les cibles, §373)",
   "runtime/attack/ammo.mjs#onPreRollAttack": "relance le même jet après le choix de la munition, avec la configuration de message d'origine (`message`)"
 };
@@ -173,6 +174,7 @@ describe("circulation 3 — position validée (`_source`), pas animée", () => {
  * l'exige, listé ci-dessous.
  */
 const TYPED_DAMAGE_EXCEPTIONS = {
+  "runtime/characters/wildshape.mjs#handleRevert": "Excess damage is already resolved against the beast. Do not apply resistances twice.",
   "runtime/engine/engine-commands.mjs#COMMANDS": "« elle tombe à 0 PV » (Regard mortel, K2 §323) : des dégâts égaux à ses PV, sans type ni résistance",
   "runtime/engine/triggers.mjs#onDamaged": "Lien protecteur sans formule (§156) : le lanceur subit le même montant que le porteur, déjà après ses résistances, sans type",
   "runtime/health/ward.mjs#settleHeldWard": "Arcana lot 9 (6b), Vestige Recovery declined: the rest of damage already reduced by the creature's resistances at preApplyDamage, without type"

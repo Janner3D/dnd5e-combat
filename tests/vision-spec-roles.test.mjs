@@ -100,7 +100,7 @@ describe("VIS-172 — a player may hide, light and put out its carried lights an
     const reference = readFileSync(join(import.meta.dirname, "..", "docs", "reference", "SETTINGS.md"), "utf8");
     const scope = key => reference.split("\n").find(l => l.startsWith(`| \`${key}\` |`))?.split("|")[3]?.trim();
     for ( const key of ["vision", "passivePerception", "twilightDarkness", "unconsciousSenses", "hearingRange", "anonymousLocated",
-      "visionCones", "coneAngles", "stealthRules", "surpriseFromStealth", "factionRules", "etherealPlane"] ) expect(scope(key), key).toBe("world");
+      "visionCones", "coneAngles", "stealthRules", "factionRules", "etherealPlane"] ) expect(scope(key), key).toBe("world");
     expect(scope("lightIndicator")).toBe("client");
   });
 });

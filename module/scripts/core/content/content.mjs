@@ -372,8 +372,7 @@
  *                                               O9g (§362) `whileEffect` : tant que cet effet venu de l'item est sur le porteur (Bottes de rapidité)
  *     quickStand?: { value, units }             §134 : se relever coûte ce déplacement (au plus la moitié de la Vitesse ; Athlète)
  *     quickSearch?: true                        §134 : l'action Chercher se prend par une action Bonus quand elle est libre (Observateur)
- *     haltOnReaction?: { effect }               §133 : une attaque en Réaction (attaque d'opportunité) qui touche pose cet effet de
- *                                               l'item sur la cible (Sentinelle, Halte : Vitesse 0)
+ *     haltOnReaction?: true | { effect }        2014 Sentinel. The legacy object is accepted as a marker.
  *     spellDamageTypes?: { class?, types, from?, cost? }
  *                                               relevé des trous : un sort de cette classe (§447 : sans classe, tout sort) qui
  *                                               inflige des dégâts peut prendre l'un de ces types, proposé avec ses types

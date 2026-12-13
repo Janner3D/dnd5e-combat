@@ -7,7 +7,8 @@ import { describe, it, expect } from "vitest";
 import { effectEndsNow, removalWaits } from "../module/scripts/core/effects/effect-ends.mjs";
 import { EFFECT_ENDS } from "../module/scripts/core/content/enums.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("effectEndsNow", () => {
   it("currentTurnEnd : à la fin du tour où l'effet a été posé, à qui que soit ce tour", () => {

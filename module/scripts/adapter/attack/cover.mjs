@@ -365,7 +365,7 @@ export function manualCoverOf(target) {
 }
 
 /**
- * §200 : « Chemin dégagé vers la cible » (Manuel des joueurs 2024) — le point d'origine d'un sort ne peut pas être derrière un abri
+ * §200 : « Chemin dégagé vers la cible » (Manuel des joueurs 2014) — le point d'origine d'un sort ne peut pas être derrière un abri
  * total. Vrai si, depuis le centre ou un coin (rentré) de l'espace du lanceur, la ligne jusqu'au point ne traverse aucun mur qui
  * arrête le mouvement (une fenêtre fermée aussi : abri total) dans son niveau, à hauteur de ses yeux, ni plancher ou plafond (Surface).
  * §468 : un mur coché « grille » (barreaux, herse) n'arrête pas ce chemin — il n'est pas un abri total (retour de Fanarie, 2026-11-17).

@@ -87,8 +87,7 @@ const MIDI = (() => {
   const PHYSICAL = new Set(["weapon", "equipment", "consumable", "loot", "tool", "container"]);
   const STRIP_ONLY = new Set(["spirit-shroud", "anneau-de-chaleur-maudit", "staff"]);
   const RENAMED = { "blfx-scorching-ray": "scorching-ray", "bullseye-lantern-11438": "bullseye-lantern", "arcane-ward-resource-usage-10010": "arcane-ward" };
-  const PACK_ORDER = ["dnd-players-handbook.equipment", "dnd-players-handbook.spells", "dnd-players-handbook.feats", "dnd-players-handbook.origins",
-    "dnd-players-handbook.classes", "dnd5e.equipment24", "dnd5e.spells24", "dnd5e.feats24", "dnd5e.origins24", "dnd5e.classes24"];
+  const PACK_ORDER = ["dnd5e.items", "dnd5e.spells", "dnd5e.classfeatures", "dnd5e.classes", "dnd5e.races"];
   const THIRD_PARTY = /^Compendium.(chris-premades|midi-item-showcase|forge-vtt-shared|boss-loot)|^Compendium.world.ddb/;
   const PACT_TYPES = ["necrotic", "psychic", "radiant"];
   const MACRO_KEY = /midi-qol|chris-premades|DamageBonusMacro|ItemMacro/;
@@ -375,7 +374,7 @@ const scrolls = {
     const sourceOf = async identifier => {
       if ( !sources ) {
         sources = new Map();
-        const FIRST = ["dnd-players-handbook.spells", "dnd5e.spells24"];
+        const FIRST = ["dnd5e.spells"];
         const rank = pack => (FIRST.includes(pack.collection) ? FIRST.indexOf(pack.collection) : FIRST.length);
         for ( const pack of [...game.packs].filter(p => p.documentName === "Item").sort((a, b) => rank(a) - rank(b)) ) {
           const index = await pack.getIndex({ fields: ["system.identifier"] });
@@ -929,7 +928,7 @@ const phb3Items = {
  * son compendium d'origine ajoute une seconde copie d'un sort venu d'un autre compendium (SRD contre Manuel). Le sort gardé : celui du
  * Manuel des joueurs (les listes de sorts de classe du Manuel citent ses sorts), sinon du SRD 5.2. Une tâche par fiche.
  */
-const PREFERRED_SPELL_PACKS = Object.freeze(["Compendium.dnd-players-handbook.spells.", "Compendium.dnd5e.spells24."]);
+const PREFERRED_SPELL_PACKS = Object.freeze(["Compendium.dnd5e.spells."]);
 
 /** Le nom lisible du compendium d'où vient un sort, ou « créé à la main ». */
 function spellSourceLabel(spell) {
@@ -1197,8 +1196,11 @@ const unknownStatuses = {
 };
 
 /** Les vérifications, dans l'ordre où les macros les proposaient. */
-export const CHECKS = Object.freeze([cleanMidi, phbEffects, lostEffects, scrolls, ddb, pileBasics, creatures,
-  retranslate, dataFixes, magicalEffects, phb3Subclasses, phb3Items, spellDuplicatesCheck, modifyItemCheck, sourceLinks, summonPermissions, unknownStatuses]);
+const UPSTREAM_CHECKS = [cleanMidi, phbEffects, lostEffects, scrolls, ddb, pileBasics, creatures,
+  retranslate, dataFixes, magicalEffects, phb3Subclasses, phb3Items, spellDuplicatesCheck, modifyItemCheck, sourceLinks, summonPermissions, unknownStatuses];
+// Premium revised-book replacements can overwrite legacy features and activity data.
+const revisedRepairs = new Set([phbEffects, lostEffects, phb3Subclasses, phb3Items]);
+export const CHECKS = Object.freeze(UPSTREAM_CHECKS.filter(check => !revisedRepairs.has(check)));
 
 /** Les vérifications du moment : celles du moteur, et, après « ddb », celle de chaque importeur déclaré par un autre module. */
 export function allChecks() {

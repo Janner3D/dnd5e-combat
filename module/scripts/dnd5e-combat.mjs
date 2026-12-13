@@ -79,7 +79,6 @@ import { registerLifesteal } from "./runtime/damage/lifesteal.mjs";
 import { registerDischarge } from "./runtime/characters/discharge.mjs";
 import { registerSneak } from "./runtime/characters/sneak.mjs";
 import { registerMastery } from "./runtime/attack/mastery.mjs";
-import { registerMasteryChoices } from "./runtime/attack/mastery-choices.mjs";
 import { registerFighter } from "./runtime/characters/fighter.mjs";
 import { registerFeats } from "./runtime/characters/feats.mjs";
 import { registerEffectWhile } from "./runtime/characters/effect-while.mjs";
@@ -93,7 +92,7 @@ import { registerSmite } from "./runtime/characters/smite.mjs";
 import { registerFollowUps } from "./runtime/attack/follow-ups.mjs";
 import { registerManeuverDice } from "./runtime/characters/maneuver-dice.mjs";
 import { registerRollBonus } from "./runtime/rolls/roll-bonus.mjs";
-import { registerHeroic, setHeroic } from "./runtime/rolls/heroic.mjs";
+import { setHeroic } from "./runtime/rolls/heroic.mjs";
 import { registerSuccessAtCost, atCostApi } from "./runtime/rolls/success-at-cost.mjs";
 import { registerSuccessAtCostUI } from "./ui/success-at-cost.mjs";
 import { hasHeroic, heroicMode } from "./adapter/rolls/heroic.mjs";
@@ -126,7 +125,6 @@ import { registerElevationSpells } from "./runtime/spells/elevation-spells.mjs";
 import { registerCureUi } from "./ui/cure.mjs";
 import { registerWallSideUi } from "./ui/wall-side.mjs";
 import { registerKindleUi } from "./ui/kindle.mjs";
-import { registerStandingMasteryUi } from "./ui/standing-mastery.mjs";
 import { registerSkillAid } from "./runtime/rolls/skill-aid.mjs";
 import { registerSkillAidUi } from "./ui/skill-aid.mjs";
 import { registerGroupRoll, rollsApi } from "./runtime/rolls/group-roll.mjs";
@@ -184,6 +182,7 @@ import { describeRoutes, skippedRoutes } from "./runtime/router.mjs";
 import { lazyTestApi } from "./runtime/testing/test-loader.mjs";
 import { registerPointer, pendingTargeting } from "./ui/pointer.mjs";
 import { registerLifecycle, usageTargetingSource } from "./runtime/engine/lifecycle.mjs";
+import { registerPowerAttack } from "./runtime/attack/power-attack.mjs";
 import { registerAmmo } from "./runtime/attack/ammo.mjs";
 import { ammoState, setAmmo } from "./adapter/attack/ammo.mjs";
 import { registerRecast } from "./runtime/spells/recast.mjs";
@@ -206,7 +205,6 @@ import { registerEtherealUI } from "./ui/ethereal.mjs";
 import { etherealApi, registerEtherealMovement } from "./runtime/vision/ethereal.mjs";
 import { registerVigor } from "./ui/vigor.mjs";
 import { registerAutomation, reportsApi } from "./ui/automation.mjs";
-import { registerMasteryUI, masteryApi } from "./ui/mastery.mjs";
 import { registerSpellWeaponsUI } from "./ui/spell-weapons.mjs";
 import { uiApi } from "./ui/api.mjs";
 import { registerTheme } from "./ui/theme.mjs";
@@ -292,7 +290,7 @@ import { registerConnectionTest, openConnectionTest } from "./ui/connection-test
  *   pas et les remplace par l'objet officiel ; `diagnostic.unregisterImporter(id)`.
  */
 const state = {
-  active: false, reason: null, unitFactors: null, routes: describeRoutes, content: contentApi, statuses: statusesApi, reports: reportsApi, mastery: masteryApi,
+  active: false, reason: null, unitFactors: null, routes: describeRoutes, content: contentApi, statuses: statusesApi, reports: reportsApi,
   // §272 : la minuterie se lance aussi par le connecteur (`timer` : token de la scène affichée, secondes, libellé) — elle vit dans ui/.
   mcp: Object.freeze({ ...lazyTestApi,
     /** Lance chez tous les clients une minuterie de `seconds` s au-dessus du token `tokenId` de la scène affichée → `{ id }`. */
@@ -413,6 +411,11 @@ function standbyReason() {
 Hooks.once("init", () => {
   game.modules.get(MODULE_ID).api = state;
   state.reason = standbyReason();
+  // dnd5e supplies legacy exhaustion, initiative, movement and compendium rules.
+  if ( !state.reason && game.settings.get("dnd5e", "rulesVersion") !== "legacy" ) {
+    state.reason = "legacy-required";
+    return;
+  }
   // §177 : l'accueil et le diagnostic, même en veille (le diagnostic nettoie justement les traces de Midi-QOL). Hors niveaux.
   registerWelcome({ menu: !!state.reason });
   registerConnection();   // §388 : un client répond au test de connexion du MJ, même en veille
@@ -471,6 +474,7 @@ Hooks.once("init", () => {
   gated(registerUseLock);   // #418: just before the legality — a second use waits until the budget paid for the first
   gated(registerTurn);
   gated(registerAmmo);   // §274 : après la légalité — le mode d'attaque et la confirmation sont posés quand la munition se choisit
+  gated(registerPowerAttack);
   gated(registerGates);   // après la légalité : une porte ne s'ouvre que pour une utilisation confirmée
   gated(registerSummonHandover);   // §118 : après la légalité — une utilisation refusée ne réclame rien aux voisins
   gated(registerAutoTranslate);
@@ -524,8 +528,7 @@ Hooks.once("init", () => {
   gated(registerEmpower);   // §19.9 : Morsure vampirique (Dhampir)
   gated(registerLifesteal);   // §120 : Caresse du vampire
   gated(registerDischarge);   // §19.9 : Chemin vers la tombe, fin anticipée de la malédiction
-  gated(registerMastery);   // §21 : bottes d'arme (après registerTriggers : les marques consommées au même message d'attaque)
-  gated(registerMasteryChoices);   // §222 : bottes choisies — limite, changement au Repos long
+  gated(registerMastery);   // Reckless Attack mark expiry only.
   gated(registerSneak);   // §20 : Attaque sournoise (après registerAreas : le type de dégâts choisi est déjà posé), Frappes rusées
   gated(registerFighter);   // §21 : Héros du champ d'honneur, styles Armes à deux mains et Armes de jet
   gated(registerFeats);   // §129 : Sauvagerie martiale, Guérisseur
@@ -535,7 +538,6 @@ Hooks.once("init", () => {
   gated(registerFollowUps);   // §373 : activités proposées après un coup (après registerSmite : la faveur d'abord, puis la prise)
   gated(registerManeuverDice);   // §89, §90 : dés de manœuvre (Fente, Feinte, Jeu de jambes évasif, Balayage, Chassé-croisé, Frappe commandée)
   gated(registerSuccessAtCost);   // issue #32 : succès à un prix (réglages, question au joueur)
-  gated(registerHeroic);   // §282 : Inspiration héroïque — avant les dés d'après le jet (Embuscade, Inspiration bardique), qui l'attendent
   gated(registerRollBonus);      // §90 : un dé ajouté à un test ou à l'initiative (Embuscade, Autorité naturelle, Évaluation tactique)
   gated(registerNaturalOne);     // §93 : un 1 naturel à un Test d20 (Dons sombres de Ravenloft)
   gated(registerRise);           // §95 : se relever à 0 PV (Cosse nécrotique, Force du tombeau, Courroux persistant)
@@ -620,7 +622,6 @@ Hooks.once("init", () => {
   gated(registerCureUi);
   gated(registerWallSideUi);   // §171 : anneau de feu — vers l'intérieur ou vers l'extérieur
   gated(registerKindleUi);   // §52 : boîte à amadou
-  gated(registerStandingMasteryUi);   // §537 : standing weapon mastery (Tactical Master)
   gated(registerSkillAidUi);   // §113 : section « Aides » de la fenêtre de jet d'un test
   gated(registerGroupRollUI);   // §242 : fenêtre de demande, dé de la barre d'outils, HUD du token, carte
   gated(registerSuccessAtCostUI);   // issue #32 : pastille du MJ, boutons et marques des cartes
@@ -631,7 +632,6 @@ Hooks.once("init", () => {
   gated(registerGroupRollTracker);   // §242 : fenêtre de suivi du MJ (jets en cours, lancer pour un joueur qui tarde)
   gated(registerAutomation);
   gated(registerSpellWeaponsUI);   // §560: a spell weapon's favorite wears the spell's icon
-  gated(registerMasteryUI);   // §222 : pastille de botte sur la fiche, fenêtre des bottes
   gated(registerFactionsUI);   // §181 : fenêtre, outil de la barre, HUD du token
   gated(registerStealthUI);   // §183 : raccourci du mode furtif, cônes dessinés chez le joueur
   gated(registerAreaHeights);   // issue #416: area heights shown while a key is held
@@ -642,6 +642,10 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  if ( state.reason === "legacy-required" ) {
+    if ( game.user.isGM ) ui.notifications.warn("DAS Legacy requires dnd5e Legacy (2014) rules. Switch Rules Version in system settings and reload.", { permanent: true });
+    return;
+  }
   if ( state.reason === "midi-qol" ) {
     if ( game.user.isGM ) ui.notifications.warn("DND5ECOMBAT.MidiActif", { localize: true, permanent: true });
     return;

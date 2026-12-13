@@ -27,8 +27,9 @@ describe("le schéma et le contenu", () => {
     const unpaid = { rollBonus: { on: ["save"], reroll: { bonus: "1", during: "rage", advantage: true } } };
     expect(validateEntry(unpaid).length).toBeGreaterThan(0);
   });
-  it("Contre-charme relance avec l'Avantage", () => {
-    expect(CONTENT.countercharm.rollBonus.reroll).toEqual({ advantage: true });
+  it("2014 Countercharm grants advantage during the performance", () => {
+    expect(CONTENT.countercharm.rollBonus).toBeUndefined();
+    expect(CONTENT.countercharm.aura).toMatchObject({ radius: 30, units: "ft", includeSelf: true, whileActive: true });
   });
   it("la question de la relance payée ne parle pas de Rage, et dit l'Avantage", () => {
     for ( const lang of ["en", "fr", "it"] ) {

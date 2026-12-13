@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { linkHolds, validateCastFromBearer } from "../module/scripts/core/spells/cast-from-bearer.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 import { dataFixPlan } from "../module/scripts/core/content/data-fixes.mjs";
 

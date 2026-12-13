@@ -6,15 +6,8 @@
 const ATTACK_AND_CHECK_DISADVANTAGE = Object.freeze(["str", "dex", "con", "int", "wis", "cha"].flatMap(a => ["attack", "check"]
   .map(roll => ({ key: `system.abilities.${a}.${roll}.roll.mode`, value: -1, priority: null, type: "add" }))));
 
-/**
- * A lycanthrope's curse (SRD 5.2): "If the target is a Humanoid, it is subjected to the following effect", and "Success: The
- * target is immune to this werewolf's curse for 24 hours". The mark is held in the effects gate: a targets gate would also
- * drop the hit's damage (core/monsters/monster-text.mjs, `monsterImmunity`). One mark per kind.
- */
-const lycanthropeCurse = kind => ({
-  effectsIf: { "target.creatureType": "humanoid", not: { "target.hasMark": `immune:${kind}-curse` } },
-  triggers: [{ on: "savedSave", do: [{ type: "mark", mark: `immune:${kind}-curse`, label: "Marque.Immunite", seconds: 86400 }] }]
-});
+// Each qualifying bite can transmit the curse. Success grants no 24-hour immunity.
+const lycanthropeCurse = () => ({ effectsIf: { "target.creatureType": "humanoid" } });
 
 /**
  * #355: attack damage the module ships with dice and no damage type (Monster Manual module 1.4.0), so resistances, immunities and

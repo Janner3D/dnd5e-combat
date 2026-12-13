@@ -3,16 +3,16 @@
  * soit le format de l'item (PHB premium 5.x ou compendium 6.x — aucune ne dépend d'un id d'activité).
  */
 
-/** Les effets du sort cessent quand leur porteur attaque, inflige des dégâts ou lance un sort (Invisibilité, PHB 2024). */
+/** Les effets du sort cessent quand leur porteur attaque ou lance un sort (Invisibilité, PHB 2014). */
 export const BREAKS_ON = Object.freeze({
-  "invisibility": ["attack", "damage", "spell"],
+  "invisibility": ["attack", "spell"],
   // §53 : Potion d'invisibilité — « l'effet prend fin si vous faites un jet d'attaque, infligez des dégâts ou lancez un sort ».
-  "potion-of-invisibility": ["attack", "damage", "spell"],
+  "potion-of-invisibility": ["attack", "spell"],
   // §42.2 : Sanctuaire — « le sort prend fin si la créature protégée fait un jet d'attaque, lance un sort ou inflige des
   // dégâts » ; Double illusoire — « prend fin aussitôt après que vous avez fait un jet d'attaque, infligé des dégâts ou
   // lancé un sort ».
   "sanctuary": ["attack", "damage", "spell"],
-  "mislead": ["attack", "damage", "spell"]
+  "mislead": ["attack", "spell"]
 });
 
 /** Le porteur d'un effet du sort ne peut pas prendre de Réaction (Tentacules de Hadar : jusqu'au début du tour suivant de la cible). */
@@ -24,14 +24,14 @@ export const NO_REACTIONS = Object.freeze(["arms-of-hadar", "confusion", "fetid-
 export const ACTION_OR_BONUS = Object.freeze(["fetid-cloud", "slow", "abjure-foes"]);
 /** §267 : « elle ne peut faire qu'une attaque si elle prend l'action Attaquer » (Lenteur). */
 export const SINGLE_ATTACK = Object.freeze(["slow"]);
-/** §283 : « si elle lance un sort avec une composante somatique, il y a 25 % de chances que le sort échoue » (Lenteur). */
-export const SPELL_FAILURES = Object.freeze({ "slow": { chance: 25, component: "somatic" } });
+/** Slow uses the separate 2014 delayed-casting check in the spell gate. */
+export const SPELL_FAILURES = Object.freeze({});
 /** §269 : « la cible ne peut ni attaquer ni lancer de sorts » (Forme gazeuse). */
 // Marche sur le vent (SRD 5.2) : « sous cette forme de nuage, les seules actions possibles sont l'action Foncer ou une action Magie
 // pour reprendre sa forme normale » — ni attaque ni sort.
 export const NO_ATTACKS_OR_SPELLS = Object.freeze(["gaseous-form", "wind-walk"]);
 /** §284 : « ne peut pas lancer de sorts ni prendre l'action Magie » (Aliénation). */
-export const NO_SPELLS = Object.freeze(["befuddlement"]);
+export const NO_SPELLS = Object.freeze(["feeblemind"]);
 /**
  * §284 : « vous savez toujours où se trouve la cible ; elle ne peut pas se Cacher de vous, et l'état Invisible ne lui apporte
  * rien contre vous » (Épine mentale) — vaut pour le lanceur seul.

@@ -5,6 +5,8 @@
 import { describe, it, expect, beforeAll, afterEach } from "vitest";
 import { CONTENT_VERSION } from "../module/scripts/core/content/content.mjs";
 import { registerTable, unregisterTable } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+
 
 let declaredSensesOf, detectionWardsOf, sensedBy, detectedTypesOf, mutedSensesOf, forgetSenses;
 const uuids = new Map();
@@ -285,7 +287,7 @@ describe("contenu livré : Détection de la magie", () => {
 describe("contenu livré : sorts et pouvoirs qui déclarent un sens ou une protection", () => {
   let CONTENT, factsFor, validateEntry, KNOWN_FACTS;
   beforeAll(async () => {
-    ({ CONTENT } = await import("../module/scripts/content/index.mjs"));
+    ({ CONTENT } = await import("./fixtures/revised-examples.mjs"));
     ({ factsFor } = await import("../module/scripts/adapter/engine/facts.mjs"));
     ({ validateEntry } = await import("../module/scripts/core/content/entry.mjs"));
     ({ KNOWN_FACTS } = await import("../module/scripts/adapter/content/content.mjs"));

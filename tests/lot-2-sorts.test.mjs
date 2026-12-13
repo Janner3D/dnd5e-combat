@@ -21,7 +21,7 @@ describe("§284 : effets vides dans la donnée", () => {
   });
 
   it("Aliénation et Épine mentale déclarent leur marqueur", () => {
-    expect(CONTENT.befuddlement.noSpells).toBe(true);
+    expect(CONTENT.feeblemind.noSpells).toBe(true);
     expect(CONTENT["mind-spike"].knownToOrigin).toBe(true);
     expect(validateEntry({ noSpells: "yes" }, { at: "x." }).length).toBeGreaterThan(0);
     expect(validateEntry({ knownToOrigin: 1 }, { at: "x." }).length).toBeGreaterThan(0);

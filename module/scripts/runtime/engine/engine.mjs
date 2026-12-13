@@ -1,3 +1,5 @@
+import { assassinCritical } from "../../core/characters/legacy.mjs";
+import { isGrappleContest } from "../../adapter/turn/basics.mjs";
 /**
  * Le moteur : il traduit ce qui se passe dans Foundry en ÉVÈNEMENTS pour la machine d'action
  * (core/engine/action.mjs), et exécute les COMMANDES qu'elle rend. Aucune règle ici : le cœur décide,
@@ -265,7 +267,7 @@ export async function enrich(targets, plan, originUuid, activityUuid=null, attac
       ac,
       cover,
       autoFail: plan.save ? autoFailSave(statuses, plan.save.ability) : null,
-      defenceless: !!origin && !!token && isAutoCritical(statuses, areAdjacent(origin, token, factors)),
+      defenceless: !!origin && !!token && (isAutoCritical(statuses, areAdjacent(origin, token, factors)) || assassinCritical(statuses, origin.actor)),
       // §74 : l'attaque et son auteur sont connus ici — une réaction qui en dépend (Parade : « au corps à corps ») est comptée.
       canReact: plan.attack ? await canReactToHit(target.token, { activity, source: origin?.actor ?? null }) : false,
       duplicates: plan.attack ? duplicatesAgainst(token?.actor, origin?.actor) : 0,
@@ -343,6 +345,12 @@ export async function openingFor(message, usage, extra={}) {
   if ( usage.plan.save && message.getFlag(MODULE_ID, "areaTick")?.noSave ) targets = targets.map(t => ({ ...t, autoFail: "noSave" }));
   if ( usage.plan.save ) {
     const activity = fromUuidSync(usage.activity, { strict: false });
+    if ( isGrappleContest(activity) ) {
+      const plan = { ...usage.plan, save: { ...usage.plan.save, contest: true } };
+      // A contest cannot inherit automatic save failures, successes or save reactions.
+      targets = targets.map(t => ({ ...t, autoFail: null, autoSucceed: null }));
+      return { id: foundry.utils.randomID(), ...data, plan, choice, targets, ...extra };
+    }
     // §402 : le token qui parle d'abord — un PNJ non lié n'a pas de token « actif » par son acteur synthétique.
     targets = await askWilling(activity, targets, fromUuidSync(speakerTokenUuid(message) ?? "", { strict: false })
       ?? activity?.actor?.getActiveTokens?.(false, true)?.[0] ?? null);

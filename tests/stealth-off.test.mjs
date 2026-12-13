@@ -18,15 +18,15 @@ const hiddenActor = () => ({ effects: [{ disabled: false, getFlag: (scope, key) 
 describe("Furtivité non gérée (issue #65)", () => {
   afterEach(() => { delete globalThis.game; });
 
-  it("le réglage rend « off », « bg3 » ou « 2024 » ; une valeur inconnue ou un réglage absent valent 2024", () => {
+  it("le réglage rend « off », « bg3 » ou « 2014 » ; une valeur inconnue ou un réglage absent valent 2014", () => {
     withRules("off");
     expect(stealthRules()).toBe("off");
     withRules("bg3");
     expect(stealthRules()).toBe("bg3");
     withRules("autre");
-    expect(stealthRules()).toBe("2024");
+    expect(stealthRules()).toBe("2014");
     delete globalThis.game;
-    expect(stealthRules()).toBe("2024");
+    expect(stealthRules()).toBe("2014");
   });
 
   it("« off » : un acteur qui porte l'effet de Furtivité n'est pas caché pour le moteur", () => {
@@ -34,8 +34,8 @@ describe("Furtivité non gérée (issue #65)", () => {
     expect(isHidden({ actor: hiddenActor() })).toBe(false);
   });
 
-  it("2024 et BG3 : le même acteur est caché", () => {
-    withRules("2024");
+  it("2014 et BG3 : le même acteur est caché", () => {
+    withRules("2014");
     expect(isHidden({ actor: hiddenActor() })).toBe(true);
     withRules("bg3");
     expect(isHidden({ actor: hiddenActor() })).toBe(true);

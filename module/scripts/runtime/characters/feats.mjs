@@ -185,7 +185,6 @@ async function onResolution(resolution) {
   const source = (from?.documentName === "Actor") ? from : (from?.actor ?? null);
   const activity = fromUuidSync(resolution.activity ?? "", { strict: false });
   if ( !source || !activity ) return;
-  await halt(resolution, source);   // §133
   await critMove(resolution, source);
   await hitDefense(resolution, source);   // C12-e
   await eldritchStrike(resolution, source, activity);   // C12-e
@@ -410,27 +409,6 @@ function onPreRollConcentration(config) {
     if ( fresh ) setTimeout(() => actor.unsetFlag(MODULE_ID, "concentrationBreaker").catch(logQuiet), 3000);
   }
   return true;
-}
-
-/** Sentinelle, Halte — « quand vous touchez une créature d'une attaque d'opportunité, sa Vitesse tombe à 0 pour le reste du tour ». */
-async function halt(resolution, source) {
-  const items = source.items.filter(i => contentOf(i).entry?.haltOnReaction);
-  if ( !items.length ) return;
-  const usage = game.messages.get(resolution.origin ?? "");
-  if ( !usage?.getFlag(MODULE_ID, "reaction") ) return;
-  for ( const t of resolution.targets ?? [] ) {
-    if ( !t.hit ) continue;
-    const target = fromUuidSync(t.token, { strict: false })?.actor;
-    if ( !target || ((target.system.attributes?.hp?.value ?? 0) <= 0) ) continue;
-    for ( const item of items ) {
-      const effect = item.effects.get(contentOf(item).entry.haltOnReaction.effect);
-      if ( !effect ) continue;
-      const data = foundry.utils.mergeObject(effect.toObject(), { origin: item.uuid, transfer: false, disabled: false }, { inplace: false });
-      delete data._id;
-      await target.createEmbeddedDocuments("ActiveEffect", [data]);
-      log(`${item.name}: ${target.name} hit by an opportunity attack, Speed 0 for the rest of the turn`);
-    }
-  }
 }
 
 /**
@@ -703,6 +681,11 @@ async function healAtTurnStart(actor) {
   for ( const item of actor.items ) {
     const rule = contentOf(item).entry?.turnStartHeal;
     if ( !turnStartHealDue(rule, { hp: Number(hp?.value) || 0, max: Number(hp?.effectiveMax ?? hp?.max) || 0 }) ) continue;
+    if ( identifierOf(item).id === "survivor" ) {
+      const heal = Math.max(0, 5 + (actor.system.abilities?.con?.mod ?? 0));
+      if ( heal > 0 ) await actor.applyDamage([{ value: heal, type: "healing" }]);
+      return;
+    }
     const activity = item.system.activities?.get(rule.activity);
     if ( !activity ) continue;
     await activity.use({ [MODULE_ID]: { confirmed: true } }, { configure: false }, {}).catch(logQuiet);

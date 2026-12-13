@@ -316,7 +316,7 @@ export async function rollDamageForAttack(attackMessage, { critical, variant=nul
   const bonusTypes = await chosenBonusTypes({ actor: used.actor, activity, sourceToken: sneak?.source ?? speakerTokenOf(attackMessage),
     pickedType: damageType, targetTokens: (attackMessage.system?.targets ?? []).map(t => fromUuidSync(t.token ?? "", { strict: false })).filter(Boolean),
     accepted: hitOptions.bonuses });
-  const ours = { ...(damageType ? { damageType } : {}), ...(Object.keys(bonusTypes).length ? { bonusTypes } : {}),
+  const ours = { powerAttack: attackMessage.getFlag?.(MODULE_ID, "powerAttack") ?? false, ...(damageType ? { damageType } : {}), ...(Object.keys(bonusTypes).length ? { bonusTypes } : {}),
     ...(strikes.length ? { strikes } : {}), ...(smite ? { smite } : {}),
     ...(typeof hitOptions.sneak === "boolean" ? { sneak: hitOptions.sneak } : {}), ...(hitOptions.bonuses.length ? { acceptedBonuses: hitOptions.bonuses } : {}),
     ...(Object.keys(hitOptions.targets ?? {}).length ? { bonusTargets: hitOptions.targets } : {}),

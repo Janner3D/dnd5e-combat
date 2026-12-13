@@ -58,7 +58,18 @@ export function basicChoiceOf(activity) {
   return Array.isArray(declared?.choose) ? declared.choose : null;
 }
 
-/** Attaque à mains nues 2024 : une arme « naturelle », une attaque et la sauvegarde « Lutte / Bousculade ». */
+// A native save profile carries the three mutually exclusive effect choices in dnd5e.
+// The 2014 resolver intercepts it before any saving throw or save reaction.
+export function isGrappleContest(activity) {
+  if ( activity?.type !== "save" || !activity.item ) return false;
+  if ( activity.id === BASIC_ACTIONS.unarmed.saveActivityId ) return true;
+  const id = identifierOf(activity.item).id;
+  if ( ["shove", "grapple"].includes(id) ) return true;
+  if ( id !== "unarmed-strike" ) return false;
+  const abilities = Array.from(activity.save?.ability ?? []);
+  return abilities.includes("str") && abilities.includes("dex") && !activity.damage?.parts?.length;
+}
+
 function unarmedStrikeData(def, text) {
   const effectText = key => game.i18n.localize(`DND5ECOMBAT.Action.unarmed.Effet.${key}`);
   const target = { affects: { type: "creature", count: "1" }, prompt: false };
@@ -137,7 +148,7 @@ const unarmedStrikeOf = actor => actor?.items.find(i => (i.type === "weapon") &&
 
 /** La sauvegarde « Lutte / Bousculade » de l'attaque à mains nues d'un acteur (la nôtre ou celle d'une classe), ou null. */
 export function grappleShoveOf(actor) {
-  return unarmedStrikeOf(actor)?.system.activities?.find(a => a.type === "save") ?? null;
+  return unarmedStrikeOf(actor)?.system.activities?.find(isGrappleContest) ?? null;
 }
 
 /** L'attaque à mains nues d'un acteur, ou null. */

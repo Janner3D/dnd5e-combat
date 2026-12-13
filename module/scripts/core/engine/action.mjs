@@ -193,6 +193,7 @@ const passes = (when, saved) => (when === "always") || ((when === "saved") ? sav
 /** De combien la cible a raté la sauvegarde (DD − total), ou null si elle l'a réussie ou n'en a pas fait. */
 function failMargin(target, plan) {
   if ( !target.save || (target.save.success === true) ) return null;
+  if ( plan.save?.contest ) return null;
   if ( target.save.auto ) return Infinity;   // échec d'office (Paralysé face à la Dextérité) : raté « de tout »
   if ( !Number.isFinite(plan.save?.dc) || !Number.isFinite(target.save.total) ) return null;
   return plan.save.dc - target.save.total;
@@ -517,7 +518,8 @@ function settle(resolution, commands=[]) {
 }
 
 /** Le premier jet fait foi : un second jet du même acteur est ignoré, au MJ d'annuler et de corriger. */
-function saveRolled(resolution, { actor, total, messageId, mode=null, resisted=false, interposed=false, atCost=null }) {
+function saveRolled(resolution, { actor, total, messageId, mode=null, resisted=false, interposed=false, atCost=null, contest=null }) {
+  if ( !!resolution.plan.save?.contest !== !!contest ) return same(resolution);
   if ( (resolution.step !== STEPS.AWAITING_ROLLS) || !resolution.plan.save ) return same(resolution);
   const waiting = pendingSaves(resolution).find(t => t.actor === actor);
   if ( !waiting ) return same(resolution);
@@ -525,10 +527,10 @@ function saveRolled(resolution, { actor, total, messageId, mode=null, resisted=f
   // §133 : `interposed` — Interposer le bouclier, réaction prise sur une réussite : aucun dégât.
   // §231 : `mode` — le d20 lancé avec Avantage ou Désavantage, pour le retour visuel.
   // Issue #32 : `atCost` — le succès à un prix accepté (`{ cost }`) change l'échec en réussite, le total restant celui du jet.
-  const save = { total, success: resisted || !!atCost || (total >= resolution.plan.save.dc), messageId, ...(mode ? { mode } : {}), ...(resisted ? { resisted: true } : {}),
+  const save = contest ? { total, messageId, contest, success: !contest.won } : { total, success: resisted || !!atCost || (total >= resolution.plan.save.dc), messageId, ...(mode ? { mode } : {}), ...(resisted ? { resisted: true } : {}),
     ...(interposed ? { interposed: true } : {}), ...(atCost ? { atCost: { cost: atCost.cost ?? null } } : {}) };
   // §487 : une réussite ouvre la fenêtre « réussit une sauvegarde contre » (Représailles du mage), sans attente.
-  const commands = save.success ? [{ type: "window", window: "savesAgainst", tokens: [waiting.token] }] : [];
+  const commands = (save.success && !contest) ? [{ type: "window", window: "savesAgainst", tokens: [waiting.token] }] : [];
   // §401 : la dernière sauvegarde arrivée, le choix par cible peut être demandé.
   const next = askChoiceWhenDue({ ...resolution, targets: resolution.targets.map(t => t === waiting ? { ...t, save } : t) }, commands);
   return settle(next, commands);

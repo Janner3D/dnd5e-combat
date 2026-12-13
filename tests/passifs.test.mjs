@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SHIPPED } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { SHIPPED } from "./fixtures/revised-examples.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 import { holds } from "../module/scripts/core/engine/triggers.mjs";
 

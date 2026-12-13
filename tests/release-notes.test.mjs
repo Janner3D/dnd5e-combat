@@ -157,10 +157,10 @@ describe("règles du message de mise à jour", () => {
   });
 
   it("la note livrée de la prochaine version : le Manuel 3.0.0 amène son risque et ses deux vérifications", () => {
-    const next = RELEASES[0];
+    const next = RELEASES.find(note => note.tested);
     const installed = { foundry: next.tested.foundry, system: next.tested.system,
       modules: [{ id: "dnd-players-handbook", title: "PHB", version: "3.0.0", active: true }] };
-    const report = releaseReport(RELEASES, { seen: RELEASES[1]?.version ?? "0.0.1", current: next.version, installed });
+    const report = releaseReport(RELEASES, { seen: RELEASES[RELEASES.indexOf(next) + 1]?.version ?? "0.0.1", current: next.version, installed });
     if ( next.version === "0.283.0" ) {
       expect(report.risks.map(r => r.id)).toEqual(["phb3Fiches"]);
       expect(report.checks.map(c => c.id)).toEqual(["phb3-subclasses", "phb3-items", "modify-item", "data-fixes", "magical-effects", "spell-duplicates"]);

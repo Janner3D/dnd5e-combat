@@ -17,7 +17,7 @@
  * tour du lanceur, la cible luit et perd le bénéfice d'Invisible ; Lueurs féeriques : « pendant
  * la durée du sort, les créatures affectées […] ne peuvent bénéficier de l'état Invisible ».
  */
-export const REVEALS_INVISIBLE = Object.freeze(["starry-wisp", "faerie-fire"]);
+export const REVEALS_INVISIBLE = Object.freeze(["faerie-fire"]);
 
 export const LIGHTS = Object.freeze({
   // §287 : Ténèbres — « si une partie de la zone recouvre une Lumière vive ou faible créée par un sort de niveau 2 ou inférieur, ce
@@ -28,7 +28,6 @@ export const LIGHTS = Object.freeze({
   // Core#289: SRD 5.2 — "sunlight spreads from a point […] The sunlight's area is Bright Light and sheds Dim Light for an additional
   // 60 feet": only the Bright Light is sunlight.
   "daylight": { on: "area", bright: 60, dim: 120, units: "ft", dispels: 3, sunlight: "bright" },
-  "starry-wisp": { on: "effect", dim: 10, units: "ft" },
   "faerie-fire": { on: "effect", dim: 10, units: "ft" },
   // §157 : Châtiment de révélation — « la cible émet une Lumière vive dans un rayon de 1,50 m ».
   "shining-smite": { on: "effect", bright: 5, dim: 5, units: "ft" },
@@ -36,7 +35,7 @@ export const LIGHTS = Object.freeze({
   // trace que le moteur pose au lanceur.
   "flame-blade": { on: "effect", bright: 10, dim: 20, units: "ft" },
   // Flammes (§16.42) : « une Lumière vive sur un rayon de 6 m et une Lumière faible sur 6 m de plus ».
-  "produce-flame": { on: "effect", bright: 20, dim: 40, units: "ft" },
+  "produce-flame": { on: "effect", bright: 10, dim: 20, units: "ft" },
   // §266 : Bouclier de feu — « les flammes émettent une Lumière vive dans un rayon de 3 m et une Lumière faible sur 3 m de plus ».
   "fire-shield": { on: "effect", bright: 10, dim: 20, units: "ft" },
   // §170 : Mur de feu — le texte ne dit rien de la lumière ; choix de table (2026-10-12) : celle d'une grande flamme, de chaque côté.

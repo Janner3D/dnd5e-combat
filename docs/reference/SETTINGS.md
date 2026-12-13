@@ -2,7 +2,7 @@
 
 > Généré par `npm run reference` (`tools/reference.mjs`) : ne pas modifier à la main. `npm test` échoue si cette page n'est plus à jour.
 
-160 réglages, relevés sur chaque `game.settings.register` du module chargé. **Portée** : `world` = la table (MJ),
+157 réglages, relevés sur chaque `game.settings.register` du module chargé. **Portée** : `world` = la table (MJ),
 `client` = ce poste, `user` = ce joueur. **Onglet** : celui de la fenêtre de réglages DAS (`core/support/settings-layout.mjs`) ; sans onglet,
 le réglage est une mémoire interne ou se règle ailleurs (interrupteur, fenêtre dédiée). Le libellé est celui de `lang/fr.json`.
 **Classe** (#386, `core/support/settings-view.mjs`) : `simple` se montre toujours ; `avancé` avec l'interrupteur « Avancé » ; `règle maison`
@@ -53,9 +53,7 @@ avec l'interrupteur « Règles maison ».
 | `fumbleMode` | Échecs critiques (1 naturel) | world | String | `"off"` | off, choice, table | règle maison | `runtime/attack/criticals.mjs` |
 | `fumbleNpc` | Table d'échecs critiques pour les PNJ aussi | world | Boolean | `false` |  | règle maison | `runtime/attack/criticals.mjs` |
 | `fumbleTable` | Table d'échecs critiques | world | String | `""` |  | règle maison | `runtime/attack/criticals.mjs` |
-| `heroicInspiration` | Inspiration héroïque (ce poste) | client | String | `"on"` | on, failure, off | simple | `runtime/rolls/heroic.mjs` |
 | `legendaryResistance` | Résistance légendaire (PNJ) | world | String | `"ask"` | ask, always, never | avancé | `runtime/turn/basics.mjs` |
-| `masteryRules` | Bottes d'arme : nombre et changements | world | Boolean | `true` |  | avancé | `runtime/attack/mastery-choices.mjs` |
 | `nonLethalMenu` | Coups non létaux dans le menu contextuel | world | Boolean | `false` |  | avancé | `ui/pointer.mjs` |
 | `npcSaveChoice` | Sauvegarde au choix de la cible (PNJ) | world | String | `"ask"` | ask, best | avancé | `runtime/turn/basics.mjs` |
 | `portent` | Présage du Devin | world | Boolean | `true` |  | avancé | `runtime/characters/portent.mjs` |
@@ -75,7 +73,7 @@ avec l'interrupteur « Règles maison ».
 | `altitude` | Modes de déplacement et élévation | world | Boolean | `true` |  | avancé | `runtime/movement/altitude.mjs` |
 | `autoFall` | Chute automatique | world | String | `"combat"` | off, combat, always | avancé | `runtime/movement/falls.mjs` |
 | `clickToMove` | Déplacement au clic gauche | client | String | `"off"` | always, combat, off | simple | `ui/pointer.mjs` |
-| `climbRules` | Règles d'escalade | world | String | `"2024"` | 2024, house | règle maison | `runtime/movement/climb.mjs` |
+| `climbRules` | Règles d'escalade | world | String | `"2014"` | 2014, house | règle maison | `runtime/movement/climb.mjs` |
 | `climbSystem` | Système d'escalade et de chute | world | Boolean | `true` |  | simple | `runtime/movement/climb-system.mjs` |
 | `climbSystemButton` | Bouton « Escalade et chutes » dans la barre du MJ | world | Boolean | `true` |  | avancé | `runtime/movement/climb-system.mjs` |
 | `fireSpread` | Propagation des flammes (règle maison) | world | Boolean | `false` |  | règle maison | `runtime/effects/burning.mjs` |
@@ -97,8 +95,7 @@ avec l'interrupteur « Règles maison ».
 | `hearingRange` | Portée de l'ouïe (règle maison) | world | String | `""` |  | règle maison | `runtime/vision/illumination.mjs` |
 | `lightIndicator` | Indicateur de lumière | client | Boolean | `true` |  | avancé | `ui/illumination.mjs` |
 | `passivePerception` | Perception passive contre la Furtivité | world | String | `"auto"` | auto, gm, off | avancé | `runtime/vision/passive.mjs` |
-| `stealthRules` | Règles de Furtivité | world | String | `"2024"` | 2024, bg3, off | simple | `runtime/vision/stealth.mjs` |
-| `surpriseFromStealth` | Surprise par un ennemi caché | world | Boolean | `true` |  | avancé | `runtime/health/knockout.mjs` |
+| `stealthRules` | Règles de Furtivité | world | String | `"2014"` | 2014, bg3, off | simple | `runtime/vision/stealth.mjs` |
 | `twilightDarkness` | Crépuscule : seuil d'obscurité | world | Number | `0.6` |  | avancé | `runtime/vision/illumination.mjs` |
 | `unconsciousSenses` | Inconscient : ni vue ni ouïe | world | Boolean | `false` |  | avancé | `runtime/vision/illumination.mjs` |
 | `vision` | Vision simulée | world | Boolean | `true` |  | simple | `runtime/vision/vision.mjs` |

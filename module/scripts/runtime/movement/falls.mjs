@@ -1,3 +1,4 @@
+import { identifierOf } from "../../adapter/content/content.mjs";
 /**
  * §208 : la chute automatique et ce que le saut retient d'un tour.
  *  - dnd5e pose l'état « En chute » à un token en l'air qui ne peut plus s'y tenir (documents/token.mjs `_isFalling` : sans vol, ou
@@ -88,7 +89,8 @@ function onEffectChange(effect) {
 async function onPostUse(activity) {
   const double = contentOf(activity?.item).entry?.jump?.double;
   // La forme gratuite d'une activité qui en a deux (Pas du vent sans point de crédo) ne double pas le saut.
-  if ( !double?.includes(activity.id) || isFreeForm(activity) ) return;
+  const step = identifierOf(activity?.item ?? {}).id === "step-of-the-wind";
+  if ( (!step && !double?.includes(activity.id)) || isFreeForm(activity) ) return;
   const combatant = combatantFor(activity.actor);
   if ( !combatant ) return;
   await writeBudget(combatant, { ...readBudget(combatant), jumpDouble: true });

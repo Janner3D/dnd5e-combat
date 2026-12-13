@@ -8,7 +8,6 @@ const spell = (activities) => ({ system: { activities: Object.fromEntries(Object
 
 const CASES = {
   "detect-thoughts": { cast: "cNjNJvq5tlzmAjzM", follow: "dnd5eactivity000" },
-  "conjure-fey": { cast: "w2sWkRQ3xMVRf7g3", follow: "sKmRcy0IDp9aOuAt" },
   "guardian-of-faith": { cast: "dnd5eactivity000", follow: "dnd5eactivity100" },
   "flaming-sphere": { cast: "dnd5eactivity000", follow: "dnd5eactivity100" }
 };

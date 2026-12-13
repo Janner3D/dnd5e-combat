@@ -121,12 +121,11 @@ export function sameChanges(current=[], wanted=[]) {
 }
 
 /**
- * §136 : Maître d'hast — « un bâton, une lance, ou une arme qui a les propriétés Lourde et Allonge ».
- * @param {{baseItem?: string, properties?: Iterable<string>}} weapon
+ * Polearm Master (2014, with errata) grants the entry opportunity attack with these five weapons.
+ * @param {{baseItem?: string}} weapon
  */
 export function polearmFits(weapon) {
-  const props = new Set(weapon?.properties ?? []);
-  return ["quarterstaff", "spear"].includes(weapon?.baseItem) || (props.has("hvy") && props.has("rch"));
+  return ["glaive", "halberd", "pike", "quarterstaff", "spear"].includes(weapon?.baseItem);
 }
 
 /** §131 : les arbalètes du Manuel des joueurs (identifiants d'arme de base de dnd5e). */
@@ -144,6 +143,7 @@ export const CROSSBOWS = Object.freeze(["handcrossbow", "heavycrossbow", "lightc
 export function rangedFeatsFor(rules, attack) {
   const out = { cover: false, closeCombat: false, longRange: false, offhandModifier: false, loading: false, spellRange: null };
   for ( const r of rules ?? [] ) {
+    if ( (r.kind === "crossbow") && r.closeCombat && attack.ranged ) out.closeCombat = true;
     const fits = (r.kind === "weapon") ? (attack.weapon && attack.ranged)
       : (r.kind === "crossbow") ? (attack.weapon && attack.crossbow)
       : (r.kind === "spell") ? attack.spell : false;

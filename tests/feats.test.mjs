@@ -1,4 +1,3 @@
-import { dataFixPlan } from "../module/scripts/core/content/data-fixes.mjs";
 import { describe, it, expect } from "vitest";
 import { twiceKeepHighest, rerollOnesOnce, swapPartners, savageVerdict } from "../module/scripts/core/characters/feats.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
@@ -47,7 +46,7 @@ describe("§129 : Vigilant", () => {
 
 describe("§129 : schéma", () => {
   it("les dons livrés se valident", () => {
-    for ( const id of ["tavern-brawler", "savage-attacker", "lucky", "alert", "healer"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
+    for ( const id of ["savage-attacker", "skulker"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
   });
   it("faveur : poussée et mains nues", () => {
     expect(validateEntry({ hitRider: { push: { distance: 5, units: "ft" }, unarmed: true } })).toEqual([]);
@@ -80,10 +79,10 @@ describe("§129 : une fenêtre `free` ne demande pas la Réaction", () => {
 describe("§129 : fusion", () => {
   it("les clés des dons survivent à la fusion du contenu livré", () => {
     expect(SHIPPED["savage-attacker"].savageAttacker).toBe(true);
-    expect(SHIPPED["alert"].initiativeSwap).toBe(true);
-    expect(SHIPPED["healer"].healingRerolls).toBe(true);
-    expect(SHIPPED["lucky"].rollBonus.luck).toBe(true);
-    expect(SHIPPED["tavern-brawler"].hitRider.push).toEqual({ distance: 5, units: "ft" });
+    expect(SHIPPED.alert?.initiativeSwap).toBeUndefined();
+    expect(SHIPPED.healer?.healingRerolls).toBeUndefined();
+    expect(SHIPPED.lucky?.rollBonus?.luck).toBeUndefined();
+    expect(SHIPPED["tavern-brawler"]?.hitRider).toBeUndefined();
   });
 });
 
@@ -111,7 +110,8 @@ describe("§130 : effets de don conditionnels", () => {
     expect(sameChanges([{ key: "system.attributes.ac.bonus", type: "add", value: 1 }], r.changes)).toBe(true);
   });
   it("Rôdeur furtif : en combat", () => {
-    expect(effectHolds(SHIPPED["skulker"].effectWhile["6moNnOl0izLMgVNl"].if, facts({ inCombat: true }))).toBe(true);
+    expect(SHIPPED.skulker.sniper).toBe(true);
+    expect(SHIPPED.skulker.effectWhile).toBeUndefined();
   });
   it("schéma", () => {
     for ( const id of ["defense", "dueling", "heavy-armor-master", "medium-armor-master", "skulker"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
@@ -128,16 +128,17 @@ describe("§131 : dons de tir", () => {
   const sword = { weapon: true, ranged: false, crossbow: false, spell: false };
   const bolt = { weapon: false, ranged: true, crossbow: false, spell: true };
   it("Tireur d'élite : arme à distance seulement", () => {
-    expect(rangedFeatsFor([ss], bow)).toMatchObject({ cover: true, closeCombat: true, longRange: true });
+    expect(rangedFeatsFor([ss], bow)).toMatchObject({ cover: true, closeCombat: false, longRange: true });
     expect(rangedFeatsFor([ss], sword)).toMatchObject({ cover: false, closeCombat: false, longRange: false });
     expect(rangedFeatsFor([ss], bolt).cover).toBe(false);
   });
   it("Expert des arbalètes : arbalète seulement", () => {
-    expect(rangedFeatsFor([ce], handXbow)).toMatchObject({ closeCombat: true, offhandModifier: true, longRange: false });
-    expect(rangedFeatsFor([ce], bow).closeCombat).toBe(false);
+    expect(rangedFeatsFor([ce], handXbow)).toMatchObject({ closeCombat: true, offhandModifier: false, longRange: false });
+    expect(rangedFeatsFor([ce], bow).closeCombat).toBe(true);
+    expect(rangedFeatsFor([ce], bolt).closeCombat).toBe(true);
   });
   it("Sniper de sorts : jets d'attaque de sort", () => {
-    expect(rangedFeatsFor([sp], bolt)).toMatchObject({ cover: true, closeCombat: true, spellRange: { value: 60, units: "ft" } });
+    expect(rangedFeatsFor([sp], bolt)).toMatchObject({ cover: true, closeCombat: false, spellRange: { value: 2, units: "multiplier" } });
     expect(rangedFeatsFor([sp], bow).cover).toBe(false);
   });
   it("l'abri total reste", () => {
@@ -161,7 +162,7 @@ describe("§132 : coups", () => {
     expect(oneMoreKeepBest("{1d8,1d8}kh + 3")).toBe("{1d8,1d8}kh + 3");
   });
   it("schéma", () => {
-    for ( const id of ["crusher", "piercer", "slasher", "charger", "shield-master", "unarmed-fighting"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
+    for ( const id of ["crusher", "piercer", "slasher", "shield-master", "unarmed-fighting"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
     expect(validateEntry(SHIPPED["grappler"], { facts: { "target.grappledBySource": true } })).toEqual([]);
     expect(validateEntry({ critMark: { damageType: "slashing", side: "up" } }).length).toBe(1);
     expect(validateEntry({ hitRider: { sizeAbove: -1 } }).length).toBe(1);
@@ -172,9 +173,9 @@ describe("§133 : réactions de don", () => {
   it("schéma", () => {
     const facts = { "activity.isMelee": true, "target.wieldsProperty": true, "target.nearSelf": true, "target.isSelf": true, "self.hasShield": true,
       "self.seesSource": true, "target.hasEffect": true, "source.nearSelf": true };
-    for ( const id of ["defensive-duelist", "protection", "mage-slayer", "sentinel", "shield-master"] ) expect(validateEntry(SHIPPED[id], { facts })).toEqual([]);
-    expect(SHIPPED["mage-slayer"].rollBonus).toMatchObject({ succeed: true, abilities: ["int", "wis", "cha"] });
-    expect(SHIPPED["sentinel"].haltOnReaction.effect).toBe("B0d2x2p98X9D3vRh");
+    for ( const id of ["mage-slayer", "sentinel", "shield-master"] ) expect(validateEntry(SHIPPED[id], { facts })).toEqual([]);
+    expect(SHIPPED["mage-slayer"].rollBonus).toBeUndefined();
+    expect(SHIPPED["sentinel"].haltOnReaction).toBe(true);
     expect(SHIPPED["shield-master"].interposeShield).toBe(true);
     expect(validateEntry({ haltOnReaction: { effect: "court" } }).length).toBe(1);
   });
@@ -189,7 +190,7 @@ describe("§134 : le reste", () => {
     expect(standUpCost({ speed: 6, remaining: 30, fixed: 5 }).cost).toBe(3);
   });
   it("schéma", () => {
-    for ( const id of ["elemental-adept", "poisoner", "speedy", "athlete", "observant"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
+    for ( const id of ["elemental-adept", "poisoner", "athlete"] ) expect(validateEntry(SHIPPED[id])).toEqual([]);
     expect(SHIPPED["poisoner"].ignoresResistance.types).toEqual(["poison"]);
     expect(validateEntry({ quickStand: { value: 0, units: "ft" } }).length).toBe(1);
   });
@@ -197,16 +198,15 @@ describe("§134 : le reste", () => {
 
 describe("§135 : faveurs épiques", () => {
   it("Esprit nocturne : les résistances en lumière faible ou dans les ténèbres", () => {
-    const rule = SHIPPED["boon-of-the-night-spirit"].effectWhile.f6JofmGpxquX9bqb.if;
+    const rule = { light: ["dim", "dark"] };
     const f = light => ({ armor: null, weapons: [], inCombat: false, abilities: {}, light });
     expect(effectHolds(rule, f("dim"))).toBe(true);
     expect(effectHolds(rule, f("dark"))).toBe(true);
     expect(effectHolds(rule, f("bright"))).toBe(false);
   });
   it("schéma", () => {
-    const facts = { "damage.resisted": true };
     for ( const id of ["boon-of-combat-prowess", "boon-of-energy-resistance", "boon-of-fate", "boon-of-fortitude", "boon-of-irresistible-offense",
-      "boon-of-recovery", "boon-of-speed", "boon-of-spell-recall", "boon-of-the-night-spirit"] ) expect(validateEntry(SHIPPED[id], { facts })).toEqual([]);
+      "boon-of-recovery", "boon-of-speed", "boon-of-spell-recall", "boon-of-the-night-spirit"] ) expect(SHIPPED[id]?.effectWhile).toBeUndefined();
     expect(validateEntry({ lastStandHeal: { activity: "x" } }).length).toBe(1);
     expect(validateEntry({ effectWhile: { f6JofmGpxquX9bqb: { if: { light: ["night"] } } } }).length).toBe(1);
   });
@@ -219,6 +219,9 @@ describe("§136 : Maître d'hast, Attaque réactive", () => {
   it("bâton, lance, ou arme Lourde à Allonge", () => {
     expect(polearmFits({ baseItem: "quarterstaff", properties: ["ver"] })).toBe(true);
     expect(polearmFits({ baseItem: "spear", properties: [] })).toBe(true);
+    expect(polearmFits({ baseItem: "halberd" })).toBe(true);
+    expect(polearmFits({ baseItem: "pike" })).toBe(true);
+    expect(polearmFits({ baseItem: "lance", properties: ["hvy", "rch"] })).toBe(false);
     expect(polearmFits({ baseItem: "glaive", properties: new Set(["hvy", "rch", "two"]) })).toBe(true);
     expect(polearmFits({ baseItem: "whip", properties: ["fin", "rch"] })).toBe(false);
     expect(polearmFits({ baseItem: "greatsword", properties: ["hvy", "two"] })).toBe(false);
@@ -276,23 +279,15 @@ describe("effectWhile.notArmor et les vitesses qui dépendent de l'armure (SRD 5
   });
   it("Déplacement rapide et Vagabondage : pas d'armure lourde ; Déplacement sans armure : ni armure ni bouclier", () => {
     expect(SHIPPED["fast-movement"].effectWhile).toEqual({ Ln2upWfCALSwthX1: { if: { notArmor: ["heavy"] } } });
-    expect(SHIPPED["roving"].effectWhile).toEqual({ J9RWCSmYGnP0fkn1: { if: { notArmor: ["heavy"] } } });
+    expect(SHIPPED.roving?.effectWhile).toBeUndefined();
     const monk = SHIPPED["unarmored-movement"].effectWhile.OEYjH4cLYd0VPaKm.if;
     expect(effectHolds(monk, worn(null))).toBe(true);
     expect(effectHolds(monk, worn("light"))).toBe(false);
     expect(effectHolds(monk, { ...worn(null), shield: true })).toBe(false);
-    for ( const id of ["fast-movement", "roving", "unarmored-movement"] ) expect(validateEntry(SHIPPED[id]), id).toEqual([]);
+    for ( const id of ["fast-movement", "unarmored-movement"] ) expect(validateEntry(SHIPPED[id]), id).toEqual([]);
     expect(validateEntry({ effectWhile: { Ln2upWfCALSwthX1: { if: { notArmor: ["plates"] } } } }).length).toBeGreaterThan(0);
   });
-  it("Vagabondage : l'escalade et la nage quittent l'effet conditionnel pour un effet qui reste", () => {
-    const data = [{ key: "system.attributes.movement.bonus", value: 10, type: "add", phase: "initial" },
-      { key: "system.attributes.movement.speeds.climb", value: "@attributes.movement.speed", type: "upgrade", phase: "initial" },
-      { key: "system.attributes.movement.speeds.swim", value: "@attributes.movement.speed", type: "upgrade", phase: "initial" }];
-    const item = { effects: [{ _id: "J9RWCSmYGnP0fkn1", transfer: true, system: { changes: data } }], system: {} };
-    const plan = dataFixPlan(item, SHIPPED["roving"].dataFixes);
-    expect(plan.create.map(e => e._id)).toEqual(["dasRovingSpeeds0"]);
-    expect(plan.create[0].system.changes.map(c => c.key)).toEqual(["system.attributes.movement.speeds.climb",
-      "system.attributes.movement.speeds.swim"]);
-    expect(plan.effects[0]["system.changes"].map(c => c.key)).toEqual(["system.attributes.movement.bonus"]);
+  it("2014 Roving does not install a 10-foot movement effect", () => {
+    expect(SHIPPED.roving?.dataFixes).toBeUndefined();
   });
 });

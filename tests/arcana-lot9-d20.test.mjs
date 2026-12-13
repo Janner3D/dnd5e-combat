@@ -1,10 +1,13 @@
+import { ARCANA_UNLEASHED } from "../module/scripts/content/arcana-unleashed.mjs";
 /**
  * Arcana Unleashed lot 9, items to decide: d20 windows (Divination Adept, Familiar Friend, Martialist's Quarterstaff, Spellguard),
  * Erupting Spellpower, Detonate, Potion of Tirelessness. The bricks they extend, each with its non-regression case. Synthetic data.
  */
 import { describe, it, expect, beforeAll } from "vitest";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+import { CONTENT as legacy } from "../module/scripts/content/index.mjs";
+// Test the optional upstream fixture independently of the Legacy registry.
+const CONTENT = { ...legacy, ...ARCANA_UNLEASHED };
 import { minThree, weaponStyle, spellSurge, surgeOffered, validateGreatWeaponFighting } from "../module/scripts/core/damage/surge.mjs";
 import { burstCaught, burstSaveModes } from "../module/scripts/core/areas/burst.mjs";
 import { rollBonusAnswers } from "../module/scripts/core/rolls/reroll.mjs";

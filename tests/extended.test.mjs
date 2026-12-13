@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { extendedSeconds } from "../module/scripts/core/characters/extended.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("extendedSeconds — la durée doublée", () => {
   it("une minute et plus : le double, dans toutes les unités", () => {

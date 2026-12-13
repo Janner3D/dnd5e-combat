@@ -111,7 +111,7 @@ describe("Invocation d'animaux (§16.22) : schéma", () => {
     expect(validateEntry({ summon: { initiative: "none", pulse: { item: "x", radius: 10, units: "ft", seenBy: true } } })).toEqual([
       "summon.pulse.seenBy: caster"
     ]);
-    expect(CONTENT["conjure-animals"].summon.pulse.seenBy).toBe("caster");
+    expect(CONTENT["conjure-animals"].summon).toEqual({ initiative: "own", vanishesAtZero: true });
   });
 });
 

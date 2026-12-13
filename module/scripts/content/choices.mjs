@@ -25,11 +25,6 @@ export const CHOICES = Object.freeze({
   "fire-shield": { effects: "one" },
   // §53 : Potion de résistance — « Résistance à un type de dégâts » (le MJ choisit ou tire) : dix effets, un seul posé.
   "potion-of-resistance": { effects: "one" },
-  // Résistance (§16.46) : « en choisissant un type de dégâts » — onze effets « Protection : … » sur l'activité ; sans choix, le
-  // plan les poserait tous (la cible résisterait à tout).
-  "resistance": { effects: "one" },
-  // §16.47 : Assistance — « choisissez une compétence » ; dnd5e pose ses 18 effets (un par compétence) d'un coup.
-  "guidance": { effects: "one" },
   // §19 : Cécité/surdité — « Aveuglé ou Assourdi (au choix) » ; Mauvais œil — « l'un des effets suivants, au choix ».
   "blindness-deafness": { effects: "one" },
   "eyebite": { effects: "one" },

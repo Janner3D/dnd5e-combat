@@ -32,7 +32,7 @@ describe("level defaults (#423 step 2)", () => {
   it("the study's table, Legendary Resistance left on « ask »", () => {
     const at = Object.fromEntries(Object.entries(CORE_LEVEL_DEFAULTS).map(([k, v]) => [k, v.cinematic]));
     expect(at).toEqual({ npcSaveChoice: "best", savageAttackerMode: "auto", autoFall: "always", clickToMove: "always",
-      clickToAttack: "combat", heroicInspiration: "failure", ammoPrompt: false });
+      clickToAttack: "combat", ammoPrompt: false });
     expect(CORE_LEVEL_DEFAULTS).not.toHaveProperty("legendaryResistance");
   });
 

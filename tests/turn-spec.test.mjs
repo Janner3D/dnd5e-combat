@@ -96,10 +96,10 @@ describe("TRN-23 — spells that are not the turn's slot spell", () => {
     expect(request.usesSpellSlot).toBe(true);
     expect(checkUse(spendUse(freshBudget(), { ...request, cost: "bonus" }, mine), request, mine)).toEqual(["slotAlreadyCast"]);
   });
-  it("after an at-will spell, a slot spell is still free", () => {
+  it("an at-will bonus action spell also bars a levelled action spell", () => {
     const atWill = requestFor(spellActivity({ level: 3, method: "atwill" }));
     const slot = requestFor(spellActivity({ level: 1, method: "spell" }));
-    expect(checkUse(spendUse(freshBudget(), { ...atWill, cost: "bonus" }, mine), slot, mine)).toEqual([]);
+    expect(checkUse(spendUse(freshBudget(), { ...atWill, cost: "bonus" }, mine), slot, mine)).toEqual(["slotAlreadyCast"]);
   });
 });
 

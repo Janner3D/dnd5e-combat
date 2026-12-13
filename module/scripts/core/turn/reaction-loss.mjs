@@ -5,7 +5,7 @@
  */
 
 /** Les états qui empêchent toujours de réagir, même avec `loseOne`. */
-export const HARD_STOPS = Object.freeze(["dead", "unconscious", "petrified"]);
+export const HARD_STOPS = Object.freeze(["dead", "unconscious", "petrified", "surprised"]);
 
 /**
  * Les états qui retirent les réactions et que `loseOne` réduit à une réaction perdue : Neutralisé, et ceux qui l'emportent (dnd5e pose

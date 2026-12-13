@@ -1,11 +1,11 @@
 import { MODULE_ID } from "../../constants.mjs";
 import { actsFor, needsCheck } from "../../core/engine/requests.mjs";
-import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers } from "../../core/engine/reaction.mjs";
+import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers, sentinelStops, sentinelRetaliation } from "../../core/engine/reaction.mjs";
 import { alertGM } from "../table/gm-alert.mjs";
 import {
   REACTION_QUERY, handleReactionQuery, setReactionApproach, reactionOptions, reactionState, meleeAttacksOf, reactiveStrikesOf, approachReactionsOf, reactiveSpellsOf, askReaction, currentAc, opportunityBlocked
 } from "../../adapter/engine/reactions.mjs";
-import { combatantFor, readBudget, distanceBetween, positionOf as position, turnKeyAt } from "../../adapter/turn/turn.mjs";
+import { combatantFor, readBudget, distanceBetween, positionOf as position, turnKeyAt, currentTurnKey } from "../../adapter/turn/turn.mjs";
 import { readUnitFactors, lengthIn } from "../../adapter/movement/units.mjs";
 import { followBlockerOf } from "../../adapter/movement/follow.mjs";
 import { hasLineOfEffect } from "../../adapter/attack/cover.mjs";
@@ -402,7 +402,7 @@ export function windowIsDamaged(tokenUuids, sourceToken, sourceName, { activity=
  * Une fenêtre ouverte à chaque cible d'un coup (« blessé », « raté ») : sans attente, chacune de son côté ; une créature à 0 PV ne
  * réagit pas. `extra` : ce que la fenêtre ajoute aux faits (les types de dégâts) ; `what` : le mot du journal.
  */
-function fireTargetWindow(window, tokenUuids, sourceToken, sourceName, { activity=null, auto=null, extra={}, promptKey, what, hostile=false }) {
+function fireTargetWindow(window, tokenUuids, sourceToken, sourceName, { activity=null, auto=null, extra={}, promptKey, what, hostile=false, additional=null }) {
   if ( auto === "none" ) return;
   for ( const uuid of tokenUuids ) (async () => {
     const tokenDocument = await fromUuid(uuid);
@@ -414,6 +414,7 @@ function fireTargetWindow(window, tokenUuids, sourceToken, sourceName, { activit
     const used = activity ? await fromUuid(activity) : null;
     const options = reactionsOf(actor, window, targetWindowContext({ actor, token: tokenDocument, source: attackerToken?.actor ?? null,
       sourceToken: attackerToken, activity: used, extra }), { publish: true });
+    if ( additional ) options.push(...additional(tokenDocument));
     if ( !options.length ) return;
     log(`${actor.name} is ${what}: reaction window (${options.map(o => o.name).join(", ")})`);
     const answer = await askReaction(actor, {
@@ -819,11 +820,28 @@ export function windowDisengaged(tokenDocument) {
  * §236 : fenêtre « une créature hostile vient d'attaquer » — chaque créature de la scène hostile à l'attaquant, touchée ou non, visée ou
  * non (Âme de la vengeance : la créature sous le Vœu d'inimitié attaque). Sans attente.
  */
-export function windowEnemyAttacked(sourceToken, sourceName, { activity=null, auto=null }={}) {
+export function windowEnemyAttacked(sourceToken, sourceName, { activity=null, auto=null, targets=[] }={}) {
   const attacker = fromUuidSync(sourceToken ?? "", { strict: false });
   if ( !attacker?.parent ) return;
   const reactors = attacker.parent.tokens.filter(t => (t !== attacker) && t.actor && !isObjectToken(t) && areEnemies(t, attacker)).map(t => t.uuid);
-  fireTargetWindow("enemyAttacked", reactors, sourceToken, sourceName, { activity, auto, promptKey: "ReactionEnnemiAttaque", what: "seeing an enemy attack" });
+  // Sentinel's melee reaction is triggered by an attack, even on a miss. It is not an opportunity attack.
+  const victims = targets.map(uuid => fromUuidSync(uuid, { strict: false })?.actor)
+    .filter(Boolean).map(actor => ({ id: actor.uuid, sentinel: hasSentinel(actor) }));
+  fireTargetWindow("enemyAttacked", reactors, sourceToken, sourceName, {
+    activity, auto, promptKey: "ReactionEnnemiAttaque", what: "seeing an enemy attack",
+    additional: reactor => {
+      if ( !hasSentinel(reactor?.actor) || !samePlane(reactor, attacker) ) return [];
+      const { reactionAvailable, incapacitated } = reactionState(reactor.actor);
+      if ( !reactionAvailable || incapacitated || (hasLineOfEffect(reactor, attacker) === false) ) return [];
+      const fiveFeet = lengthIn(5, "ft", attacker.parent.grid.units, readUnitFactors());
+      if ( !sentinelRetaliation(reactor.actor.uuid, victims, distanceBetween(reactor, attacker).value, fiveFeet) ) return [];
+      return meleeAttacksOf(reactor.actor).options.map(o => ({ ...o, targetSource: true }));
+    }
+  });
+}
+
+function hasSentinel(actor) {
+  return Array.from(actor?.items ?? []).some(i => i.type === "feat" && contentOf(i).entry?.haltOnReaction);
 }
 
 /**
@@ -921,7 +939,7 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
     if ( strike.options.length ) {
       let strikeReach = lengthIn(strike.reach, strike.units, gridUnits, factors);
       const enters = entersAt(path.map(pos => distanceBetween(other, token, { posB: pos }).value), strikeReach);
-      strikers.push({ ...sideOf(other), token: other.uuid, enters,
+      strikers.push({ ...sideOf(other), token: other.uuid, enters, sentinel: hasSentinel(other.actor), seesMover: canSee(other, token) ?? true,
         hasLineOfEffect: (enters >= 0) ? hasLineOfEffect(other, token, { posB: path[enters] }) : null, ...reactionState(other.actor) });
     }
     // Arcana family 2: a reaction of an item when a hostile creature comes within its distance (Dissuader, Repel) — the move stops
@@ -948,7 +966,7 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
       if ( (distances[n] <= reach + 1e-6) && (distances[n + 1] > reach + 1e-6) ) { leaves = n; break; }
     }
     others.push({
-      ...sideOf(other), token: other.uuid, reach,
+      ...sideOf(other), token: other.uuid, reach, sentinel: hasSentinel(other.actor),
       before: leaves >= 0 ? distances[leaves] : distances[0],
       after: leaves >= 0 ? distances[leaves + 1] : distances.at(-1),
       leaves, hasMeleeAttack: melee.options.length > 0,
@@ -961,12 +979,13 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
   const moverSide = {
     // §18.15 : Agile, Vol rasant — comme un Désengagement, pour ce déplacement.
     ...sideOf(token), teleported, carried: isCarried(followBlockerOf(token), hpOf(token)),
-    disengaged: (readBudget(mover).disengaged === true) || avoidsOpportunity(token.actor, token, waypoints)
+    disengaged: readBudget(mover).disengaged === true,
+    avoids: avoidsOpportunity(token.actor, token, waypoints)
   };
   const attacks = opportunityAttackers(moverSide, others).map(uuid => ({ uuid, at: others.find(o => o.token === uuid)?.leaves ?? 0 }));
   lastMisses = opportunityMisses(moverSide, others);
   if ( explain ) explainMisses(token, lastMisses);
-  const strikes = reachStrikers({ ...sideOf(token), teleported }, strikers)
+  const strikes = reachStrikers(moverSide, strikers)
     .map(uuid => ({ uuid, enters: true, at: strikers.find(o => o.token === uuid).enters - 1 }));
   // Arcana family 2: as Reactive Strike, a hostile creature that enters (`reachStrikers`: Reaction left, not Incapacitated, not a
   // teleport); the window opens at the first square within the distance, like a readied action.
@@ -1041,12 +1060,24 @@ const RESOLUTION_WAIT = 20000;
 
 /** Attend que l'attaque née d'un message d'utilisation soit jugée, dégâts appliqués compris. */
 async function attackSettled(usageId) {
-  const over = () => game.messages.contents.some(m => {
+  const over = () => game.messages.contents.findLast(m => {
     const r = current(m.getFlag(MODULE_ID, "resolution"));
     return ((r?.carrier === usageId) || (r?.origin === usageId)) && ["done", "missed", "undone"].includes(r.step);
   });
   const until = Date.now() + RESOLUTION_WAIT;
   while ( !over() && (Date.now() < until) ) await sleep(250);
+  return current(over()?.getFlag(MODULE_ID, "resolution"));
+}
+
+async function stopOnOpportunity(answer, attacker, token) {
+  if ( !answer?.message ) return false;
+  const result = await attackSettled(answer.message);
+  if ( !hasSentinel(attacker.actor) || !sentinelStops(result, token.uuid) ) return false;
+  // War Caster casts a spell instead of making an opportunity attack.
+  if ( fromUuidSync(result.activity ?? "", { strict: false })?.item?.type === "spell" ) return false;
+  const mover = combatantFor(token.actor), key = currentTurnKey();
+  if ( mover && key ) await mover.setFlag(MODULE_ID, "sentinelTurn", key);
+  return true;
 }
 
 /** Côté MJ actif : propose chaque attaque d'opportunité, l'une après l'autre, et attend son issue. */
@@ -1092,7 +1123,7 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
         options: reactiveStrikesOf(attacker.actor).options,
         target: token.uuid
       });
-      if ( answer?.message ) await attackSettled(answer.message);
+      if ( await stopOnOpportunity(answer, attacker, token) ) return false;
       continue;
     }
     log(`${token.name} is about to leave ${attacker.name}'s reach: Opportunity Attack offered before the move`);
@@ -1105,7 +1136,7 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
       options: [...meleeAttacksOf(attacker.actor).options, ...reactiveSpellsOf(attacker.actor)].map(o => (hamperedBy(token.actor) ? { ...o, hampered: hamperedBy(token.actor) } : o)),
       target: token.uuid
     });
-    if ( answer?.message ) await attackSettled(answer.message);
+    if ( await stopOnOpportunity(answer, attacker, token) ) return false;
   }
   return true;
 }
@@ -1130,14 +1161,15 @@ export async function releaseReady(readier, trigger, kind) {
 }
 
 const hpOf = token => token.actor?.system.attributes?.hp?.value ?? null;
-/** Settles the Opportunity Attacks BEFORE the move. False if the mover dropped to 0 Hit Points meanwhile (#433: not if already there). */
+/** Settles the Opportunity Attacks BEFORE the move. False if stopped by Sentinel or the mover dropped to 0 Hit Points meanwhile (#433: not if already there). */
 export async function resolveOpportunity(token, attackers) {
   if ( !attackers.length ) return true;
   const before = hpOf(token) ?? 1;
   const gm = game.users.activeGM;
   try {
-    if ( gm?.isSelf ) await handleOpportunityQuery({ token: token.uuid, attackers });
-    else if ( gm ) await gm.query(OPPORTUNITY_QUERY, { token: token.uuid, attackers }, { timeout: 120000 });
+    const allowed = gm?.isSelf ? await handleOpportunityQuery({ token: token.uuid, attackers })
+      : gm ? await gm.query(OPPORTUNITY_QUERY, { token: token.uuid, attackers }, { timeout: 120000 }) : true;
+    if ( allowed === false ) return false;
   } catch(err) {
     console.warn(`${MODULE_ID} | Opportunity Attacks: no answer from the GM`, err);
   }

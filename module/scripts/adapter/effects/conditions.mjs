@@ -17,7 +17,6 @@ import { distanceBetween, rangeOf } from "../turn/turn.mjs";
 import { lengthIn } from "../movement/units.mjs";
 import { visionFacts, isVisionAvailable, canSee, tokenOnViewedScene } from "../vision/vision.mjs";
 import { originActorOf, originItemOf, revealedInvisible, seesInvisible, swornEnemyOf } from "../engine/facts.mjs";
-import { grappledElsewhere } from "../attack/grapple.mjs";
 import { helpedAgainst } from "../attack/help.mjs";
 import { flankingAlly } from "../attack/flanking.mjs";
 import { spellCommandOf } from "../summons/pilot.mjs";
@@ -298,9 +297,7 @@ const ignoresCloseCombat = token => Array.from(token?.actor?.items ?? []).some(i
 export function heavyTooWeak(actor, activity) {
   const item = activity?.item;
   if ( (item?.type !== "weapon") || !item.system?.properties?.has?.("hvy") || (activity?.type !== "attack") ) return false;
-  const ability = String(item.system.type?.value ?? "").endsWith("R") ? "dex" : "str";
-  const score = Number(actor?.system?.abilities?.[ability]?.value);
-  return Number.isFinite(score) && (score < 13);
+  return ["tiny", "sm"].includes(actor?.system?.traits?.size);
 }
 
 /**
@@ -324,7 +321,6 @@ export function attackContext(origin, target, activity, attackMode, factors, { p
     vision: isVisionAvailable() ? visionFacts(origin, target) : null,
     frightenedSourceSeen: frightenedSourceSeen(origin),
     // Agrippé (2024) : désavantage contre toute cible autre que l'agrippeur (adapter/attack/grapple.mjs).
-    grappledElsewhere: grappledElsewhere(origin, target),
     // Soutien (2024) : un allié de l'attaquant a distrait la cible (adapter/attack/help.mjs).
     helped: helpedAgainst(origin, target),
     // §369 : prise en tenaille (règle optionnelle, réglage `flanking`, désactivée par défaut) — le nom de l'allié de l'autre côté.

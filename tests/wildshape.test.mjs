@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { knownFormsMax, formRefusal, formMustEnd, moonLevelsFormula, moonSpellLists, concentrationSync } from "../module/scripts/core/characters/wildshape.mjs";
+import { knownFormsMax, formRefusal, formMustEnd, beastLimits, concentrationSync } from "../module/scripts/core/characters/wildshape.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 
 describe("formes connues", () => {
-  it("4 au niveau 2, 6 au niveau 4, 8 au niveau 8", () => {
-    expect([1, 2, 3, 4, 7, 8, 20].map(knownFormsMax)).toEqual([0, 4, 4, 6, 6, 8, 8]);
+  it("no known form cap after level 2", () => {
+    expect([1, 2, 3, 4, 7, 8, 20].map(knownFormsMax)).toEqual([0, Infinity, Infinity, Infinity, Infinity, Infinity, Infinity]);
   });
 });
 
@@ -42,31 +42,14 @@ describe("durée d'une invocation (summon.lasts)", () => {
   });
 });
 
-describe("§432 : Cercle de la Lune sous ses deux identifiants (Manuel des joueurs `moon`, dnd5e 6.1 `circle-moon`)", () => {
-  const BOTH = "max(@subclasses.circle-moon.levels, @subclasses.moon.levels)";
-  it("le préréglage de dnd5e 6.1 lit aussi `moon`", () => {
-    expect(moonLevelsFormula("(13 + @abilities.wis.mod) * sign(@subclasses.circle-moon.levels)"))
-      .toBe(`(13 + @abilities.wis.mod) * sign(${BOTH})`);
-    expect(moonLevelsFormula("max(@classes.druid.levels, @subclasses.circle-moon.levels * 3)"))
-      .toBe(`max(@classes.druid.levels, ${BOTH} * 3)`);
-  });
-  it("le préréglage de dnd5e 6.0 lit aussi `circle-moon`", () => {
-    expect(moonLevelsFormula("max(@classes.druid.levels, @subclasses.moon.levels * 3)"))
-      .toBe(`max(@classes.druid.levels, ${BOTH} * 3)`);
-  });
-  it("déjà élargie, sans Lune, vide ou absente : telle quelle", () => {
-    const widened = moonLevelsFormula("@subclasses.moon.levels * 3");
-    expect(moonLevelsFormula(widened)).toBe(widened);
-    expect(moonLevelsFormula("@classes.druid.levels")).toBe("@classes.druid.levels");
-    expect(moonLevelsFormula("@subclasses.moonlight.levels")).toBe("@subclasses.moonlight.levels");
-    expect(moonLevelsFormula("")).toBe("");
-    expect(moonLevelsFormula(undefined)).toBe(undefined);
-  });
-  it("les sorts du cercle : la liste de l'autre identifiant s'ajoute", () => {
-    expect(moonSpellLists(new Set(["subclass:circle-moon"])).sort()).toEqual(["subclass:circle-moon", "subclass:moon"]);
-    expect(moonSpellLists(["subclass:moon", "class:druid"]).sort()).toEqual(["class:druid", "subclass:circle-moon", "subclass:moon"]);
-    expect(moonSpellLists(["class:druid"])).toEqual(["class:druid"]);
-    expect(moonSpellLists(undefined)).toEqual([]);
+describe("2014 Wild Shape", () => {
+  it("enforces swimming and flight restrictions for both circles", () => {
+    const shark = { cr: 0.25, type: "beast", swim: 40 };
+    expect(formRefusal(shark, beastLimits(3, true))).toBe("swim");
+    expect(formRefusal(shark, beastLimits(4))).toBe(null);
+    expect(beastLimits(6, true).maxCr).toBe(2);
+    expect(beastLimits(6).maxCr).toBe(0.5);
+    expect(formMustEnd({ hp: 3, statuses: ["stunned"] })).toBe(false);
   });
 });
 

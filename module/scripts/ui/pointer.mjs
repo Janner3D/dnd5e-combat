@@ -29,7 +29,7 @@ import { engage, castOnTargets, lineDashOf } from "../runtime/engine/actions.mjs
 import { movableZoneOf, moveZone, tooFarForZone } from "../runtime/areas/zones.mjs";
 import { askAnyway } from "../runtime/turn/turn.mjs";
 import { castWithPicks } from "../runtime/spells/projectiles.mjs";
-import { pendingMetamagic } from "../adapter/characters/metamagic.mjs";
+import { eligibleForTwin, pendingMetamagic } from "../adapter/characters/metamagic.mjs";
 import { castLight, putOutLight } from "../runtime/vision/lights.mjs";
 import { lightChoiceOf } from "../adapter/vision/lights.mjs";
 import { askLightChoice } from "./light.mjs";
@@ -784,6 +784,7 @@ async function configureFirst(activity, usageConfig, dialogConfig) {
 
 /** §16.33 : l'activité peut-elle viser plusieurs créatures (nombre de cibles > 1, ou qui dépend du niveau) ? Pas une attaque. */
 function maySeveral(activity) {
+  if ( (activity.item?.type === "spell") && pendingMetamagic(activity.actor).includes("twinned") ) return true;
   if ( activity.type === "attack" ) return false;
   const formula = activity.target?.override ? activity._source?.target?.affects?.count : activity.item?._source?.system?.target?.affects?.count;
   return (targetCount(activity) > 1) || /@/.test(String(formula ?? ""));
@@ -798,9 +799,12 @@ async function startGroup(token, activity, usageConfig, dialogConfig, messageCon
   const chosen = await configureFirst(activity, usageConfig, dialogConfig);
   if ( !chosen ) return;
   const usage = [chosen.config, noDialog(dialogConfig), messageConfig];
-  // §296 : Sort jumeau — « augmente de 1 le niveau effectif du sort » : une cible de plus que l'emplacement dépensé.
   const twinned = pendingMetamagic(activity.actor).includes("twinned");
-  const count = targetCount(activity, { level: twinned ? ((chosen.level ?? Number(activity.item?.system?.level) ?? 0) + 1) : chosen.level });
+  if ( twinned && !eligibleForTwin(activity, chosen.level) ) {
+    ui.notifications.warn("Twinned Spell cannot target this spell at that slot level.");
+    return;
+  }
+  const count = twinned ? 2 : targetCount(activity, { level: chosen.level });
   clearTargets();
   markTargeting();
   if ( count <= 1 ) {

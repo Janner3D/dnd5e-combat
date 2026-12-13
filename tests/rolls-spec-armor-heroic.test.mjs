@@ -57,21 +57,21 @@ describe("ROL-21 — armor worn without training: Disadvantage on Strength and D
   });
 });
 
-describe("ROL-66 — the Heroic Inspiration question goes to the connected player who owns the character, otherwise to the GM", () => {
+describe("ROL-66 — Legacy never offers a post-roll heroic reroll", () => {
   beforeEach(() => { asked.length = 0; });
   const actor = { name: "Hero", uuid: "Actor.hero" };
 
-  it("a connected owner player: the question goes to that player", async () => {
+  it("no query is sent to a connected player", async () => {
     roller = "player1";
-    await askHeroic(actor, { failed: true });
-    expect(asked).toEqual([["player", "player1"]]);
+    expect(await askHeroic(actor, { failed: true })).toEqual({ id: "skip" });
+    expect(asked).toEqual([]);
   });
 
-  it("opposite: no connected owner, or this client is the roller: the question opens here, on the GM's client", async () => {
+  it("no local prompt on the GM client", async () => {
     roller = null;
-    await askHeroic(actor, { failed: true });
+    expect(await askHeroic(actor, { failed: true })).toEqual({ id: "skip" });
     roller = "gm";
-    await askHeroic(actor, { failed: true });
-    expect(asked).toEqual([["here"], ["here"]]);
+    expect(await askHeroic(actor, { failed: true })).toEqual({ id: "skip" });
+    expect(asked).toEqual([]);
   });
 });

@@ -48,7 +48,7 @@ export function feedbackBetween(before, after) {
       else if ( t.hit === true ) out.push({ token: t.token, kind: "hit", ...attackTotal });
     }
     // §169 : un rejeu sans sauvegarde (`noSave`) n'en annonce aucune.
-    if ( t.save && !b.save && (t.save.auto !== "noSave") ) {
+    if ( t.save && !t.save.contest && !b.save && (t.save.auto !== "noSave") ) {
       out.push({ token: t.token, kind: t.save.success ? "saveSuccess" : "saveFail", auto: !!t.save.auto,
         ...(Number.isFinite(t.save.total) ? { roll: t.save.total } : {}), ...(t.save.mode ? { mode: t.save.mode } : {}) });
     }

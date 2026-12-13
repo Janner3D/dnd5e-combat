@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { turnResistanceChanges } from "../module/scripts/core/damage/turn-resistance.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("turnResistanceChanges", () => {
   it("un changement par type du coup, dans la forme de dnd5e", () => {

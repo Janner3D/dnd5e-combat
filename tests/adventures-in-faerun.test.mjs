@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { dataFixPlan, planIsEmpty, validateDataFixes } from "../module/scripts/core/content/data-fixes.mjs";
 import { ADVENTURES_IN_FAERUN } from "../module/scripts/content/adventures-in-faerun.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+import { CONTENT as legacy } from "../module/scripts/content/index.mjs";
+// Test the optional upstream fixture independently of the Legacy registry.
+const CONTENT = { ...legacy, ...ADVENTURES_IN_FAERUN };
 
 describe("Adventures in Faerûn module: data fixes", () => {
   it("the list of fixes is valid, and reaches the shipped content", () => {

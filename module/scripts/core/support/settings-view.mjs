@@ -27,7 +27,7 @@ export const CORE_ADVANCED = Object.freeze([
   // Movement
   "climbSystemButton", "altitude", "autoFall", "highJumpMenu", "volumes", "pathPreview", "teleportPlanning", "grateWalls",
   // Vision and stealth
-  "passivePerception", "twilightDarkness", "unconsciousSenses", "anonymousLocated", "visionCones", "coneAngles", "surpriseFromStealth",
+  "passivePerception", "twilightDarkness", "unconsciousSenses", "anonymousLocated", "visionCones", "coneAngles",
   "factionRules", "factionIcons", "lightIndicator",
   // Mouse and targeting
   "targetingMode", "fastAttack", "ammoPrompt", "releaseTargets", "situationalCursor", "targetingBanner", "closeSheetOnUse",

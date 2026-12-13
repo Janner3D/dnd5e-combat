@@ -26,9 +26,9 @@ export const CLIMB_RULES_SETTING = "climbRules";
 /** Un mur tracé un peu à côté du bord de la case compte encore (fraction d'une case). */
 const WALL_TOLERANCE = 0.1;
 
-/** Les règles d'escalade du monde : `2024` (sans jet) ou `house` (DD 15 à chaque tour, chute sur un échec). */
+/** Les règles d'escalade du monde : `2014` (sans jet) ou `house` (DD 15 à chaque tour, chute sur un échec). */
 export function climbRules() {
-  return settingOr(CLIMB_RULES_SETTING, "2024") === "house" ? "house" : "2024";
+  return settingOr(CLIMB_RULES_SETTING, "2014") === "house" ? "house" : "2014";
 }
 
 /** Le token grimpe-t-il (mode de déplacement `climb`) ? */

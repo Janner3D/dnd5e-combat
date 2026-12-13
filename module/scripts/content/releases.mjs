@@ -24,6 +24,7 @@
 const PHB = "dnd-players-handbook";
 
 export const RELEASES = Object.freeze([
+  { version: "0.303.1", development: true, changes: ["legacyRules"] },
   {
     // `tested`: full two-bench pass of 2026-12-10 on 4f424510 + Combat UI e877c65 + Loot & Trade 56cbc68 (575 scenarios, 564 first
     // try, 10 on the second; armes-a-deux-mains-des-de-l-arme failed twice from a scenario defect, fixed in f9c31fad and replayed).

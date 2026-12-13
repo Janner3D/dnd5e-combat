@@ -32,7 +32,7 @@ export function savageTurnOf(actor) {
 export function savageApplies(activity) {
   const actor = activity?.actor;
   if ( !actor || (activity.type !== "attack") || (activity.item?.type !== "weapon") ) return false;
-  if ( activity.attack?.type?.classification === "unarmed" ) return false;
+  if ( (activity.attack?.type?.value !== "melee") || (activity.attack?.type?.classification === "unarmed") ) return false;
   return Array.from(actor.items ?? []).some(i => contentOf(i).entry?.savageAttacker === true);
 }
 

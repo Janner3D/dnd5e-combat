@@ -8,8 +8,7 @@ import { MODULE_ID } from "../constants.mjs";
 import { canBeThrown } from "../adapter/turn/turn.mjs";
 import { areAdjacent } from "../adapter/effects/conditions.mjs";
 import { readUnitFactors } from "../adapter/movement/units.mjs";
-import { isNonLethal, isKnockedOut, setNonLethal } from "../adapter/health/knockout.mjs";
-import { firstAid } from "../runtime/health/knockout.mjs";
+import { isNonLethal, setNonLethal } from "../adapter/health/knockout.mjs";
 import { administerPotion } from "../runtime/items/potion-choice.mjs";
 import { healingPotionActivity } from "../adapter/items/potions.mjs";
 import { stairsDestinations } from "../adapter/movement/movement.mjs";
@@ -42,7 +41,6 @@ import { igniteEntries } from "../runtime/areas/flammable.mjs";
 import { burningEntries } from "../runtime/effects/burning.mjs";
 import { climbEntries } from "../runtime/movement/climb.mjs";
 import { flightEntries } from "../runtime/movement/altitude.mjs";
-import { standingMasteryEntries } from "./standing-mastery.mjs";
 import { actingToken, engageWith, exclusive, inCombat, observe } from "./pointer.mjs";
 import { down, startRecall, clearPreview, previewMenuAttack, refusalFor } from "./pointer-mouse.mjs";
 import { hideHitChance } from "./hitchance.mjs";
@@ -427,8 +425,6 @@ export function selfEntries(token) {
   entries.push(...climbEntries(token));
   // §238 : s'envoler ou atterrir, selon les vitesses de sa fiche.
   entries.push(...flightEntries(token));
-  // §537 : the standing mastery of each weapon that offers a choice (Tactical Master).
-  entries.push(...standingMasteryEntries(token));
   // §210 : coups non létaux (comme l'interrupteur de BG3) — activer ou couper, si le réglage de monde l'affiche dans ce menu.
   if ( token.isOwner && token.actor && nonLethalOffered() ) {
     const on = isNonLethal(token.actor);
@@ -550,10 +546,6 @@ function tokenEntries(token, target, { aggressive=true }={}) {
   if ( pilot ) {   // ni arme, ni mains nues, ni Lutte : un objet n'a que ses commandes
     entries.push({ icon: "fa-solid fa-eye", label: loc("Menu.Observer"), run: () => observe(target) });
     return entries;
-  }
-  // §210 : premiers soins à une créature assommée au contact (Médecine DD 10), amie ou ennemie.
-  if ( isKnockedOut(target.actor) && areAdjacent(token, target, readUnitFactors()) ) {
-    entries.push({ icon: "fa-solid fa-kit-medical", label: loc("Menu.PremiersSoins", { name: target.name }), run: () => firstAid(token, target) });
   }
   entries.push(...potionEntries(token, target));   // issue #31 : faire boire une potion de soins
   // §16.44 : sur une créature neutre ou amicale, rien d'offensif (Maj, menu ouvert, pour le montrer).

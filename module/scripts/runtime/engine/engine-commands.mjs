@@ -1,3 +1,4 @@
+import { requestGrappleContests } from "../attack/grapple-contest.mjs";
 /**
  * Les commandes de la machine d'action (SPEC §5) : ce que le répartiteur (runtime/engine/dispatcher.mjs) fait exécuter pour une
  * résolution — demander les sauvegardes et les réactions, lancer les dégâts, appliquer, déplacer, poser les états. Extrait de
@@ -196,6 +197,10 @@ export const COMMANDS = {
       const feedback = { all: true, action: "hitInstead", outcome: "success" };
       for ( const t of command.targets ) notice(t.token, { key: "HitInstead.Notice", data: { activity: name } }, "gain", feedback);
       log(`${item?.name ?? "attack"}: ${name} instead of the damage against`, command.targets.map(t => t.name).join(", "));
+    }
+    if ( save.contest ) {
+      const activity = carrier.getAssociatedActivity?.();
+      return requestGrappleContests(activity, command.targets, { auto: autoReactOf(carrier, resolution) });
     }
     log(`${(save.abilities ?? [save.ability]).join("/")} saving throw DC ${save.dc} requested from`, command.targets.map(t => t.name).join(", "));
     // Plusieurs caractéristiques au choix de la cible : le joueur choisit ; pour le MJ, selon le réglage.
@@ -619,7 +624,7 @@ export const COMMANDS = {
       // Core#26: a natural 1 may draw the fumble table (house rule, off by default) — without waiting, the miss unchanged.
       offerFumbleTable(resolution, carrier);
       // §236 : « une créature hostile vient d'attaquer » (Âme de la vengeance), touché ou raté.
-      windowEnemyAttacked(speakerTokenUuid(carrier), carrier.speaker?.alias ?? "", { activity: resolution.activity, auto: autoReactOf(carrier, resolution) });
+      windowEnemyAttacked(speakerTokenUuid(carrier), carrier.speaker?.alias ?? "", { targets: struck.map(t => t.token), activity: resolution.activity, auto: autoReactOf(carrier, resolution) });
       // §492 : qui a attaqué qui ce tour (fait `source.attackedSelfThisTurn`), touché ou raté.
       const attacker = fromUuidSync(resolution.source ?? "", { strict: false });
       const attacked = resolution.targets.filter(t => !t.unaffected).map(t => fromUuidSync(t.token, { strict: false })?.actor).filter(Boolean);

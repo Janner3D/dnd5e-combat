@@ -33,7 +33,7 @@ export const TARGETS = Object.freeze({
   // §302 : les elfes (Transe, Elfe éternel) se lisent par leur trait.
   // §447 : Ravenloft — « la magie ne peut pas vous endormir » (Marqué par la tombe, Impérissable du Né-de-nouveau).
   // Arcana lot 9: Potion of Tirelessness — « magic can't put you to sleep » for 24 hours (its effect, the potion drunk and gone).
-  "sleep": { unaffectedIf: { any: [{ "target.immuneTo": "exhaustion" }, { "target.hasFeature": "trance" },
+  "sleep": { unaffectedIf: { any: [{ "target.immuneTo": "charmed" }, { "target.creatureType": "undead" }, { "target.hasFeature": "trance" },
     { "target.hasFeature": "grave-touched" }, { "target.hasFeature": "everlasting" }, { "target.hasEffect": "potion-of-tirelessness" }] } },
   // §302 : Motif hypnotique — « chaque créature dans le cube qui voit le motif » : une créature Aveuglée n'est pas affectée.
   "hypnotic-pattern": { unaffectedIf: { "target.hasStatus": "blinded" } },
@@ -45,10 +45,6 @@ export const TARGETS = Object.freeze({
   // §431 : le SRD de dnd5e 6.1 met « Sear Undead » (rprxorXdFoHbRERZ) sur le Conduit divin — morts-vivants seuls, elle aussi.
   "channel-divinity": { unaffectedIf: { "activity.id": ["aOptL5pMaj3WtR8S", "rprxorXdFoHbRERZ"], not: { "target.creatureType": "undead" } } },
   "channel-divinity-cleric": { unaffectedIf: { "activity.id": ["aOptL5pMaj3WtR8S", "rprxorXdFoHbRERZ"], not: { "target.creatureType": "undead" } } },
-  "sear-undead": { types: ["undead"] },
-  // Prière de guérison 2024 (§16.38) : « une créature ne peut plus être affectée par ce sort avant d'avoir terminé un Repos
-  // long » — l'effet « Guéris par prière » que le sort pose la marque (et tombe au repos long, EFFECT_EXPIRIES ci-dessous).
-  "prayer-of-healing": { unaffectedIf: { "target.hasEffect": "prayer-of-healing" } }
 });
 
 /**
@@ -58,17 +54,11 @@ export const TARGETS = Object.freeze({
  * tenue par les utilisations de l'item, dnd5e le contrôle.
  */
 export const USAGE_LIMITS = Object.freeze({
-  // `lowestSlot` : le PHB laisse choisir le niveau par un curseur « Valeur d'évolution » (scaling) — il ne change rien.
-  // « Regain d'emplacement de sort » (`dnd5eactivity000`) : une Forme sauvage contre un emplacement de niveau 1, rien à choisir.
-  "wild-resurgence": {
-    "7nAgPNN2dth7SR0D": { oncePerTurn: true, whenEmpty: "wild-shape", lowestSlot: true },
-    "dnd5eactivity000": { noDialog: true }
-  },
   // Lame de feu (§16.41) : l'attaque de la lame invoquée n'a rien à choisir (ni emplacement, ni concentration) — pas de fenêtre.
   "flame-blade": { "dnd5eactivity000": { noDialog: true } },
-  // Flammes (§16.42) : « Temps d'incantation : action Bonus » (PHB 2024 ; les données disent « action ») ; « projeter des flammes »
+  // Flammes (§16.42) : Temps d'incantation : une action (2014) ; « projeter des flammes »
   // (action Magie) n'a rien à choisir.
-  "produce-flame": { "MModRd17Oi6hhztj": { cost: "bonus" }, "tqKlIEdglRYdqHrp": { noDialog: true } },
+  "produce-flame": { "MModRd17Oi6hhztj": { cost: "action" }, "tqKlIEdglRYdqHrp": { noDialog: true } },
   // Crosse des druides : « Temps d'incantation : action Bonus » (PHB 2024 ; les données disent « action »).
   "shillelagh": { "B4nxtIzrCEGEzq1T": { cost: "bonus" } }
 });
@@ -87,7 +77,7 @@ export const ENCHANT_TARGETS = Object.freeze({ "elemental-weapon": "weapon", "ma
  * dont le type peut être nécrotique, psychique, radiant ou celui de l'arme ; une nouvelle invocation fait disparaître la
  * précédente. Activité « Forge Pact Weapon » (`8MSXmrGSgc6xHotB`).
  */
-export const PACTS = Object.freeze({ "pact-of-the-blade": { damageTypes: ["necrotic", "psychic", "radiant"], ability: "spellcasting" } });
+export const PACTS = Object.freeze({});
 
 /** Les effets de l'item prennent fin à ce repos du porteur (§16.38, `effectsExpire`) : dnd5e ne le règle pas sur l'effet. */
-export const EFFECT_EXPIRIES = Object.freeze({ "prayer-of-healing": "longRest" });
+export const EFFECT_EXPIRIES = Object.freeze({});

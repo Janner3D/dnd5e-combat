@@ -1,7 +1,7 @@
 /**
  * §184–§185 : être caché, lu dans Foundry. Un seul état (décision de l'utilisateur, 2026-10-14) : l'effet de Furtivité (action Se
  * cacher, `flags.dnd5e-combat.hidden = { dc }`, adapter/vision/hide.mjs), dans les deux règles du réglage `stealthRules` :
- *  - `2024` : posé par un test de Discrétion DD 15 réussi ; le DD pour le trouver est le total ;
+ *  - `2014` : posé par un test de Discrétion DD 15 réussi ; le DD pour le trouver est le total ;
  *  - `bg3`  : posé sans jet quand aucun ennemi ne le voit ; chaque ennemi doit le **repérer** (runtime/vision/stealth.mjs) ;
  *  - `off`  : le moteur ne gère pas la Furtivité (issue #65, table narrative) — Se cacher prend son action et le MJ juge ; aucun token
  *    n'est caché pour le moteur, même s'il porte encore un effet de Furtivité posé avant.
@@ -17,10 +17,10 @@ import { knownTo } from "../engine/facts.mjs";
 
 export const RULES_SETTING = "stealthRules";
 
-/** Les règles de Furtivité du monde : `"2024"`, `"bg3"` ou `"off"` (non gérée par le moteur). */
+/** Les règles de Furtivité du monde : `"2014"`, `"bg3"` ou `"off"` (non gérée par le moteur). */
 export function stealthRules() {
-  const value = settingOr(RULES_SETTING, "2024");
-  return ["bg3", "off"].includes(value) ? value : "2024";
+  const value = settingOr(RULES_SETTING, "2014");
+  return ["bg3", "off"].includes(value) ? value : "2014";
 }
 
 const doc = t => t?.document ?? t ?? null;

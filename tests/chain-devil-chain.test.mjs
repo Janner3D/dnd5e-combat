@@ -9,6 +9,6 @@ describe("The Chain Devil's Chain: not the entry of the adventuring gear", () =>
   it("the attack has its own identifier, without an entry; the gear's chain keeps its own", () => {
     expect(SOURCES["mmChainDevil0000.mmChain000000000"]).toBe("mm-chain-devil-chain");
     expect(CONTENT["mm-chain-devil-chain"]).toBeUndefined();
-    expect(CONTENT.chain?.contest).toBeTruthy();
+    expect(CONTENT.chain?.contest).toBeUndefined();
   });
 });

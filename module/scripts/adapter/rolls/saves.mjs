@@ -327,6 +327,8 @@ export function saveAdvantageAgainst(actor, activity) {
   // souffle n'est ni magique ni forcément porteur d'un état : jugé avant le reste.
   if ( breathAdvantageFor(actor, activity) ) return true;
   const posed = statusesPosedBy(activity);
+  if ( actor?.flags?.[MODULE_ID]?.countercharm && !actor.statuses?.has("deafened")
+    && (posed.has("charmed") || posed.has("frightened")) ) return true;
   const magical = isMagical(activity);
   if ( !posed.size && !magical ) return false;
   // O2 (§336) : un effet qui porte `flags.dnd5e-combat.saveAdvantage.<état|magic>` (l'Antidote bu : sa fiole est souvent consommée).

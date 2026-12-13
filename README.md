@@ -1,31 +1,11 @@
-# DAS · Core (`dnd5e-combat`)
+# DAS Legacy · Core for D&D 2014
 
-**[Website](https://darshyne.github.io)** · **[Discord](https://discord.gg/PDSq8dYdTP)** (questions, bugs, ideas)
+Development fork of [Darshyne’s DAS Core](https://github.com/Darshyne/dnd5e-combat) for Foundry V14 and dnd5e 6.x. MIT attribution and the upstream package ID are preserved. This is a standalone 2014 conversion in progress. See [coverage and test plan](docs/legacy-2014.md) before installing.
 
-> **Beta.** Not every spell and feature is covered yet: some still need a click or a roll by hand. If one doesn't behave
-> as it should, tell us on [Discord](https://discord.gg/PDSq8dYdTP) or [open an issue](https://github.com/Darshyne/dnd5e-combat/issues).
-
-A D&D 5.5 (2024 rules) rules and combat engine for **Foundry VTT V14** and **dnd5e 6.x**. It is the core of
-**Darshyne's Automation Suite (DAS)**: a single module owns the whole combat loop, replacing Midi-QOL, CPR and the like.
-
-- **Action economy and legality**: per-turn budget, range and reach, soft checks on what is allowed.
-- **Resolution**: attacks, saving throws (NPC saves are rolled by the engine, player saves open on the player's
-  own screen), areas and lingering zones, concentration, conditions → advantage/disadvantage.
-- **Reactions** before and after the opposing roll (Shield, Hellish Rebuke, opportunity attacks resolved
-  *before* the move…), auras, start- and end-of-turn triggers.
-- **Mouse-driven movement** in the style of Baldur's Gate 3: click the ground to move along a path (custom A*),
-  click an enemy to make a basic attack, context menus, targeting mode (a banner at the top of the screen keeps the
-  instruction and the number of targets picked while the engine waits for clicks).
-- **Vision and light rules**: who sees whom, bright light / dim light / darkness, Search, passive Perception.
-- **The Ethereal Plane** (dnd5e's Ethereal condition, on the same map; a GM switch turns it off): an Ethereal creature affects
-  and is affected only by what is Ethereal too, is unseen from the Material Plane without a way to see into the Ethereal
-  Plane, passes through walls (not walls of force) and floats; back on an occupied space, it is shunted and takes force damage.
-- **Optional critical hit house rules** (off by default): a hit that beats the target's AC by a set margin (10, say) is a
-  critical hit, and a critical hit table the attacker can choose instead of doubled dice (or always used).
-- Every class and species of the *Player's Handbook 2024* is automated, along with many monster abilities.
-  Rules are declared per dnd5e identifier, so they apply to any creature, PC or NPC.
-  **[See the full list of what Core automates](https://darshyne.github.io/automated.html)** (spells, class features,
-  feats, species traits, monster abilities, items).
+- Select **Legacy (2014)** in the system rules settings. Core stays inactive under Modern rules and with Midi-QOL.
+- Use 2014 documents. Existing 2024 sheets, class progressions, spells and compendiums are not converted automatically.
+- Test in a separate world first. Upstream Core and this fork share the same module ID. Keep only one installed.
+- No other DAS modules are required. Companion compatibility remains unverified.
 
 The engine patches neither the Foundry core nor the system: it only uses public hooks. It exposes an API for
 neighbouring modules (`game.modules.get("dnd5e-combat").api`): UI state (`api.ui`, including the pending target
@@ -78,43 +58,13 @@ The first setting of the module picks one of three levels (changing it reloads t
 
 ## Supported content
 
-The per-item automation (Full level) is written for the **official Foundry content**: the SRD 5.2 bundled with dnd5e and
-the official premium modules (*Player's Handbook*, *Monster Manual*, *Dungeon Master's Guide*…). A rule recognises its
-item by its dnd5e identifier, and often finds the right activity or effect inside it by its id in the official data.
-
-Items imported from elsewhere — **D&D Beyond (DDB Importer)**, other modules, homebrew — carry other activities and
-effects under other ids. The general rules (attacks, saving throws, damage, conditions, Concentration…) still apply to
-them, but their own automation may do nothing, or only part of it. To get it, replace the item on the sheet with the
-official one: drag it from the SRD or premium compendium onto the sheet, then delete the imported copy.
-
-For items imported with DDB Importer, the world diagnostic does it for you (Configure Settings → DAS · Core → Open
-settings → General → World diagnostic, section "D&D Beyond"): it replaces each imported item with the official one found
-in this world's compendiums, keeping the item's id and its state on the sheet, after a backup. A new D&D Beyond sync
-brings the imported versions back, unless you tick "Keep the official items at the next D&D Beyond sync", which sets
-DDB Importer's own "Ignore this item" on them: D&D Beyond then no longer updates those items. Classes, subclasses and
-origins are only listed, as their choices can't be carried over.
-
-Some spells and features are not in the SRD (Armor of Agathys, Blade Ward, Wrathful or Thunderous Smite, the Summon
-spells…): without the premium module they come from, there is no official item to automate. For your own items,
-[DAS · Homebrew](https://github.com/Darshyne/darsh-homebrew) builds automated ones without code.
-
-## Welcome screen and world diagnostic
-
-The first time the module runs in a world, the GM sees a **welcome screen**: the three automation levels as big buttons,
-and the **world diagnostic**. It opens again from **Configure Settings → DAS · Core → Welcome and diagnostic**.
-
-The diagnostic scans the world for what needs repairing — Midi-QOL, DAE and CPR traces on sheets, Player's Handbook
-effects and item effects lost on import, old-format spell scrolls, CPR copies of basic actions, untranslated creature
-identifiers. **Scanning changes nothing.** You tick what to repair; every document about to change (actor, world item, or
-unlinked token) is first copied into the world compendium **"DAS · Backups"**, then read back and checked — if the copy is
-incomplete, nothing is modified. The **Backups** tab restores any repair exactly as it was (the current state is backed up
-first, so a restore can be undone too). The macros of the "GM tools" compendium open the same diagnostic.
+Use the 2014 edition of each spell, class, species, feat and equipment item. Automation depends on identifiers and activities. See the coverage notes for manual adjudication and known gaps. The revised PHB replacement diagnostics and their macros are unavailable in Legacy.
 
 ## Darshyne's Automation Suite
 
 | Module | Role |
 |---|---|
-| [`dnd5e-combat`](https://github.com/Darshyne/dnd5e-combat) | This module: rules, combat, movement, vision |
+| [`dnd5e-combat`](https://github.com/Janner3D/dnd5e-combat) | This module: rules, combat, movement, vision |
 | [`darsh-dnd-ui`](https://github.com/Darshyne/darsh-dnd-ui) | Combat UI (action bar, party portraits, initiative strip) |
 | [`darsh-loot`](https://github.com/Darshyne/darsh-loot) | Loot, containers, theft, merchants |
 | [`dnd5e-lumiere`](https://github.com/Darshyne/dnd5e-lumiere) | Shadows and ambience, purely visual |
@@ -128,7 +78,7 @@ DAS · Core has a built-in bug report. Right after the problem, before reloading
 dnd5e and DAS versions, your active modules, the errors DAS recorded (on the active GM, the players' too) and the engine's
 latest actions. Player names become roles and the world name is hidden; nothing leaves your computer until you click.
 
-Then [open a bug report](https://github.com/Darshyne/dnd5e-combat/issues/new?template=bug-report.yml): say what happens, what you
+Then [open a bug report](https://github.com/Janner3D/dnd5e-combat/issues/new?template=bug-report.yml): say what happens, what you
 expected and how to make it happen again, and paste the report (**Copy** in its window). The window's **Open on GitHub**
 button also opens a new issue with the report already in it. Never paste text from a book: this tracker is public.
 
@@ -137,19 +87,9 @@ one list to follow.
 
 ## Installation
 
-In Foundry (or on The Forge), *Install Module* → paste the manifest URL:
+Use the `codex/2014-rules` branch. Run `npm ci`, `npm run packs`, then copy the contents of `module/` into a separate Foundry data directory under `Data/modules/dnd5e-combat/`. Restart the test instance, enable Legacy rules and activate Core. The manifest release URLs are reserved for a future fork release.
 
-```
-https://github.com/Darshyne/dnd5e-combat/releases/latest/download/module.json
-```
-
-From source: the Foundry module is the `module/` subfolder, to copy or link into `Data/modules/dnd5e-combat`.
-Compendiums are not versioned: run `npm install` then `npm run packs`, with Foundry closed.
-
-- Requires: Foundry V14, dnd5e ≥ 6.0.0. Incompatible with Midi-QOL.
-- Tests: `npm test` (Vitest; the rules core is pure and can be tested outside Foundry).
-
-Status: under active development, used at the author's table.
+Run `npm test` and `npm run lint` from the repository root. Run `npm run reference` after changing the public API, content or settings.
 
 ## Translations
 

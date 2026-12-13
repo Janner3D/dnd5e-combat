@@ -71,30 +71,10 @@ export const REACTIVE_SPELLS = Object.freeze(["war-caster"]);
  */
 export const FREE_SOMATIC = Object.freeze(["war-caster"]);
 
-/**
- * #320 (`weaponMaterial`): spells whose Material component is a weapon — the hand that holds it performs the Somatic component too
- * (PHB 2024 p. 237, « Material (M) »). "melee": a Melee weapon (Booming Blade, Tasha's p. 106; Steel Wind Strike); "weapon": any
- * (Conjure Barrage, Conjure Volley); §663 "proficient": a weapon the caster is proficient with (True Strike). The weapon's worth is
- * not checked.
- */
+/** Legacy weapon focus exceptions are supplied by items, e.g. Improved Pact Weapon. */
 export const WEAPON_MATERIALS = Object.freeze({ "booming-blade": "melee", "steel-wind-strike": "melee",
-  "true-strike": "proficient", "conjure-barrage": "weapon", "conjure-volley": "weapon" });
-
-/**
- * #320 (`weaponFocus`): features that make a held weapon a Spellcasting Focus for the spells of a class — the official modules give
- * these features no data for it (the weapons keep their properties). College of Valor, Martial Training (PHB 2024 p. 67): a Simple or
- * Martial weapon, Bard spells. Bladesinger, Training in War and Song (Heroes of Faerûn p. 27): a Melee weapon the caster is proficient
- * with, Wizard spells. Battle Smith, Battle Ready (Eberron: Forge of the Artificer p. 18): a weapon the caster is proficient with,
- * Artificer spells. (Pact of the Blade needs none: its enchantment gives the weapon the Focus property.) §663: the DMG's monster
- * trait « Battle Ready » (Advantage on Initiative) has the same identifier; the rule's class keeps it off a creature with no Artificer
- * class and no spell filed as Artificer.
- */
-export const WEAPON_FOCI = Object.freeze({
-  // §665: "spells from your Bard spell list" — any spell on that list, whatever class it is cast as (user's decision, 2026-12-09).
-  "martial-training": { weapons: "standard", class: "bard", list: true },
-  "training-in-war-and-song": { weapons: "melee", proficient: true, class: "wizard" },
-  "battle-ready": { weapons: "any", proficient: true, class: "artificer" }
-});
+  "conjure-barrage": "weapon", "conjure-volley": "weapon" });
+export const WEAPON_FOCI = Object.freeze({});
 
 /**
  * Plusieurs projectiles par lancement (§16.27, `projectiles`) ; dnd5e 6 n'en fait qu'un, le nombre n'est que dans la
@@ -115,7 +95,7 @@ export const PROJECTILES = Object.freeze({
  * cible choisie à 9 m de la première, avec un nouveau jet d'attaque et de nouveaux dégâts ; le nombre de sauts est borné par
  * le niveau de l'emplacement, et chaque créature n'est visée qu'une fois par lancement.
  */
-export const LEAPS = Object.freeze({ "chromatic-orb": { radius: 30, units: "ft", max: "@item.level" } });
+export const LEAPS = Object.freeze({});
 
 export const ON_FELL = Object.freeze({ "dark-ones-blessing": { activity: "p3YSnjGDlLIbiLpC", radius: 10, units: "ft" } });
 

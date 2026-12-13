@@ -1,22 +1,14 @@
-/**
- * Métamagie de l'Ensorceleur (SPEC §32). Chaque option du Manuel des joueurs 2024 est un item dont l'activité dépense les points de
- * Sorcellerie (dnd5e le fait) ; rien, dans le système, ne modifie ensuite le sort. Le moteur retient l'option choisie sur
- * l'acteur (`flags["dnd5e-combat"].metamagic`), la reporte sur la carte du sort suivant (`flags["dnd5e-combat"].metamagic`,
- * liste de genres), puis l'oublie.
- *
- * Genres tenus par le moteur : « quickened » (le sort d'une action se lance par une action Bonus), « careful » (des alliés
- * réussissent d'office leur sauvegarde, sans dégâts s'ils en auraient subi la moitié), « heightened » (une cible a le Désavantage
- * à sa sauvegarde), « distant » (portée doublée ; contact → 9 m), « subtle » (sans composante : pas de Contresort possible),
- * « extended » (durée doublée, Avantage aux sauvegardes de Concentration).
- */
-
+/** 2014 metamagic choices carried on the next spell. */
+import { canTwin, twinCost } from "../../core/characters/legacy.mjs";
+import { targetCount, projectilesOf } from "../spells/projectiles.mjs";
 import { MODULE_ID } from "../../constants.mjs";
-import { contentOf } from "../content/content.mjs";
+import { contentOf, rangeUnitsOf } from "../content/content.mjs";
 import { carriesEffectFrom } from "../engine/facts.mjs";
 
 /** Le genre de Métamagie de cette activité (contenu `metamagic: { activity, kind }`), ou null. */
 export function metamagicKindOf(activity) {
   const rule = activity?.item ? contentOf(activity.item).entry?.metamagic : null;
+  if ( (rule?.kind === "twinned") && (activity.item.system?.activities?.size === 1) ) return rule.kind;
   return (rule && (rule.activity === activity.id)) ? rule.kind : null;
 }
 
@@ -55,4 +47,20 @@ export function distantRange(range) {
   if ( !range ) return range;
   if ( (range.units === "touch") || !(Number(range.value) > 0) ) return { ...range, value: 30, units: "ft" };
   return { ...range, value: Number(range.value) * 2, long: range.long ? Number(range.long) * 2 : range.long };
+}
+
+export function eligibleForTwin(activity, level) {
+  if ( activity.item?.type !== "spell" ) return false;
+  return canTwin({ count: targetCount(activity, { level }), range: rangeUnitsOf(activity),
+    affects: activity.target?.affects?.type, area: !!activity.target?.template?.type, projectiles: !!projectilesOf(activity.item) });
+}
+
+export function twinPool(actor) {
+  return actor?.items?.find(i => ["sorcery-points", "font-of-magic"].includes(i.system?.identifier)
+    && Number(i.system?.uses?.max) > 0);
+}
+
+export function twinPayment(activity, config) {
+  const level = activity.actor?.system?.spells?.[config?.spell?.slot]?.level ?? activity.item?.system?.level ?? 0;
+  return { level, cost: twinCost(level), pool: twinPool(activity.actor) };
 }

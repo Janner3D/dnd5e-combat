@@ -7,6 +7,7 @@
  * de dégâts « whole » grandit de `scaling.number` dés par niveau au-dessus de celui du sort.
  */
 
+import { divineSmiteDice } from "../../core/characters/legacy.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { contentOf, identifierOf } from "../content/content.mjs";
 import { unpreparedSpell } from "../turn/resources.mjs";
@@ -59,19 +60,22 @@ export function rangedWeaponHit(activity, attackMode) {
  */
 export function smiteOptions(actor, { ranged=false }={}) {
   const combatant = combatantFor(actor);
-  if ( combatant && !((readBudget(combatant)?.bonus ?? 1) >= 1) ) return [];
+  const bonusAvailable = !combatant || ((readBudget(combatant)?.bonus ?? 1) >= 1);
   const spells = actor?.system?.spells ?? {};
   const out = [];
   for ( const item of actor?.items ?? [] ) {
-    const rule = isSpellCast(item) ? smiteRuleOf(item, contentOf(item).entry?.smite) : null;
+    const source = contentOf(item).entry?.smite;
+    const divine = !!source && (identifierOf(item).id === "divine-smite");
+    if ( divine ? (item.type !== "feat") : !bonusAvailable ) continue;
+    const rule = divine ? { ...source, divine: true } : isSpellCast(item) ? smiteRuleOf(item, source) : null;
     // Un châtiment qui n'est pas préparé ne se propose pas (issue #144) — la même règle qu'au lancement (`unprepared`), sauf pour
     // la copie qu'un objet lance (`cachedFor`).
-    if ( rule && unpreparedSpell(item) && !item.getFlag?.("dnd5e", "cachedFor") ) continue;
+    if ( rule && !divine && unpreparedSpell(item) && !item.getFlag?.("dnd5e", "cachedFor") ) continue;
     // §206 : `any` — après toute attaque d'arme, au corps à corps comme à distance (Frappe piégeuse).
     if ( !rule || (!rule.any && (!!rule.ranged !== ranged)) ) continue;
-    const base = Number(item.system.level) || 1;
+    const base = divine ? 1 : Number(item.system.level) || 1;
     const uses = item.system.uses;
-    if ( Number(uses?.max) && ((uses.value ?? (Number(uses.max) - (uses.spent ?? 0))) > 0) ) {
+    if ( !divine && Number(uses?.max) && ((uses.value ?? (Number(uses.max) - (uses.spent ?? 0))) > 0) ) {
       out.push({ item, rule, level: base, slot: null, free: true, label: t("Gratuit", { item: item.name }) });
     }
     for ( let level = base; level <= 9; level++ ) {
@@ -248,6 +252,7 @@ export function smiteDamage(option, target) {
   }
   if ( !rule.damage ) return { formula: null, type: null };   // §164 : Grêle d'épines
   const undead = ["fiend", "undead"].includes(creatureTypeOf(target?.actor));
+  if ( rule.divine ) return { formula: divineSmiteDice(level, undead), type: "radiant" };
   const activity = item.system.activities?.get((undead && rule.fiends) ? rule.fiends : rule.damage);
   const part = activity?.damage?.parts?.[0];
   if ( !part?.number || !part.denomination ) return null;
@@ -355,7 +360,8 @@ export async function chooseSmite(activity, attackMessage) {
   if ( !target ) return null;
   // Les châtiments : un coup au corps à corps avec une arme ou à mains nues ; les faveurs d'espèce : tout jet d'attaque.
   const mode = attackMessage.system?.mode;
-  const options = [...(meleeWeaponHit(activity, mode) ? smiteOptions(actor) : []),
+  const options = [...(meleeWeaponHit(activity, mode) ? smiteOptions(actor).filter(o => (!o.rule.divine)
+    || ((activity.item.type === "weapon") && (activity.attack?.type?.classification !== "unarmed") && (identifierOf(activity.item).id !== "unarmed-strike"))) : []),
     ...(rangedWeaponHit(activity, mode) ? smiteOptions(actor, { ranged: true }) : []),
     ...riderOptions(actor, target, activity, mode, { ammunition: firesAmmunition(activity, attackMessage) })];
   if ( !options.length ) return null;
@@ -371,7 +377,7 @@ export async function chooseSmite(activity, attackMessage) {
       effect: option.rule.effect ?? null, status: option.fits ? (option.rule.status ?? null) : null,
       save: option.fits ? (option.rule.save ?? null) : null, push: option.fits ? (option.rule.push ?? null) : null, target: target.uuid };
   }
-  return { item: option.item.uuid, name: option.item.name, level: option.level, free: option.free, ...dice,
+  return { ...(option.rule.divine ? { kind: "divine" } : {}), item: option.item.uuid, name: option.item.name, level: option.level, free: option.free, ...dice,
     save: option.rule.save ?? null, effect: option.rule.effect ?? null,
     scaling: Math.max(0, option.level - (Number(option.item.system.level) || 1)), target: target.uuid,
     // §288 : Flèche de foudre — ses dés au lieu de ceux de l'arme ; l'éclat autour de la cible, une fois l'attaque résolue.

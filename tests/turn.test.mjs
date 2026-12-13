@@ -6,7 +6,7 @@ import {
 import { rangeIssue } from "../module/scripts/core/movement/range.mjs";
 
 const spell = { cost: "action", weaponAttack: false, usesSpellSlot: true };
-const cantrip = { cost: "action", weaponAttack: false, usesSpellSlot: false };
+const cantrip = { spell: { level: 0 }, cost: "action", weaponAttack: false, usesSpellSlot: false };
 const sword = { cost: "action", weaponAttack: true, usesSpellSlot: false };
 const bonusSpell = { cost: "bonus", weaponAttack: false, usesSpellSlot: true };
 const shield = { cost: "reaction", weaponAttack: false, usesSpellSlot: true };
@@ -39,10 +39,25 @@ describe("légalité", () => {
   it("signale une réaction déjà dépensée", () => {
     expect(checkUse(spendUse(freshBudget(), shield, theirs), shield, theirs)).toEqual(["noReaction"]);
   });
-  it("règle 2024 : un seul sort à emplacement par tour", () => {
+  it("2014 bonus action spells allow only one-action cantrips alongside them", () => {
     const after = spendUse(freshBudget(), bonusSpell, mine);
     expect(checkUse(after, spell, mine)).toEqual(["slotAlreadyCast"]);
     expect(checkUse(after, cantrip, mine)).toEqual([]);
+  });
+  it("permits Action Surge and a reaction spell on the same turn", () => {
+    const after = spendUse({ ...freshBudget(), action: 2 }, spell, mine);
+    expect(checkUse(after, spell, mine)).toEqual([]);
+    expect(checkUse(after, shield, mine)).toEqual([]);
+    expect(checkUse(after, { ...cantrip, cost: "bonus" }, mine)).toEqual(["slotAlreadyCast"]);
+  });
+  it("a bonus-action cantrip restricts even slotless spells, only during that turn", () => {
+    const bonus = { ...cantrip, cost: "bonus" };
+    const after = spendUse(freshBudget(), bonus, mine);
+    expect(checkUse(after, { ...cantrip, spell: { level: 2 } }, mine)).toEqual(["slotAlreadyCast"]);
+    expect(checkUse(after, shield, mine)).toEqual(["slotAlreadyCast"]);
+    expect(checkUse(after, shield, theirs)).toEqual([]);
+    expect(checkUse(spendUse(freshBudget(), cantrip, mine), bonus, mine)).toEqual([]);
+    expect(checkUse(refundUse(after, freshBudget(), after), shield, mine)).toEqual([]);
   });
   it("Bouclier au tour d'un autre n'entame pas le sort de son propre tour", () => {
     const after = spendUse(freshBudget(), shield, theirs);

@@ -5,7 +5,8 @@
 import { describe, it, expect } from "vitest";
 import { splashTargets, splashAvailable, splashFormula } from "../module/scripts/core/characters/mark-splash.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 describe("splashTargets", () => {
   const tokens = [{ id: "first", name: "Marquée", distance: 0, enemy: true, seen: true, first: true },

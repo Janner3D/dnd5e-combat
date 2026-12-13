@@ -2,7 +2,8 @@
 import { describe, it, expect } from "vitest";
 import { armorEnds, isReplayUsage, tooFarApart, nobodyAffected, zeroHpEnds } from "../module/scripts/core/effects/endings.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 
 const target = (over={}) => ({ unaffected: null, hit: null, save: null, ...over });
 

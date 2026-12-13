@@ -1,6 +1,8 @@
+import { CONTENT as legacyRules } from "../module/scripts/content/index.mjs";
 import { describe, it, expect } from "vitest";
 import { validateEntry, mergeEntries } from "../module/scripts/core/content/content.mjs";
-import { CONTENT } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT } from "./fixtures/revised-examples.mjs";
 import { isEndableEnchantment } from "../module/scripts/core/effects/endings.mjs";
 
 /** Fins de sorts (SPEC §42.2) : ce que le schéma accepte, et ce que le contenu livré déclare. */
@@ -127,7 +129,8 @@ describe("fins de sorts — contenu livré", () => {
 
   it("Apaisement des émotions cesse sur dégâts ; Sanctuaire et Double illusoire sur une attaque, un sort, des dégâts", () => {
     expect(steps("calm-emotions", "isDamaged")).toEqual(["remove"]);
-    for ( const id of ["sanctuary", "mislead", "invisibility"] ) expect(CONTENT[id].breaksOn, id).toEqual(["attack", "damage", "spell"]);
+    expect(CONTENT.sanctuary.breaksOn).toEqual(["attack", "damage", "spell"]);
+    for ( const id of ["mislead", "invisibility", "potion-of-invisibility"] ) expect(legacyRules[id].breaksOn, id).toEqual(["attack", "spell"]);
   });
 
   it("Hâte : la léthargie suit, jusqu'à la fin du prochain tour du porteur", () => {

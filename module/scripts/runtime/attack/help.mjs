@@ -1,5 +1,5 @@
 /**
- * Soutien (Help, SPEC §15.2, règles 2024), partie attaque, sur le MJ actif :
+ * Soutien (Help, SPEC §15.2, règles 2014), partie attaque, sur le MJ actif :
  *  - l'item Soutien utilisé sur un ennemi : une marque est posée sur lui ;
  *  - une attaque d'un allié de l'aidant contre lui : l'avantage est donné au jet (adapter/effects/conditions.mjs),
  *    puis la marque est consommée ;

@@ -74,7 +74,8 @@ describe("Slow: the concentrating caster is not slowed", () => {
     bear(caster, slow, { concentration: true });
     const slowed = bear(foe, slow);
     expect(borneItemOf(slowed)).toBe(slow);
-    expect(failureAgainst(somaticCast(foe), foe)?.chance?.chance).toBe(25);
+    expect(failureAgainst({ ...somaticCast(foe), activation: { type: "action" } }, foe)).toMatchObject({ slow: true, chance: null });
+    expect(failureAgainst({ ...somaticCast(foe), activation: { type: "bonus" } }, foe)).toBe(null);
     expect(failureAgainst({ item: spell(foe, "verbal-only", 0, ["vocal"]) }, foe)).toBe(null);
     expect(reactionsBlocked(foe)).toBe(true);
     expect(actionOrBonusOnly(foe)).toBe(true);
@@ -86,7 +87,7 @@ describe("Slow: the concentrating caster is not slowed", () => {
     const slow = spell(caster, "slow");
     bear(caster, slow, { concentration: true });
     bear(caster, slow);
-    expect(failureAgainst(somaticCast(caster), caster)?.chance?.chance).toBe(25);
+    expect(failureAgainst(somaticCast(caster), caster)).toBe(null);
     expect(reactionsBlocked(caster)).toBe(true);
   });
 
@@ -96,4 +97,23 @@ describe("Slow: the concentrating caster is not slowed", () => {
     const conc = bear(caster, veil, { concentration: true });
     expect(borneItemOf(conc)).toBe(veil);
   });
+});
+
+it("2014 Counterspell spends an interrupted spell's selected slot but leaves free casts alone", async () => {
+  const { counteredSlot, payCounteredSlot, counterOf } = await import("../module/scripts/adapter/spells/counter.mjs");
+  const owner = actor("mage");
+  owner.system.spells = { spell3: { max: 2, value: 2 }, pact: { max: 1, level: 4, value: 1 } };
+  const item = spell(owner, "counterspell");
+  item.system.level = 3;
+  expect(counterOf(item)).toEqual({ level: 3 });
+  const activity = { actor: owner, item, requiresSpellSlot: true };
+  const writes = [];
+  owner.update = data => writes.push(data);
+  expect(counteredSlot(activity)).toBe("spell3");
+  await payCounteredSlot(activity, { spell: { slot: "pact" } });
+  await payCounteredSlot(activity, { consume: { spellSlot: false } });
+  await payCounteredSlot(activity, { consume: false });
+  item.system.method = "innate";
+  await payCounteredSlot(activity);
+  expect(writes).toEqual([{ "system.spells.pact.value": 0 }]);
 });

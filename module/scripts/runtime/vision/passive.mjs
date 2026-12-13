@@ -1,5 +1,5 @@
 /**
- * Perception passive contre la Furtivité (SPEC §16.51), sur le MJ actif. Règle 2024 : « le MJ se sert de la Perception
+ * Perception passive contre la Furtivité (SPEC §16.51), sur le MJ actif. Règle 2014 : « le MJ se sert de la Perception
  * passive pour savoir si une créature remarque quelque chose sans faire consciemment de test de Sagesse (Perception) ». Un
  * ennemi dont la Perception passive atteint le DD de la cachette (−5 s'il la voit en zone légèrement obscurcie, rien s'il ne
  * peut pas la voir) la repère (core/vision/search.mjs, `passiveNotice`).
@@ -33,7 +33,7 @@ async function judge(hidden) {
   const actor = hidden?.actor;
   // §185 : en règles BG3, la détection est celle de runtime/vision/stealth.mjs (un test à chaque entrée dans un champ de vision) ; Furtivité
   // non gérée (issue #65) : personne n'est caché, rien à juger.
-  if ( (mode === "off") || !actor || (stealthRules() !== "2024") ) return [];
+  if ( (mode === "off") || !actor || (stealthRules() !== "2014") ) return [];
   const dc = hiddenDcOf(actor);
   if ( dc === null ) return [];
   const effects = hiddenEffectsOf(actor);

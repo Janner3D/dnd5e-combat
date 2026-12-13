@@ -13,9 +13,9 @@ const CORE = { advanced: CORE_ADVANCED, houseRules: CORE_HOUSE_RULES };
 // Classed ahead of the branch that adds them to the plan; remove a key here when its branch is merged (the test then fails).
 const PENDING = [];
 // The book's rule for the house rules that are not a plain on/off (any other house rule defaults to false, "" or 0).
-const BOOK_VALUE = { flanking: "off", criticalMode: "standard", fumbleMode: "off", climbRules: "2024", lockFailure: "free" };
+const BOOK_VALUE = { flanking: "off", criticalMode: "standard", fumbleMode: "off", climbRules: "2014", lockFailure: "free" };
 // The Core's simple settings per tab: a new simple setting is a reviewed decision (the simple view must stay short).
-const SIMPLE_BUDGET = { general: 9, combat: 3, movement: 2, vision: 2, mouse: 4, chat: 2, float: 4, advanced: 0 };
+const SIMPLE_BUDGET = { general: 9, combat: 2, movement: 2, vision: 2, mouse: 4, chat: 2, float: 4, advanced: 0 };
 
 describe("class of a setting (#386)", () => {
   it("house rule, advanced, or simple when its module does not list it", () => {

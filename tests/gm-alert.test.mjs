@@ -31,7 +31,7 @@ describe("§366 : breaksOnOrigin et repasse des parts laissées au MJ", () => {
     expect(validateEntry({ breaksOnOrigin: [] }).length).toBeGreaterThan(0);
   });
   it("Amitié, Sceptre-tentacule, Bouffon, Restauration suprême, Cordon de flèches", () => {
-    expect(CONTENT.friends.breaksOnOrigin).toEqual(["attack", "damage", "forcesSave"]);
+    expect(CONTENT.friends?.breaksOnOrigin).toBeUndefined();
     expect(CONTENT["tentacle-rod"].endsWhen.apart).toEqual({ distance: 15, units: "ft" });
     expect(CONTENT.jester.triggers[0].do).toEqual([{ type: "advantage" }]);
     // Le Fou, son pendant : « Tests d'un d20 » comprend les jets d'attaque — vu en jeu, eux seuls restaient sans Désavantage.

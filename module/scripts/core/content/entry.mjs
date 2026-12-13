@@ -1045,8 +1045,8 @@ export function validateEntry(entry, { facts={}, at="" }={}) {
     errors.push(`${at}quickStand: { value, units }`);
   }
   // §133 : réactions de don.
-  if ( ("haltOnReaction" in entry) && !(isObject(entry.haltOnReaction) && isId(entry.haltOnReaction.effect)
-    && Object.keys(entry.haltOnReaction).every(k => k === "effect")) ) errors.push(`${at}haltOnReaction: { effect } (effect id)`);
+  if ( ("haltOnReaction" in entry) && (entry.haltOnReaction !== true) && !(isObject(entry.haltOnReaction) && isId(entry.haltOnReaction.effect)
+    && Object.keys(entry.haltOnReaction).every(k => k === "effect")) ) errors.push(`${at}haltOnReaction: true or { effect } (effect id)`);
   if ( ("concentrationBreaker" in entry) && ![true, "item"].includes(entry.concentrationBreaker) ) {
     errors.push(`${at}concentrationBreaker: true, "item" or absent`);
   }

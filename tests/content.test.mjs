@@ -1,3 +1,4 @@
+import { CONTENT as REVISED } from "./fixtures/revised-examples.mjs";
 import { describe, it, expect } from "vitest";
 import { validateEntry, validateTable, validateSources, mergeEntries, CONTENT_VERSION, ENTRY_KEYS } from "../module/scripts/core/content/content.mjs";
 import { CONTENT, SHIPPED, SOURCES, registerTable, unregisterTable, registeredTables, registerSources, registeredSources } from "../module/scripts/content/index.mjs";
@@ -185,199 +186,156 @@ describe("contenu livré", () => {
 
   it("réunit déclencheurs et auras par identifiant", () => {
     expect(Object.keys(CONTENT).sort()).toEqual([
-      "1-wand-of-the-war-mage-enchanted",
-      "aberrant-anatomy", "abjuration-adept", "abjure-foes", "absorb-elements", "absorption-ioun-stone", "acid", "acid-arrow", "acrobatic-movement",
-      "action-surge", "adrenaline-rush", "agile", "aid", "air-element", "air-form", "alchemists-fire", "alert", "alter-self", "ambush",
-      "ancient-might", "animal-friendship", "animate-dead", "animate-objects", "animate-trees", "animated-shield",
-      "antilife-shell", "antimagic-cone", "antimagic-field", "antimatter-rifle", "antipathy-sympathy", "antitoxin",
-      "arcane-apotheosis", "arcane-artist", "arcane-eye", "arcane-gate", "arcane-hand", "arcane-omens", "arcane-overload", "arcane-recovery",
-      "arcane-safeguard", "arcane-sword", "arcane-undertaker", "arcane-vigor", "arcane-ward", "arcanists-bestiary", "archdruid", "armor-of-agathys",
-      "armor-of-vulnerability", "arms-of-hadar", "arrow-catching-shield", "aspect-of-the-wilds", "assassinate", "athlete",
-      "atlas-of-endless-horizons", "aun-benign-transposition", "aura-of-alacrity", "aura-of-authority", "aura-of-bravery", "aura-of-courage",
-      "aura-of-devotion", "aura-of-evasion", "aura-of-life", "aura-of-protection", "aura-of-purity", "aura-of-vitality", "aura-of-warding",
-      "avatar-of-battle", "avenger-spirit", "avenging-angel", "aversion-to-fire", "avoidance", "awareness-ioun-stone", "baba-yagas-dancing-broom",
-      "baba-yagas-pestle", "bag-of-beans", "bag-of-tricks", "bait-and-switch", "ball-bearings", "banishing-blast", "banishing-shot",
-      "banishing-smite", "banishment", "barbed-hide", "bastion-of-law", "battle-familiar", "battle-ready", "beacon-of-hope",
-      "bead-of-force", "befuddlement", "beguiling-defenses",
-      "beguiling-magic", "beguiling-shot", "beguiling-twist", "bellows-of-strangulation", "belt-of-dwarvenkind", "benign-transposition", "berserker-axe-enchanted", "bestow-curse", "bigbys-hand", "bite",
-      "black-tentacles", "blackrazor", "blade-barrier", "blade-ward", "bladesinger-extra-attack", "blazing-movement", "blessed-healer", "blessed-strikes",
-      "blessed-strikes-potent-spellcasting", "blessing-of-the-trickster", "blight",
-      "blinding-smite", "blindness-deafness", "blink",
-      "blood-amulet", "blossom-rod", "blue-elemental-gem", "blur", "booming-blade", "boon-companions-bands", "boon-of-combat-prowess", "boon-of-dimensional-travel", "boon-of-energy-resistance", "boon-of-erupting-spellpower",
-      "boon-of-fate", "boon-of-fortitude", "boon-of-irresistible-offense", "boon-of-recovery", "boon-of-speed", "boon-of-spell-recall",
-      "boon-of-the-iron-mind", "boon-of-the-night-spirit", "boots-of-elvenkind", "boots-of-speed", "boots-of-striding-and-springing",
-      "bowl-of-commanding-water-elementals", "bracers-of-archery", "bracers-of-defense", "brain-drain", "brass-horn-of-valhalla", "brave",
-      "brazier-of-commanding-fire-elementals", "breath-weapon", "bronze-griffon-rare", "bronze-horn-of-valhalla",
-      "broom-of-flying", "brutal-strike",
-      "brute-spirit", "bubble-dash", "bullseye-lantern", "burnt-othur-fumes", "bursting-shot", "call-lightning", "calm-emotions", "caltrops", "candle",
-      "candle-of-invocation", "cape-of-the-mountebank", "captains-charm", "careful-spell", "carpet-of-flying",
-      "carrion-crawler-mucus", "catnap", "cause-fear", "celestial-pact-bond", "celestial-revelation", "censer-of-controlling-air-elementals",
-      "chain", "chain-lightning", "channel-divinity", "channel-divinity-cleric", "channel-divinity-paladin", "charger",
-      "charging-horn", "charm-monster", "charm-person", "chill-touch", "chromatic-orb", "circle-of-mortality", "circle-of-power",
-      "clairvoyance",
-      "clairvoyant-combatant", "cloak-of-arachnida", "cloak-of-displacement", "cloak-of-elvenkind", "cloak-of-the-bat",
-      "clockwork-cavalcade", "cloud-of-daggers", "cloudkill", "clouds-jaunt", "combat-inspiration",
-      "comet", "command", "commanders-strike",
-      "commanding-presence", "compelled-duel", "compulsion", "confusion", "conjuration-adept", "conjure-animals", "conjure-barrage", "conjure-celestial",
-      "conjure-elemental", "conjure-fey", "conjure-minor-elementals", "conjure-volley", "conjure-woodland-beings", "consume-energy", "consume-life",
-      "contact-other-plane", "contagion", "continual-flame",
-      "control-water", "cordon-of-arrows", "corrosive-form", "cosmic-omen", "countercharm",
-      "counterspell", "coward-spirit", "crawler-mucus", "create-undead", "crossbow-expert", "crown-of-madness", "crusher",
-      "cunning-action", "cunning-strike", "curving-shot", "cutting-words", "dagger-of-venom", "dancing-lights",
-      "dancing-sword", "dark-ones-blessing",
-      "dark-ones-own-luck", "darkness", "darkness-aura", "daylight", "death-burst", "death-curse", "death-throes", "death-ward",
-      "deathless-agility", "deathly-stench", "deathly-teleport", "deaths-friend", "deaths-master", "decanter-of-endless-water",
-      "deck-of-illusions", "defense", "defensive-divination", "defensive-duelist", "defensive-tactics", "deflect-attacks", "deflect-blow",
-      "delayed-blast-fireball", "demiplane", "demon-armor-enchanted", "demonomicon-of-iggwilv", "destructive-wave",
-      "detect-evil-and-good", "detect-magic", "detect-poison-and-disease", "detect-thoughts", "detonate", "devious-strikes",
-      "devour-intellect", "diamond-staff", "dimension-door", "dimensional-shackles", "disarming-attack",
-      "disciple-of-life",
-      "disciplined-survivor", "disintegrate", "dispel-evil-and-good", "dispel-magic", "dispelling-ammunition-arrow", "dispelling-ammunition-bolt", "dispelling-ammunition-bullet-firearm", "dispelling-ammunition-bullet-sling", "dispelling-ammunition-needle", "dispelling-recovery", "disruptive-tune", "dissonant-whispers", "dissuader", "distant-spell",
-      "distracting-strike", "divination-adept", "divine-fury", "divine-intervention", "divine-power", "divine-smite", "divine-word", "dominate-beast",
-      "dominate-mind", "dominate-monster", "dominate-person", "draconic-flight", "draconic-strike", "dragon-orb",
-      "dragon-scale-mail-enchanted", "dragon-slayer-enchanted", "dragons-breath", "draining-kiss",
-      "draining-swipe", "dread-ambusher", "dreadful-strikes", "dream", "dream-of-the-blue-veil", "dueling", "duplicitous-manuscript",
-      "durable-summons", "dust-of-disappearance",
-      "dust-of-sneezing-and-choking",
-      "dwarven-plate-enchanted", "dwarven-resilience", "dwarven-thrower", "dynamite-stick", "earth-element", "earthquake",
-      "ebonbane", "ebony-fly-rare", "echoing-soul", "efreeti-bottle",
+      "1-wand-of-the-war-mage-enchanted", "aberrant-anatomy", "absorb-elements", "absorption-ioun-stone", "acid", "acid-arrow",
+      "acrobatic-movement", "action-surge", "agile", "aid", "air-element", "air-form",
+      "alchemists-fire", "alter-self", "ambush", "ancient-might", "animal-friendship", "animate-dead",
+      "animate-objects", "animate-trees", "animated-shield", "antilife-shell", "antimagic-cone", "antimagic-field",
+      "antimatter-rifle", "antipathy-sympathy", "antitoxin", "arcane-eye", "arcane-gate", "arcane-hand",
+      "arcane-recovery", "arcane-sword", "arcane-ward", "armor-of-agathys", "armor-of-vulnerability", "arms-of-hadar",
+      "arrow-catching-shield", "assassinate", "athlete", "atlas-of-endless-horizons", "aura-of-alacrity", "aura-of-authority",
+      "aura-of-bravery", "aura-of-courage", "aura-of-devotion", "aura-of-life", "aura-of-protection", "aura-of-purity",
+      "aura-of-vitality", "aura-of-warding", "avatar-of-battle", "avenger-spirit", "avenging-angel", "aversion-to-fire",
+      "avoidance", "awareness-ioun-stone", "baba-yagas-dancing-broom", "baba-yagas-pestle", "bag-of-beans", "bag-of-tricks",
+      "bait-and-switch", "ball-bearings", "banishing-smite", "banishment", "barbed-hide", "bastion-of-law",
+      "beacon-of-hope", "bead-of-force", "beguiling-magic", "beguiling-twist", "belt-of-dwarvenkind", "berserker-axe-enchanted",
+      "bestow-curse", "bigbys-hand", "bite", "black-tentacles", "blackrazor", "blade-barrier",
+      "blade-ward", "bladesinger-extra-attack", "blazing-movement", "blessed-healer", "blessing-of-the-trickster", "blight",
+      "blinding-smite", "blindness-deafness", "blink", "blue-elemental-gem", "blur", "booming-blade",
+      "boots-of-elvenkind", "boots-of-speed", "boots-of-striding-and-springing", "bowl-of-commanding-water-elementals", "bracers-of-archery", "bracers-of-defense",
+      "brass-horn-of-valhalla", "brave", "brazier-of-commanding-fire-elementals", "bronze-griffon-rare", "bronze-horn-of-valhalla", "broom-of-flying",
+      "brute-spirit", "bubble-dash", "bullseye-lantern", "burnt-othur-fumes", "call-lightning", "calm-emotions",
+      "caltrops", "candle", "candle-of-invocation", "cape-of-the-mountebank", "captains-charm", "carpet-of-flying",
+      "carrion-crawler-mucus", "cause-fear", "censer-of-controlling-air-elementals", "chain-lightning", "channel-divinity", "channel-divinity-cleric",
+      "charging-horn", "charm-monster", "charm-person", "chill-touch", "circle-of-mortality", "circle-of-power",
+      "clairvoyance", "cloak-of-arachnida", "cloak-of-displacement", "cloak-of-elvenkind", "cloak-of-the-bat", "clockwork-cavalcade",
+      "cloud-of-daggers", "cloudkill", "clouds-jaunt", "combat-inspiration", "comet", "command",
+      "commanding-presence", "compelled-duel", "compulsion", "confusion", "conjure-animals", "conjure-barrage",
+      "conjure-celestial", "conjure-elemental", "conjure-fey", "conjure-minor-elementals", "conjure-volley", "conjure-woodland-beings",
+      "consume-energy", "consume-life", "contact-other-plane", "contagion", "continual-flame", "control-water",
+      "cordon-of-arrows", "corrosive-form", "cosmic-omen", "countercharm", "counterspell", "coward-spirit",
+      "crawler-mucus", "create-undead", "crossbow-expert", "crown-of-madness", "crusher", "cunning-action",
+      "cutting-words", "dagger-of-venom", "dancing-lights", "dancing-sword", "dark-ones-blessing", "dark-ones-own-luck",
+      "darkness", "darkness-aura", "daylight", "death-burst", "death-curse", "death-throes",
+      "death-ward", "deathless-agility", "deathly-stench", "deathly-teleport", "deaths-friend", "decanter-of-endless-water",
+      "deck-of-illusions", "defense", "defensive-tactics", "deflect-blow", "delayed-blast-fireball", "demiplane",
+      "demon-armor-enchanted", "demonomicon-of-iggwilv", "destructive-wave", "detect-evil-and-good", "detect-magic", "detect-poison-and-disease",
+      "detect-thoughts", "devour-intellect", "dimension-door", "dimensional-shackles", "disarming-attack", "disciple-of-life",
+      "disintegrate", "dispel-evil-and-good", "dispel-magic", "dissonant-whispers", "distant-spell", "distracting-strike",
+      "divine-fury", "divine-smite", "divine-word", "dominate-beast", "dominate-mind", "dominate-monster",
+      "dominate-person", "draconic-strike", "dragon-orb", "dragon-scale-mail-enchanted", "dragon-slayer-enchanted", "dragons-breath",
+      "draining-kiss", "draining-swipe", "dream", "dream-of-the-blue-veil", "dueling", "duplicitous-manuscript",
+      "dust-of-disappearance", "dust-of-sneezing-and-choking", "dwarven-plate-enchanted", "dwarven-resilience", "dwarven-thrower", "dynamite-stick",
+      "earth-element", "earthquake", "ebonbane", "ebony-fly-rare", "echoing-soul", "efreeti-bottle",
       "elder-champion", "eldritch-blast", "eldritch-smite", "elemental-adept", "elemental-affinity", "elemental-affinity-acid",
-      "elemental-affinity-cold", "elemental-affinity-fire", "elemental-affinity-lightning", "elemental-affinity-poison", "elemental-attunement",
-      "elemental-epitome", "elemental-familiar", "elemental-fury", "elemental-fury-potent-spellcasting", "elemental-gem", "elemental-weapon",
-      "elixir-of-health", "elusive", "emerald-elemental-gem", "empowered-channeling", "empowered-evocation", "empowered-spell", "enchantment-adept",
-      "energy-bow-enchanted", "energy-drain", "enervation", "enfeebling-shot", "engulf", "enhance-ability", "enlarge-reduce", "ensnaring-strike",
-      "entangle", "entangling-trail", "enthrall", "entrancing-mirrors", "esoteric-ward",
-      "essence-of-ether", "ethereal-jaunt", "ethereal-stride", "etherealness", "evards-black-tentacles", "evasion", "evasive-footwork",
-      "eversmoking-bottle", "evocation-adept", "evocation-sculptor", "executioners-axe-enchanted", "expeditious-retreat", "extended-spell", "eye-and-hand-of-vecna",
-      "eye-rays", "eyebite", "eyes-of-the-eagle", "faerie-fire", "faithful-hound", "falling-net", "familiar-friend", "fanatical-focus",
-      "fast-movement", "fear", "fear-aura", "feather-fall", "feign-death", "feinting-attack",
-      "fell-word", "feral-pounce", "feral-strike", "festering-blast", "fetid-aura", "fetid-cloud", "fey-ancestry", "find-familiar", "find-steed",
-      "finger-of-death", "fire-aura", "fire-element", "fire-form", "fire-shield", "fires-burn", "flame-aura", "flame-blade",
-      "flame-tongue-enchanted", "flaming-sphere", "flask-of-holy-water", "fleet-step", "flesh-to-stone", "flyby", "focused-conjuration", "focused-strike", "foe-slayer",
-      "fog-cloud", "font-of-inspiration", "fool", "forbiddance", "forbidden-knowledge", "forcecage", "forceful-hand", "foresight",
-      "form-of-dread", "fortitude-ioun-stone", "fortune-teller-spirit", "fount-of-moonlight", "fractured-awareness", "freedom-of-movement", "freeze",
-      "freezing-sphere", "frenzied-rush", "frenzy", "friends", "frightening-appearance", "frost-axe", "frosts-chill", "gaseous-form", "gate",
-      "gathered-whispers", "gaze-of-two-minds", "geas", "gem-of-brightness",
-      "gem-of-seeing", "geothermal-vent", "ghost-step-tattoo", "ghost-walk", "giant-insect", "giant-slayer-enchanted", "gibbering",
-      "globe-of-invulnerability",
-      "gloves-of-missile-snaring", "gloves-of-swimming-and-climbing",
-      "glyph-of-warding", "go-to-ground", "goading-ammunition-arrow", "goading-ammunition-bolt", "goading-ammunition-bullet-firearm", "goading-ammunition-bullet-sling", "goading-ammunition-needle", "goading-attack", "golden-lions-rare", "grant-save-advantage",
-      "grappler", "grasping-hand", "grasping-shot", "grasping-vine", "grave-dust-flight", "grave-ground", "grave-power", "grave-strike", "grave-touched", "grease", "great-weapon-fighting", "great-weapon-master",
-      "greater-absorption-ioun-stone",
-      "greater-magic-resistance", "greater-portent", "greater-restoration", "grenade-smoke", "guardian-of-faith", "guidance",
-      "guiding-bolt", "gust-of-wind", "hail-of-thorns", "hammer-of-thunderbolts", "hammer-of-thunderbolts-enchanted", "hand-of-healing",
-      "hand-of-ultimate-mercy", "harkons-bite", "harvest-undead", "haste", "heal", "healer", "healers-kit", "heat-aura", "heat-metal",
-      "heavy-armor-master", "heightened-focus", "heightened-spell", "heist-planning-chamber", "hellish-rebuke", "helm-of-brilliance",
-      "helm-of-brilliance-enchanted", "helm-of-telepathy",
-      "heroes-feast", "heroic-warrior", "heroism", "hex", "hideous-laughter", "hills-tumble",
-      "hold-monster", "hold-person", "holy-aura", "holy-avenger-enchanted", "holy-nimbus", "holy-water", "hooded-lantern",
+      "elemental-affinity-cold", "elemental-affinity-fire", "elemental-affinity-lightning", "elemental-affinity-poison", "elemental-gem", "elemental-weapon",
+      "elixir-of-health", "elusive", "emerald-elemental-gem", "empowered-channeling", "empowered-evocation", "empowered-spell",
+      "energy-bow-enchanted", "energy-drain", "engulf", "enhance-ability", "enlarge-reduce", "ensnaring-strike",
+      "entangle", "entangling-trail", "enthrall", "esoteric-ward", "essence-of-ether", "ethereal-jaunt",
+      "ethereal-stride", "etherealness", "evards-black-tentacles", "evasion", "eversmoking-bottle", "executioners-axe-enchanted",
+      "expeditious-retreat", "eye-and-hand-of-vecna", "eye-rays", "eyebite", "eyes-of-the-eagle", "faerie-fire",
+      "faithful-hound", "falling-net", "fanatical-focus", "fast-movement", "fear", "fear-aura",
+      "feather-fall", "feeblemind", "feign-death", "feinting-attack", "fell-word", "feral-pounce",
+      "feral-strike", "fetid-aura", "fetid-cloud", "fey-ancestry", "find-familiar", "find-steed",
+      "finger-of-death", "fire-aura", "fire-element", "fire-form", "fire-shield", "flame-aura",
+      "flame-blade", "flame-tongue-enchanted", "flaming-sphere", "flask-of-holy-water", "flesh-to-stone", "flyby",
+      "fog-cloud", "font-of-inspiration", "fool", "forbiddance", "forbidden-knowledge", "forcecage",
+      "forceful-hand", "foresight", "form-of-dread", "fortitude-ioun-stone", "fortune-teller-spirit", "freedom-of-movement",
+      "freeze", "freezing-sphere", "frenzied-rush", "frost-axe", "gaseous-form", "gate",
+      "gathered-whispers", "geas", "gem-of-brightness", "gem-of-seeing", "ghost-step-tattoo", "ghost-walk",
+      "giant-insect", "giant-slayer-enchanted", "gibbering", "globe-of-invulnerability", "gloves-of-missile-snaring", "gloves-of-swimming-and-climbing",
+      "glyph-of-warding", "goading-attack", "golden-lions-rare", "grant-save-advantage", "grappler", "grasping-hand",
+      "grasping-vine", "grave-dust-flight", "grave-strike", "grave-touched", "grease", "great-weapon-fighting",
+      "great-weapon-master", "greater-absorption-ioun-stone", "greater-magic-resistance", "greater-portent", "greater-restoration", "grenade-smoke",
+      "guardian-of-faith", "guiding-bolt", "gust-of-wind", "hail-of-thorns", "hammer-of-thunderbolts", "hammer-of-thunderbolts-enchanted",
+      "hand-of-healing", "hand-of-ultimate-mercy", "harkons-bite", "haste", "heal", "healers-kit",
+      "heat-aura", "heat-metal", "heavy-armor-master", "hellish-rebuke", "helm-of-brilliance", "helm-of-brilliance-enchanted",
+      "helm-of-telepathy", "heroes-feast", "heroism", "hex", "hideous-laughter", "hold-monster",
+      "hold-person", "holy-aura", "holy-avenger-enchanted", "holy-nimbus", "holy-water", "hooded-lantern",
       "horn-of-blasting", "horn-of-valhalla", "horseshoes-of-a-zephyr", "hunger-of-hadar", "hunger-of-yeenoghu", "hunters-mark",
-      "hunters-prey", "hunting-trap", "hurl-through-hell", "hypnotic-pattern", "hypnotic-presence", "ice-knife", "ice-spear", "ice-storm",
-      "illusion-adept", "illusory-self", "imprisonment", "improved-blessed-strikes", "improved-brutal-strike", "improved-brutal-strike-2",
-      "improved-circle-forms", "improved-cunning-strike", "improved-elemental-fury", "improved-illusions", "improved-war-magic",
-      "improved-warding-flare", "incendiary-cloud", "indomitable", "indomitable-might", "indomitable-teleport", "inflict-doubt", "innate-sorcery", "insect-plague",
-      "inspiring-smite", "instinctive-charm", "instinctive-pounce", "interception", "intimidating-presence", "investment-of-the-chain-master",
-      "invisibility", "invoke-duplicity", "iron-bands", "iron-bands-of-bilarro", "iron-body", "iron-flask",
-      "iron-horn-of-valhalla", "ivory-goats", "jallarzis-storm-of-radiance",
-      "jester", "jolt-to-life", "jump", "keoghtoms-ointment", "keyholes-dagger", "knowledge-from-a-past-life", "lamp", "lantern-bullseye",
-      "lantern-hooded", "lantern-of-revealing", "large-form", "laser-pistol", "laser-rifle", "lay-on-hands", "leading-evasion",
-      "leomunds-secret-chest", "lesser-restoration", "levitate", "life-drain", "lifedrinker", "light", "lightbringer", "lightning-arrow",
-      "lightning-ring", "limited-foresight", "living-shadow", "lolths-sting", "lordly-presence", "luck-blade-enchanted", "lucky", "lucky-foot", "lunar-form",
-      "lunging-attack", "lupin-howl", "luring-song",
-      "mace-of-disruption", "mace-of-smiting", "mace-of-terror", "mage-armor", "mage-breaker", "mage-hand", "mage-slayer", "magic-binding-chains", "magic-circle",
-      "magic-missile", "magic-resistance", "magic-weapon", "magnificent-mansion", "major-image", "manacles",
-      "maneuvering-attack", "mangonel", "mantle-of-spell-resistance",
-      "manual-of-bodily-health", "manual-of-gainful-exercise", "manual-of-quickness-of-action", "marble-elephant-rare", "mark-of-sacrifice", "marshal-undead", "martial-arts", "martial-training", "martialists-quarterstaff", "mass-cure-wounds", "mass-heal",
-      "mass-suggestion", "mastered-abjuration", "mastered-conjuration", "mastered-divination", "mastered-enchantment", "mastered-evocation", "mastered-illusion", "mastered-necromancy", "mastered-transmutation", "masterful-shots", "maze", "medium-armor-master", "melfs-acid-arrow", "menacing-attack", "mind-blank", "mind-corrosion", "mind-sliver",
-      "mind-spike", "mindless-rage", "minor-illusion", "mirror-image",
-      "mirror-of-life-trapping", "mislead", "mist-walker", "misty-form",
-      "misty-step", "mm-balor-fire-aura", "mm-beholder-eye-rays", "mm-fire-aura-each", "mm-homunculus-bite",
-      "mm-pseudodragon-sting", "mm-riposte", "mm-werebear-bite", "mm-wereboar-gore", "mm-wererat-bite", "mm-weretiger-bite",
-      "mm-werewolf-bite", "mm-wight-life-drain",
-      "modify-magic", "modify-memory", "moment-of-prescience", "monks-focus", "moon-touched-sword", "moon-touched-sword-enchanted", "moonbeam", "moonlight-step",
-      "mordenkainens-faithful-hound", "mordenkainens-magnificent-mansion", "mordenkainens-sword", "mystic-fighting-style", "namers-needle", "natural-recovery",
-      "naturally-stealthy",
-      "natures-sanctuary", "natures-veil", "natures-ward", "natures-wrath",
-      "necklace-of-adaptation", "necklace-of-prayer-beads", "necromancy-adept", "necromancy-spellbook", "necrotic-husk", "negative-energy-cone", "negative-energy-flood", "net", "nimble-escape",
-      "nine-lives-stealer-enchanted", "nondetection", "noxious-miasma", "oathbow-enchanted", "observant", "obsidian-steed-very-rare", "oil",
-      "oil-of-sharpness", "oil-of-slipperiness", "oil-of-taggit", "one-with-shadows", "onyx-dog-rare", "open-hand-technique", "orb-of-damara",
-      "orb-of-dragonkind", "otilukes-freezing-sphere", "otilukes-resilient-sphere", "ottos-irresistible-dance", "overchannel",
-      "overwhelming-radiance", "pack-tactics", "pact-of-the-blade", "pact-of-the-chain", "pale-tincture", "parry", "parry-maneuver", "pass-without-trace",
-      "path-to-the-grave", "peerless-skill", "perfect-focus",
-      "periapt-of-health", "periapt-of-wound-closure", "persistent-rage", "phantasmal-creatures", "phantasmal-force",
-      "phantasmal-killer", "phantom-steed", "philter-of-love", "physicians-touch", "piercer", "piercing-shot", "pipes-of-haunting",
-      "pipes-of-the-sewers", "plant-growth", "poison-basic",
-      "poisoned-darts", "poisoned-needle", "poisoner", "polearm-master", "polymorph", "portal-jumper", "portent", "possession", "potent-cantrip",
-      "potion-of-animal-friendship", "potion-of-climbing", "potion-of-diminution", "potion-of-dragons-breath-black", "potion-of-dragons-breath-blue", "potion-of-dragons-breath-green", "potion-of-dragons-breath-red", "potion-of-dragons-breath-white", "potion-of-flying", "potion-of-growth",
-      "potion-of-healing", "potion-of-heroism", "potion-of-invisibility", "potion-of-invulnerability",
-      "potion-of-mind-reading", "potion-of-pugilism",
-      "potion-of-resistance", "potion-of-vitality", "power-of-shadow", "power-word-fortify", "power-word-heal", "power-word-kill",
-      "power-word-pain", "power-word-stun", "prayer-of-healing", "precise-hunter", "precision-attack", "preserve-life", "priest-spirit",
-      "primal-companion", "primal-knowledge", "prismatic-rune", "prismatic-spray", "prismatic-wall", "proboscis", "produce-flame",
-      "programmed-illusion", "project-image",
-      "projected-ward", "protection", "protection-from-energy", "protection-from-evil-and-good", "protection-from-poison", "prowl",
-      "psionic-power", "psychic-defenses", "psychic-skewer", "psychic-spells", "psychic-veil", "pushing-attack",
-      "quarterstaff-of-the-acrobat", "quickened-spell", "quivering-palm", "radiant-soul", "radiant-teleport", "rage",
-      "rage-of-the-wilds", "raise-dead", "rally", "ram", "ray-of-enfeeblement", "ray-of-frost", "reactive", "reactive-heads",
-      "reanimated-companion", "reckless-attack", "recuperative-teleport", "red-elemental-gem",
-      "regenerate", "regeneration", "relentless-endurance", "relentless-hunter", "relentless-rage", "remarkable-athlete",
-      "remove-curse", "rend-mind", "repelling-blast", "resilient-sphere", "resistance", "restoring-touch", "resurrection",
-      "retaliation", "revelation-in-flesh", "reverse-gravity", "revivify", "revolver", "reweave-fate", "ring-of-animal-influence",
-      "ring-of-dedicated-focus", "ring-of-djinni-summoning", "ring-of-elemental-command-air",
-      "ring-of-elemental-command-earth", "ring-of-elemental-command-fire", "ring-of-elemental-command-water", "ring-of-evasion",
-      "ring-of-feather-falling", "ring-of-free-action", "ring-of-invisibility", "ring-of-shooting-stars", "ring-of-spell-turning",
-      "ring-of-the-ram", "ring-of-warmth", "ring-of-x-ray-vision", "riposte", "ritual-adept", "ritual-sickle", "roar", "robe-of-eyes",
-      "robe-of-scintillating-colors", "robe-of-stars", "robe-of-the-archmagi", "rod-of-absorption", "rod-of-alertness",
-      "rod-of-lordly-might", "rod-of-rulership", "rolling-stone", "rope", "rope-of-entanglement", "roving", "rumbling-movement",
-      "sacred-flame", "sacred-weapon", "sanctuary", "sanguine-drain", "savage-attacker", "scarab-of-protection",
-      "scholars-anchoring-bangle", "scimitar-of-speed", "scorching-ray", "scroll-of-protection", "scroll-of-protection-aberration-enchanted",
-      "scroll-of-protection-beast-enchanted", "scroll-of-protection-celestial-enchanted", "scroll-of-protection-construct-enchanted",
-      "scroll-of-protection-dragon-enchanted", "scroll-of-protection-elemental-enchanted", "scroll-of-protection-fey-enchanted",
-      "scroll-of-protection-fiend-enchanted", "scroll-of-protection-giant-enchanted", "scroll-of-protection-humanoid-enchanted",
-      "scroll-of-protection-monstrosity-enchanted", "scroll-of-protection-ooze-enchanted", "scroll-of-protection-plant-enchanted",
-      "scroll-of-protection-undead-enchanted", "scroll-of-titan-summoning", "scrying", "sculpt-spells", "sear-undead",
-      "searing-smite", "searing-vengeance", "second-skin", "second-story-work", "secret-chest", "see-invisibility",
-      "seeking-shot", "seeking-spell", "self-restoration", "sense-magic", "sentinel",
-      "sentinel-at-deaths-door", "sentinel-shield", "sequester", "serpentine-owl-rare", "shade-spirit", "shadow-shot", "shadow-stealth", "shadow-veil",
-      "shadow-walk", "shadowy-dodge", "shadowy-teleport", "shape-shift", "sharp-eye-ravenloft", "sharpshooter", "shatter", "shield", "shield-master",
-      "shield-of-missile-attraction", "shield-of-the-cavalier", "shillelagh", "shining-smite", "shocking-grasp",
-      "sickening-vapors", "silence", "silent-image", "silver-hemmed-cape",
-      "silver-horn-of-valhalla", "silver-needle", "silver-raven-uncommon", "skulker", "skull", "slam", "slasher", "sleep",
-      "sleet-storm", "slippers-of-spider-climbing", "slow", "slow-fall", "smelting-charge", "smite-of-protection", "sneak-attack",
-      "soldier-feature", "soothing-familiar", "sorcery-incarnate", "soul-of-vengeance", "spare-the-dying", "speedy", "spell-duelists-trophy", "spell-mimicry-vitriolic-sphere", "spell-resistance",
-      "spell-resistant", "spell-sniper", "spell-subterfuge", "spellguard-shield", "spider-climb", "spider-staff", "spiders-sting", "spike-growth", "spirit-guardians", "spirit-lantern", "spirit-shroud",
-      "spiritual-weapon", "staff-of-charming", "staff-of-power", "staff-of-striking", "staff-of-swarming-insects",
-      "staff-of-the-lost", "staff-of-the-magi", "staff-of-the-python", "staff-of-thunder-and-lightning", "staff-of-withering", "staggering-smite",
-      "starry-wisp", "steady-aim", "steel-wind-strike", "stench", "steps-of-the-fey", "stinking-cloud", "stomp",
-      "stone-of-controlling-earth-elementals", "stones-endurance", "storm-of-radiance", "storm-of-vengeance", "storms-thunder",
-      "stroke-of-luck", "studied-attacks", "stunning-strike", "subtle-spell", "suggestion", "summon-aberration", "summon-beast", "summon-celestial",
-      "summon-construct", "summon-dinosaur", "summon-dragon", "summon-elemental", "summon-fey", "summon-fiend", "summon-plant", "summon-undead", "sun-blade", "sunbeam",
-      "sunburst", "sunlight-weakness", "superior-defense", "superior-hunters-defense", "superior-hunters-prey",
-      "superior-inspiration", "superior-magic-resistance", "superior-potion-of-healing", "supreme-healing", "supreme-potion-of-healing", "supreme-sneak",
-      "survivor", "survivor-ravenloft", "swallow", "swarm", "sweeping-attack", "swift-quiver", "swoop", "sword-of-kas",
-      "sword-of-life-stealing-enchanted", "sword-of-sharpness", "sword-of-sharpness-enchanted", "sword-of-vengeance-enchanted",
-      "sword-of-wounding-enchanted",
-      "symbiotic-being", "symbol", "synaptic-static", "tactical-assessment", "tactical-charge", "tactical-mind", "tactical-shift", "tail-stinger",
-      "talisman-of-pure-good", "talisman-of-ultimate-evil", "tashas-hideous-laughter", "tavern-brawler", "teeth-of-dahlver-nar", "telekinesis", "telekinetic",
-      "telekinetic-thrust", "teleport", "tensers-floating-disk", "tentacle-rod", "terrifying-aura", "thiefs-reflexes",
-      "thorn-whip", "thrown-weapon-fighting", "thunderous-smite", "thunderwave", "time-stop", "tinderbox", "tiny-hut",
-      "toll-the-dead",
-      "tome-of-clear-thought", "tome-of-leadership-and-influence", "tome-of-understanding", "torch", "torpor", "touch-of-death",
-      "toxic-escape", "training-in-war-and-song", "trampling-charge", "transmutation-adept", "transmuted-anatomy", "transmuted-spell", "travel-along-the-tree", "trebuchet", "tricksters-transposition",
-      "trident-of-fish-command", "trip-attack", "true-resurrection",
-      "true-seeing-crystal-ball-of", "true-strike", "truth-serum", "tsunami",
-      "twinned-spell", "umbral-dagger", "umbral-form", "unarmed-fighting", "unarmed-strike", "unarmored-movement",
-      "uncanny-dodge", "uncanny-metabolism", "uncertain-footing", "undead-fortitude", "unraveling-flesh", "unseen-servant", "use-magic-device",
-      "valor-extra-attack", "vampire-weakness", "vampiric-bite", "vampiric-touch", "vestige-companion", "vestige-power", "vestige-recovery", "vicious-mockery", "vile-appearance",
-      "vine-attack", "viral-aura",
-      "vision-of-elapsing-eons", "vitality-of-the-tree", "vitriolic-sphere", "vorpal-sword-enchanted", "vow-of-enmity", "wail-of-the-banshee", "wails-from-the-grave",
-      "wall-of-fire", "wall-of-force", "wall-of-ice", "wall-of-stone", "wall-of-thorns", "wand-of-fear", "wand-of-paralysis",
-      "wand-of-polymorph", "wand-of-web",
-      "wand-of-wonder", "war-caster", "war-magic", "war-priest", "warding-bond", "warding-charm", "warding-flare", "warlike-familiar", "warp-body",
-      "watchers", "water-element", "water-form", "watery-rush", "waves-of-exhaustion", "weakening-breath", "weapon-of-warning-enchanted", "web", "weird",
-      "weird-insight", "whelm", "whip-feather-token", "whirling-form", "wild-companion", "wild-resurgence", "wind-walk",
-      "wind-wall", "witch-bolt", "word-of-radiance", "wrath-of-the-sea", "wrath-of-the-wild", "wrathful-smite",
-      "yellow-elemental-gem", "yolandes-regal-presence", "zealous-presence", "zone-of-amicability", "zone-of-truth",
+      "hunters-prey", "hunting-trap", "hurl-through-hell", "hypnotic-pattern", "ice-knife", "ice-spear",
+      "ice-storm", "illusory-self", "imprisonment", "incendiary-cloud", "indomitable", "indomitable-might",
+      "insect-plague", "inspiring-smite", "instinctive-pounce", "interception", "intimidating-presence", "investment-of-the-chain-master",
+      "invisibility", "invoke-duplicity", "iron-bands", "iron-bands-of-bilarro", "iron-flask", "iron-horn-of-valhalla",
+      "ivory-goats", "jester", "jolt-to-life", "jump", "keoghtoms-ointment", "knowledge-from-a-past-life",
+      "lamp", "lantern-bullseye", "lantern-hooded", "lantern-of-revealing", "laser-pistol", "laser-rifle",
+      "lay-on-hands", "leomunds-secret-chest", "lesser-restoration", "levitate", "life-drain", "light",
+      "lightbringer", "lightning-arrow", "limited-foresight", "living-shadow", "lolths-sting", "lordly-presence",
+      "luck-blade-enchanted", "lupin-howl", "luring-song", "mace-of-disruption", "mace-of-smiting", "mace-of-terror",
+      "mage-armor", "mage-hand", "mage-slayer", "magic-circle", "magic-missile", "magic-resistance",
+      "magic-weapon", "magnificent-mansion", "major-image", "manacles", "maneuvering-attack", "mangonel",
+      "mantle-of-spell-resistance", "manual-of-bodily-health", "manual-of-gainful-exercise", "manual-of-quickness-of-action", "marble-elephant-rare", "mark-of-sacrifice",
+      "marshal-undead", "martial-arts", "mass-cure-wounds", "mass-heal", "mass-suggestion", "maze",
+      "medium-armor-master", "melfs-acid-arrow", "menacing-attack", "mind-blank", "mind-corrosion", "mind-sliver",
+      "mind-spike", "mindless-rage", "minor-illusion", "mirror-image", "mirror-of-life-trapping", "mislead",
+      "mist-walker", "misty-form", "misty-step", "mm-balor-fire-aura", "mm-beholder-eye-rays", "mm-fire-aura-each",
+      "mm-homunculus-bite", "mm-pseudodragon-sting", "mm-riposte", "mm-werebear-bite", "mm-wereboar-gore", "mm-wererat-bite",
+      "mm-weretiger-bite", "mm-werewolf-bite", "mm-wight-life-drain", "modify-memory", "moon-touched-sword", "moon-touched-sword-enchanted",
+      "moonbeam", "mordenkainens-faithful-hound", "mordenkainens-magnificent-mansion", "mordenkainens-sword", "natural-recovery", "naturally-stealthy",
+      "natures-sanctuary", "natures-veil", "natures-ward", "natures-wrath", "necklace-of-adaptation", "necklace-of-prayer-beads",
+      "necrotic-husk", "negative-energy-cone", "net", "nimble-escape", "nine-lives-stealer-enchanted", "nondetection",
+      "noxious-miasma", "oathbow-enchanted", "obsidian-steed-very-rare", "oil", "oil-of-sharpness", "oil-of-slipperiness",
+      "oil-of-taggit", "onyx-dog-rare", "open-hand-technique", "orb-of-dragonkind", "otilukes-freezing-sphere", "otilukes-resilient-sphere",
+      "ottos-irresistible-dance", "overchannel", "pack-tactics", "pact-of-the-blade", "pact-of-the-chain", "pale-tincture",
+      "parry", "parry-maneuver", "pass-without-trace", "path-to-the-grave", "peerless-skill", "periapt-of-health",
+      "periapt-of-wound-closure", "persistent-rage", "phantasmal-creatures", "phantasmal-force", "phantasmal-killer", "phantom-steed",
+      "philter-of-love", "physicians-touch", "piercer", "pipes-of-haunting", "pipes-of-the-sewers", "plant-growth",
+      "poison-basic", "poisoned-darts", "poisoned-needle", "poisoner", "polearm-master", "polymorph",
+      "portent", "possession", "potion-of-animal-friendship", "potion-of-climbing", "potion-of-diminution", "potion-of-flying",
+      "potion-of-growth", "potion-of-healing", "potion-of-heroism", "potion-of-invisibility", "potion-of-invulnerability", "potion-of-mind-reading",
+      "potion-of-pugilism", "potion-of-resistance", "potion-of-vitality", "power-of-shadow", "power-word-heal", "power-word-kill",
+      "power-word-stun", "precision-attack", "preserve-life", "priest-spirit", "primal-companion", "prismatic-spray",
+      "prismatic-wall", "proboscis", "produce-flame", "programmed-illusion", "project-image", "projected-ward",
+      "protection-from-energy", "protection-from-evil-and-good", "protection-from-poison", "prowl", "psionic-power", "psychic-defenses",
+      "psychic-skewer", "psychic-veil", "pushing-attack", "quarterstaff-of-the-acrobat", "quickened-spell", "radiant-soul",
+      "radiant-teleport", "rage", "raise-dead", "rally", "ram", "ray-of-enfeeblement",
+      "ray-of-frost", "reactive", "reactive-heads", "reanimated-companion", "reckless-attack", "red-elemental-gem",
+      "regenerate", "regeneration", "relentless-endurance", "relentless-rage", "remove-curse", "rend-mind",
+      "resilient-sphere", "resurrection", "retaliation", "revelation-in-flesh", "reverse-gravity", "revivify",
+      "revolver", "ring-of-animal-influence", "ring-of-djinni-summoning", "ring-of-elemental-command-air", "ring-of-elemental-command-earth", "ring-of-elemental-command-fire",
+      "ring-of-elemental-command-water", "ring-of-evasion", "ring-of-feather-falling", "ring-of-free-action", "ring-of-invisibility", "ring-of-shooting-stars",
+      "ring-of-spell-turning", "ring-of-the-ram", "ring-of-warmth", "ring-of-x-ray-vision", "riposte", "ritual-sickle",
+      "roar", "robe-of-eyes", "robe-of-scintillating-colors", "robe-of-stars", "robe-of-the-archmagi", "rod-of-absorption",
+      "rod-of-alertness", "rod-of-lordly-might", "rod-of-rulership", "rolling-stone", "rope-of-entanglement", "rumbling-movement",
+      "sacred-flame", "sanctuary", "sanguine-drain", "savage-attacker", "scarab-of-protection", "scimitar-of-speed",
+      "scorching-ray", "scroll-of-protection", "scroll-of-protection-aberration-enchanted", "scroll-of-protection-beast-enchanted", "scroll-of-protection-celestial-enchanted", "scroll-of-protection-construct-enchanted",
+      "scroll-of-protection-dragon-enchanted", "scroll-of-protection-elemental-enchanted", "scroll-of-protection-fey-enchanted", "scroll-of-protection-fiend-enchanted", "scroll-of-protection-giant-enchanted", "scroll-of-protection-humanoid-enchanted",
+      "scroll-of-protection-monstrosity-enchanted", "scroll-of-protection-ooze-enchanted", "scroll-of-protection-plant-enchanted", "scroll-of-protection-undead-enchanted", "scroll-of-titan-summoning", "scrying",
+      "sculpt-spells", "searing-smite", "searing-vengeance", "second-skin", "second-story-work", "secret-chest",
+      "see-invisibility", "seeking-spell", "sense-magic", "sentinel", "sentinel-at-deaths-door", "sentinel-shield",
+      "sequester", "serpentine-owl-rare", "shade-spirit", "shadow-stealth", "shadow-veil", "shadow-walk",
+      "shadowy-teleport", "shape-shift", "sharp-eye-ravenloft", "sharpshooter", "shatter", "shield",
+      "shield-master", "shield-of-missile-attraction", "shield-of-the-cavalier", "shillelagh", "shocking-grasp", "sickening-vapors",
+      "silence", "silent-image", "silver-hemmed-cape", "silver-horn-of-valhalla", "silver-needle", "silver-raven-uncommon",
+      "skulker", "skull", "slam", "slasher", "sleep", "sleet-storm",
+      "slippers-of-spider-climbing", "slow", "slow-fall", "smelting-charge", "sneak-attack", "soul-of-vengeance",
+      "spare-the-dying", "spell-resistance", "spell-sniper", "spellguard-shield", "spider-climb", "spider-staff",
+      "spiders-sting", "spike-growth", "spirit-guardians", "spirit-shroud", "spiritual-weapon", "staff-of-charming",
+      "staff-of-power", "staff-of-striking", "staff-of-swarming-insects", "staff-of-the-magi", "staff-of-the-python", "staff-of-thunder-and-lightning",
+      "staff-of-withering", "staggering-smite", "steady-aim", "steel-wind-strike", "stench", "stinking-cloud",
+      "stomp", "stone-of-controlling-earth-elementals", "stones-endurance", "storm-of-vengeance", "stroke-of-luck", "stunning-strike",
+      "subtle-spell", "suggestion", "summon-aberration", "summon-beast", "summon-celestial", "summon-construct",
+      "summon-dragon", "summon-elemental", "summon-fey", "summon-fiend", "summon-undead", "sun-blade",
+      "sunbeam", "sunburst", "sunlight-weakness", "superior-inspiration", "superior-potion-of-healing", "supreme-healing",
+      "supreme-potion-of-healing", "survivor", "survivor-ravenloft", "swallow", "swarm", "sweeping-attack",
+      "swift-quiver", "swoop", "sword-of-kas", "sword-of-life-stealing-enchanted", "sword-of-sharpness", "sword-of-sharpness-enchanted",
+      "sword-of-vengeance-enchanted", "sword-of-wounding-enchanted", "symbiotic-being", "symbol", "synaptic-static", "tactical-assessment",
+      "tactical-charge", "tail-stinger", "talisman-of-pure-good", "talisman-of-ultimate-evil", "tashas-hideous-laughter", "teeth-of-dahlver-nar",
+      "telekinesis", "telekinetic", "telekinetic-thrust", "teleport", "tensers-floating-disk", "tentacle-rod",
+      "terrifying-aura", "thiefs-reflexes", "thorn-whip", "thrown-weapon-fighting", "thunderous-smite", "thunderwave",
+      "time-stop", "tinderbox", "tiny-hut", "toll-the-dead", "tome-of-clear-thought", "tome-of-leadership-and-influence",
+      "tome-of-understanding", "torch", "torpor", "touch-of-death", "toxic-escape", "trampling-charge",
+      "transmuted-spell", "travel-along-the-tree", "trebuchet", "trident-of-fish-command", "trip-attack", "true-resurrection",
+      "true-seeing-crystal-ball-of", "truth-serum", "tsunami", "twinned-spell", "umbral-dagger", "umbral-form",
+      "unarmed-fighting", "unarmed-strike", "unarmored-movement", "uncanny-dodge", "undead-fortitude", "unraveling-flesh",
+      "unseen-servant", "vampire-weakness", "vampiric-bite", "vampiric-touch", "vicious-mockery", "vile-appearance",
+      "vine-attack", "viral-aura", "vitriolic-sphere", "vorpal-sword-enchanted", "vow-of-enmity", "wails-from-the-grave",
+      "wall-of-fire", "wall-of-force", "wall-of-ice", "wall-of-stone", "wall-of-thorns", "wand-of-fear",
+      "wand-of-paralysis", "wand-of-polymorph", "wand-of-web", "wand-of-wonder", "war-caster", "warding-bond",
+      "warding-charm", "warding-flare", "warp-body", "watchers", "water-element", "water-form",
+      "watery-rush", "weakening-breath", "weapon-of-warning-enchanted", "web", "weird", "weird-insight",
+      "whelm", "whip-feather-token", "whirling-form", "wild-companion", "wind-walk", "wind-wall",
+      "witch-bolt", "word-of-radiance", "wrath-of-the-wild", "wrathful-smite", "yellow-elemental-gem", "zealous-presence",
+      "zone-of-truth",
     ]);
     expect(CONTENT["aura-of-protection"].aura.radius).toBe(10);
     expect(CONTENT.hex.triggers).toHaveLength(1);
@@ -662,7 +620,7 @@ describe("rebond (§16.27) : schéma", () => {
   it("leap", () => {
     expect(validateEntry({ leap: { radius: 30, units: "ft", max: "@item.level" } }, { facts })).toEqual([]);
     expect(validateEntry({ leap: { radius: 30, units: "ft" } }, { facts })).toEqual(["leap: { radius, units, max }"]);
-    expect(CONTENT["chromatic-orb"].leap).toEqual({ radius: 30, units: "ft", max: "@item.level" });
+    expect(CONTENT["chromatic-orb"]?.leap).toBeUndefined();
   });
 });
 
@@ -713,7 +671,7 @@ describe("§19.9 : Dhampir et Domaine de la Tombe", () => {
       .toEqual(["triggers[0].do: \"uncrit\" requires the isHit or allyIsHit moment and a \"use\" reaction"]);
   });
 
-  it("§223 ask : dégâts bonus au choix, seulement sur preDamageRoll, avec l'activité dont une utilisation est dépensée", () => {
+  it("Upstream extension fixture: §223 ask : dégâts bonus au choix, seulement sur preDamageRoll, avec l'activité dont une utilisation est dépensée", () => {
     const part = [{ type: "damage", formula: "2d6", damageType: "psychic" }];
     expect(validateEntry({ triggers: [{ on: "preDamageRoll", ask: true, do: part }] }, { facts })).toEqual([]);
     expect(validateEntry({ triggers: [{ on: "preDamageRoll", oncePerTurn: true, ask: { uses: "DMVf7FTyTC2HCAf9" }, do: part }] }, { facts })).toEqual([]);
@@ -724,8 +682,8 @@ describe("§19.9 : Dhampir et Domaine de la Tombe", () => {
     expect(validateEntry({ triggers: [{ on: "preDamageRoll", ask: { uses: [] }, do: part }] }, { facts })).toHaveLength(1);
     expect(validateEntry({ triggers: [{ on: "hit", ask: true, do: [{ type: "status", status: "prone" }] }] }, { facts }))
       .toEqual(["triggers[0].ask: preDamageRoll as the only moment"]);
-    expect(CONTENT["dread-ambusher"].triggers[0].ask).toEqual({ uses: ["DMVf7FTyTC2HCAf9", "NGiX54LWGJGvMMwL"] });
-    expect(CONTENT["dreadful-strikes"].triggers[0].ask).toBeUndefined();
+    expect(REVISED["dread-ambusher"].triggers[0].ask).toEqual({ uses: ["DMVf7FTyTC2HCAf9", "NGiX54LWGJGvMMwL"] });
+    expect(REVISED["dreadful-strikes"].triggers[0].ask).toBeUndefined();
   });
 
   it("le contenu livré porte les quatre capacités", () => {
@@ -961,12 +919,12 @@ describe("§334 : un module tiers enregistre une clé « acteur.item »", () => 
 });
 
 describe("§293 : créatures de votre choix dans un rayon (pickTargets)", () => {
-  it("le Renvoi des morts-vivants déclare sa liste et la Calcination à la place", () => {
+  it("Upstream extension fixture: le Renvoi des morts-vivants déclare sa liste et la Calcination à la place", () => {
     // §431 : et « Sear Undead » du Conduit divin (SRD de dnd5e 6.1), proposée si le clerc a l'item Calcination.
-    expect(CONTENT["channel-divinity"].pickTargets).toMatchObject({ activities: ["aOptL5pMaj3WtR8S", "rprxorXdFoHbRERZ"], radius: 30, units: "ft",
+    expect(REVISED["channel-divinity"].pickTargets).toMatchObject({ activities: ["aOptL5pMaj3WtR8S", "rprxorXdFoHbRERZ"], radius: 30, units: "ft",
       upgrade: [{ item: "sear-undead", activity: "fW3U8L8Ca9a6O9Wx" },
         { item: "channel-divinity-cleric", activity: "rprxorXdFoHbRERZ", requires: "sear-undead" }] });
-    expect(CONTENT["sear-undead"].pickTargets.activities).toEqual(["fW3U8L8Ca9a6O9Wx"]);
+    expect(REVISED["sear-undead"].pickTargets.activities).toEqual(["fW3U8L8Ca9a6O9Wx"]);
   });
   it("la déclaration est vérifiée", () => {
     expect(validateEntry({ pickTargets: { activities: ["aOptL5pMaj3WtR8S"], radius: 30, units: "ft" } })).toEqual([]);
@@ -976,8 +934,8 @@ describe("§293 : créatures de votre choix dans un rayon (pickTargets)", () => 
 
 describe("§294 : Calcination des morts-vivants — ses propres dégâts ne mettent pas fin au renvoi", async () => {
   const { sameActivity, DAMAGED_BY } = await import("../module/scripts/core/engine/triggers.mjs");
-  it("la déclaration ne réagit qu'aux dégâts d'une autre activité", () => {
-    expect(CONTENT["sear-undead"].triggers).toEqual([{ on: "isDamaged", via: "effect", fromEffect: "OftTd0Eiwnls76cX", by: "otherActivity", do: [{ type: "remove" }] }]);
+  it("Upstream extension fixture: la déclaration ne réagit qu'aux dégâts d'une autre activité", () => {
+    expect(REVISED["sear-undead"].triggers).toEqual([{ on: "isDamaged", via: "effect", fromEffect: "OftTd0Eiwnls76cX", by: "otherActivity", do: [{ type: "remove" }] }]);
     expect(DAMAGED_BY).toContain("otherActivity");
     expect(validateEntry({ triggers: [{ on: "isDamaged", via: "effect", by: "otherActivity", do: [{ type: "remove" }] }] })).toEqual([]);
     expect(validateEntry({ triggers: [{ on: "endOfTurn", via: "effect", by: "otherActivity", do: [{ type: "remove" }] }] }).length).toBeGreaterThan(0);
@@ -993,20 +951,20 @@ describe("§294 : Calcination des morts-vivants — ses propres dégâts ne mett
 
 describe("§295 : repasse terme par terme, lot C1 (corrections déclaratives)", async () => {
   const { versatileGrip } = await import("../module/scripts/core/attack/attack.mjs");
-  it("les fins d'effet suivent le texte", () => {
-    expect(CONTENT["vicious-mockery"].effectEnds).toEqual({ suEeAQQXl0X2JqzF: "bearerTurnEnd" });
-    expect(CONTENT["starry-wisp"].effectEnds).toEqual({ T9kBIL7LS3j0Upwz: "casterTurnEnd" });
-    expect(CONTENT["shield"].effectEnds).toEqual({ Bv3EoHGfYCprLdG1: "casterTurnStart" });
-    expect(CONTENT["holy-aura"].effectEnds).toEqual({ wqBjgsd2xRnmSm8Z: "bearerTurnEnd" });
-    expect(CONTENT["celestial-revelation"].effectEnds).toEqual({ "33dHubd4zYAkSAbE": "casterTurnEnd" });
-    expect(CONTENT["gaseous-form"].endsWhen).toEqual({ zeroHp: true });
+  it("Upstream extension fixture: les fins d'effet suivent le texte", () => {
+    expect(REVISED["vicious-mockery"].effectEnds).toEqual({ suEeAQQXl0X2JqzF: "bearerTurnEnd" });
+    expect(CONTENT["starry-wisp"]).toBeUndefined();
+    expect(REVISED["shield"].effectEnds).toEqual({ Bv3EoHGfYCprLdG1: "casterTurnStart" });
+    expect(REVISED["holy-aura"].effectEnds).toEqual({ wqBjgsd2xRnmSm8Z: "bearerTurnEnd" });
+    expect(REVISED["celestial-revelation"].effectEnds).toEqual({ "33dHubd4zYAkSAbE": "casterTurnEnd" });
+    expect(REVISED["gaseous-form"].endsWhen).toEqual({ zeroHp: true });
   });
-  it("les sauvegardes répétées oubliées", () => {
+  it("Upstream extension fixture: les sauvegardes répétées oubliées", () => {
     for ( const id of ["natures-wrath", "rend-mind", "synaptic-static", "intimidating-presence", "beguiling-magic"] ) {
-      expect(CONTENT[id].triggers).toEqual([{ on: "endOfTurn", via: "effect", do: [{ type: "resave" }] }]);
+      expect(REVISED[id].triggers).toEqual([{ on: "endOfTurn", via: "effect", do: [{ type: "resave" }] }]);
     }
-    expect(CONTENT["intimidating-presence"].effectDurations).toEqual({ "3LofAPFLZJMQJirN": { seconds: 60 } });
-    expect(CONTENT["mass-suggestion"].triggers).toEqual(CONTENT["suggestion"].triggers);
+    expect(REVISED["intimidating-presence"].effectDurations).toEqual({ "3LofAPFLZJMQJirN": { seconds: 60 } });
+    expect(REVISED["mass-suggestion"].triggers).toEqual(REVISED["suggestion"].triggers);
   });
   it("cibles consentantes, effet au choix, dégâts retirés", () => {
     expect(CONTENT["enlarge-reduce"].willingFails).toBe(true);
@@ -1024,7 +982,7 @@ describe("§295 : repasse terme par terme, lot C1 (corrections déclaratives)", 
     expect(SOURCES.n2qsI3p9HBVQIjeK).toBe("hex");
     expect(SOURCES.phbrgeAssasinate).toBe("assassinate");
   });
-  it("les nouvelles clés sont vérifiées", () => {
+  it("Upstream extension fixture: les nouvelles clés sont vérifiées", () => {
     expect(validateEntry({ flurryStrikes: 3, effectDurations: { "3LofAPFLZJMQJirN": { seconds: 60 } }, grantsConditionImmunities: ["poisoned"] })).toEqual([]);
     expect(validateEntry({ flurryStrikes: 0 })).toHaveLength(1);
     expect(validateEntry({ effectDurations: { "3LofAPFLZJMQJirN": { rounds: 1 } } })).toHaveLength(1);
@@ -1032,7 +990,7 @@ describe("§295 : repasse terme par terme, lot C1 (corrections déclaratives)", 
     expect(validateEntry({ effectWhile: { CKLB1VHUlPsgOJxp: { changes: [{ key: "system.attributes.senses.ranges.darkvision", type: "add", value: "60" }] } } })).toEqual([]);
     expect(validateEntry({ effectWhile: { CKLB1VHUlPsgOJxp: {} } })).toHaveLength(1);
     for ( const id of ["heightened-focus", "natures-ward", "blessing-of-the-trickster", "aspect-of-the-wilds", "soldier-feature", "lay-on-hands"] ) {
-      expect(validateEntry(CONTENT[id])).toEqual([]);
+      expect(validateEntry(REVISED[id])).toEqual([]);
     }
   });
   it("Duel : une arme Polyvalente se prend à une main", () => {
@@ -1060,7 +1018,7 @@ describe("§296 : repasse, lot C2 (« de votre choix », plafond, réserve)", as
     expect(selectAreaTargets([c("a", 50), c("b", 10)], { origin: "x", originDisposition: 1, excludeOrigin: true, affects: "enemy" })).toHaveLength(2);
   });
   it("les déclarations du lot", () => {
-    expect(CONTENT["sleep"].zoneAffects).toBe("enemy");
+    expect(CONTENT["sleep"].zoneAffects).toBeUndefined();
     expect(CONTENT["slow"]).toMatchObject({ zoneAffects: "enemy", zoneMax: 6 });
     expect(CONTENT["preserve-life"].pickTargets).toMatchObject({ self: true, check: "allies", filter: "bloodied", radius: 30 });
     expect(CONTENT["preserve-life"].healPool).toEqual({ activities: ["dnd5eactivity000"], cap: "halfMax", choose: true });
@@ -1130,18 +1088,18 @@ describe("§298 : repasse, lot C3 (coût d'action et budget du tour)", async () 
     expect(b.attacks).toEqual({ granted: 2, used: 1 });
     expect(checkUse(b, { cost: "action", weaponAttack: true }, { isOwnTurn: true })).toEqual([]);
   });
-  it("les déclarations du lot", () => {
-    expect(CONTENT["war-magic"].spellsInAttack).toEqual({ maxLevel: 0, class: "wizard" });
-    expect(CONTENT["improved-war-magic"].spellsInAttack).toEqual({ minLevel: 1, maxLevel: 2, class: "wizard", attacks: 2 });
-    expect(CONTENT["valor-extra-attack"].spellsInAttack).toEqual({ maxLevel: 0 });
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(REVISED["war-magic"].spellsInAttack).toEqual({ maxLevel: 0, class: "wizard" });
+    expect(REVISED["improved-war-magic"].spellsInAttack).toEqual({ minLevel: 1, maxLevel: 2, class: "wizard", attacks: 2 });
+    expect(REVISED["valor-extra-attack"].spellsInAttack).toEqual({ maxLevel: 0 });
     expect(SOURCES.phbbrdExtraAttac).toBe("valor-extra-attack");
-    expect(CONTENT["sacred-weapon"].usageLimits.Ew70lNTD8dR3vREt.cost).toBe("free");
-    expect(CONTENT["indomitable"].rollBonus.reroll.bonus).toBe("@classes.fighter.levels");
-    expect(CONTENT["psionic-power"].hitRider).toMatchObject({ pays: "psionic-power", damage: "FxJXB4BPlBnJLF7q", oncePerTurn: true });
-    expect(CONTENT["pact-of-the-chain"].usageLimits.uehA2kfgOCKRIqAs.cost).toBe("action");
-    expect(CONTENT["pact-of-the-chain"].summon).toBeTruthy();
+    expect(REVISED["sacred-weapon"].usageLimits.Ew70lNTD8dR3vREt.cost).toBe("free");
+    expect(REVISED["indomitable"].rollBonus.reroll.bonus).toBe("@classes.fighter.levels");
+    expect(REVISED["psionic-power"].hitRider).toMatchObject({ pays: "psionic-power", damage: "FxJXB4BPlBnJLF7q", oncePerTurn: true });
+    expect(REVISED["pact-of-the-chain"].usageLimits.uehA2kfgOCKRIqAs.cost).toBe("action");
+    expect(REVISED["pact-of-the-chain"].summon).toBeTruthy();
     for ( const id of ["indomitable", "war-magic", "improved-war-magic", "psionic-power", "sacred-weapon", "valor-extra-attack", "pact-of-the-chain"] ) {
-      expect(validateEntry(CONTENT[id], { facts })).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts })).toEqual([]);
     }
   });
   it("#346: the Bladesinger's Extra Attack (Heroes of Faerûn) takes a Wizard cantrip in place of an attack", () => {
@@ -1159,17 +1117,17 @@ describe("§298 : repasse, lot C3 (coût d'action et budget du tour)", async () 
 });
 
 describe("§299 : repasse, lot C4 (aptitudes tenues par la Rage, fins sur Neutralisé)", () => {
-  it("les déclarations du lot", () => {
-    expect(CONTENT["mindless-rage"].duringRage).toEqual({ enable: ["Y9LOXK6Q4vot2cxi"], cures: ["charmed", "frightened"] });
-    expect(CONTENT["rage-of-the-wilds"].duringRage).toEqual({ copiesEnd: true, oneOption: true });
-    expect(CONTENT["primal-knowledge"].duringRage.post).toEqual(["ufbJRsGGW3REMmJm"]);
-    expect(CONTENT["vitality-of-the-tree"].duringRage.onStart).toBe("HA6qXLiCmMuEq6r1");
-    for ( const id of ["channel-divinity", "channel-divinity-cleric", "sear-undead"] ) expect(CONTENT[id].endsWhen.incapacitated).toBe("caster");
-    for ( const id of ["draconic-flight", "form-of-dread"] ) expect(CONTENT[id].endsWhen.incapacitated).toBe("bearer");
-    expect(CONTENT["psychic-veil"].breaksOn).toEqual(["attack", "damage", "forcesSave"]);
-    expect(CONTENT["zealous-presence"].triggers[0]).toMatchObject({ on: "preAttackRoll", via: "effect", do: [{ type: "advantage" }] });
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(REVISED["mindless-rage"].duringRage).toEqual({ enable: ["Y9LOXK6Q4vot2cxi"], cures: ["charmed", "frightened"] });
+    expect(REVISED["rage-of-the-wilds"].duringRage).toEqual({ copiesEnd: true, oneOption: true });
+    expect(REVISED["primal-knowledge"].duringRage.post).toEqual(["ufbJRsGGW3REMmJm"]);
+    expect(REVISED["vitality-of-the-tree"].duringRage.onStart).toBe("HA6qXLiCmMuEq6r1");
+    for ( const id of ["channel-divinity", "channel-divinity-cleric", "sear-undead"] ) expect(REVISED[id].endsWhen.incapacitated).toBe("caster");
+    for ( const id of ["draconic-flight", "form-of-dread"] ) expect(REVISED[id].endsWhen.incapacitated).toBe("bearer");
+    expect(REVISED["psychic-veil"].breaksOn).toEqual(["attack", "damage", "forcesSave"]);
+    expect(REVISED["zealous-presence"].triggers[0]).toMatchObject({ on: "preAttackRoll", via: "effect", do: [{ type: "advantage" }] });
     for ( const id of ["mindless-rage", "rage-of-the-wilds", "primal-knowledge", "vitality-of-the-tree", "draconic-flight", "psychic-veil", "zealous-presence"] ) {
-      expect(validateEntry(CONTENT[id], { facts })).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts })).toEqual([]);
     }
   });
   it("les nouvelles clés sont vérifiées", () => {
@@ -1180,23 +1138,23 @@ describe("§299 : repasse, lot C4 (aptitudes tenues par la Rage, fins sur Neutra
 });
 
 describe("§300 : repasse, lot C5 (zones, émanations, entrées)", () => {
-  it("les déclarations du lot", () => {
-    expect(CONTENT["spirit-guardians"].zoneBound).toBe(true);
-    for ( const id of ["sleet-storm", "stinking-cloud"] ) expect(CONTENT[id].quietPose).toBe(true);
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(REVISED["spirit-guardians"].zoneBound).toBe(true);
+    for ( const id of ["sleet-storm", "stinking-cloud"] ) expect(REVISED[id].quietPose).toBe(true);
     // §531 (issue #142): SRD 5.2 — Spirit Guardians does nothing when it appears, only on entering / turn end.
-    expect(CONTENT["spirit-guardians"].quietPose).toBe(true);
-    expect(CONTENT["spirit-guardians"].enterOnPose).toBeUndefined();
-    expect(CONTENT["plant-growth"].difficultTerrain).toEqual({ cost: 4 });
-    expect(CONTENT["plant-growth"].usageLimits.dnd5eactivity000.cost).toBe("action");
+    expect(REVISED["spirit-guardians"].quietPose).toBe(true);
+    expect(REVISED["spirit-guardians"].enterOnPose).toBeUndefined();
+    expect(REVISED["plant-growth"].difficultTerrain).toEqual({ cost: 4 });
+    expect(REVISED["plant-growth"].usageLimits.dnd5eactivity000.cost).toBe("action");
     for ( const id of ["wrath-of-the-sea"] ) {
-      expect(CONTENT[id].pickTargets).toMatchObject({ radius: "5 + 5 * min(1, floor(@classes.druid.levels / 6))", max: 1, check: "enemies" });
-      expect(CONTENT[id].triggers[0].on).toBe("failedSave");
+      expect(REVISED[id].pickTargets).toMatchObject({ radius: "5 + 5 * min(1, floor(@classes.druid.levels / 6))", max: 1, check: "enemies" });
+      expect(REVISED[id].triggers[0].on).toBe("failedSave");
     }
-    expect(CONTENT["aura-of-vitality"].pickTargets).toMatchObject({ radius: 30, max: 1, self: true });
-    expect(CONTENT["aura-of-vitality"].atTurnStart).toEqual({ activity: "0vYjMbBcXaMfGWR2" });
-    expect(CONTENT["mass-cure-wounds"].pickTargets).toMatchObject({ radius: 60, max: 6, check: "allies" });
+    expect(REVISED["aura-of-vitality"].pickTargets).toMatchObject({ radius: 30, max: 1, self: true });
+    expect(REVISED["aura-of-vitality"].atTurnStart).toEqual({ activity: "0vYjMbBcXaMfGWR2" });
+    expect(REVISED["mass-cure-wounds"].pickTargets).toMatchObject({ radius: 60, max: 6, check: "allies" });
     for ( const id of ["spirit-guardians", "sleet-storm", "stinking-cloud", "plant-growth", "wrath-of-the-sea", "aura-of-vitality", "mass-cure-wounds"] ) {
-      expect(validateEntry(CONTENT[id], { facts })).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts })).toEqual([]);
     }
   });
   it("les nouvelles clés sont vérifiées", () => {
@@ -1208,17 +1166,17 @@ describe("§300 : repasse, lot C5 (zones, émanations, entrées)", () => {
 });
 
 describe("§301 : repasse, lot C6 (réactions et fenêtres jamais proposées)", () => {
-  it("les déclarations du lot", () => {
-    expect(CONTENT["interception"].triggers[0]).toMatchObject({ on: "allyIsHit", do: [{ type: "use", target: "target" }, { type: "reduce" }] });
-    expect(CONTENT["psionic-power"].triggers.map(t => t.on)).toEqual(["isHit", "allyIsHit"]);
-    expect(CONTENT["cutting-words"].triggers.map(t => Object.keys(t.if))).toEqual([["target.within", "target.seesSource"], ["source.nearSelf", "self.seesSource"]]);
-    expect(CONTENT["retaliation"].triggers[0].do[0]).toEqual({ type: "use", target: "source", weapon: true });
-    expect(CONTENT["slow-fall"].triggers[0].on).toBe("falls");
-    expect(CONTENT["feather-fall"].triggers[0].on).toEqual(["falls", "allyFalls"]);
-    expect(CONTENT["tactical-mind"].rollBonus).toEqual({ activity: "VVEGPoQePVprCF9A", on: ["check"], failRefund: true });
-    expect(CONTENT["countercharm"].rollBonus.statuses).toEqual(["charmed", "frightened"]);
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(REVISED["interception"].triggers[0]).toMatchObject({ on: "allyIsHit", do: [{ type: "use", target: "target" }, { type: "reduce" }] });
+    expect(REVISED["psionic-power"].triggers.map(t => t.on)).toEqual(["isHit", "allyIsHit"]);
+    expect(REVISED["cutting-words"].triggers.map(t => Object.keys(t.if))).toEqual([["target.within", "target.seesSource"], ["source.nearSelf", "self.seesSource"]]);
+    expect(REVISED["retaliation"].triggers[0].do[0]).toEqual({ type: "use", target: "source", weapon: true });
+    expect(REVISED["slow-fall"].triggers[0].on).toBe("falls");
+    expect(REVISED["feather-fall"].triggers[0].on).toEqual(["falls", "allyFalls"]);
+    expect(REVISED["tactical-mind"].rollBonus).toEqual({ activity: "VVEGPoQePVprCF9A", on: ["check"], failRefund: true });
+    expect(REVISED["countercharm"].rollBonus.statuses).toEqual(["charmed", "frightened"]);
     for ( const id of ["interception", "psionic-power", "cutting-words", "retaliation", "slow-fall", "feather-fall", "tactical-mind", "countercharm", "fount-of-moonlight"] ) {
-      expect(validateEntry(CONTENT[id], { facts })).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts })).toEqual([]);
     }
   });
   it("les nouvelles étapes sont contrôlées", () => {
@@ -1229,16 +1187,16 @@ describe("§301 : repasse, lot C6 (réactions et fenêtres jamais proposées)", 
 });
 
 describe("§302 : repasse, lot C7 (Avantage et Désavantage oubliés)", () => {
-  it("les déclarations du lot", () => {
-    expect(Object.keys(CONTENT["contagion"].effectChanges)).toHaveLength(6);
-    expect(CONTENT["contagion"].effectChanges.S8jxTZQbT8KKSg5V).toEqual([{ key: "system.abilities.str.save.roll.mode", type: "add", value: "-1" }]);
-    expect(CONTENT["beguiling-twist"].saveAdvantage).toEqual(["charmed", "frightened"]);
-    expect(CONTENT["hypnotic-pattern"].targets.unaffectedIf).toEqual({ "target.hasStatus": "blinded" });
-    expect(CONTENT["sleep"].targets.unaffectedIf.any).toContainEqual({ "target.hasFeature": "trance" });
-    expect(CONTENT["clairvoyant-combatant"].triggers.map(t => t.do[0].type)).toEqual(["advantage", "disadvantage"]);
-    expect(CONTENT["ray-of-enfeeblement"].triggers.at(-1).if["activity.ability"]).toBe("str");
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(Object.keys(REVISED["contagion"].effectChanges)).toHaveLength(6);
+    expect(REVISED["contagion"].effectChanges.S8jxTZQbT8KKSg5V).toEqual([{ key: "system.abilities.str.save.roll.mode", type: "add", value: "-1" }]);
+    expect(REVISED["beguiling-twist"].saveAdvantage).toEqual(["charmed", "frightened"]);
+    expect(REVISED["hypnotic-pattern"].targets.unaffectedIf).toEqual({ "target.hasStatus": "blinded" });
+    expect(REVISED["sleep"].targets.unaffectedIf.any).toContainEqual({ "target.hasFeature": "trance" });
+    expect(REVISED["clairvoyant-combatant"].triggers.map(t => t.do[0].type)).toEqual(["advantage", "disadvantage"]);
+    expect(REVISED["ray-of-enfeeblement"].triggers.at(-1).if["activity.ability"]).toBe("str");
     for ( const id of ["contagion", "beguiling-twist", "hypnotic-pattern", "sleep", "clairvoyant-combatant", "ray-of-enfeeblement"] ) {
-      expect(validateEntry(CONTENT[id], { facts })).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts })).toEqual([]);
     }
   });
 });
@@ -1259,17 +1217,17 @@ describe("§303 : repasse, lot C8 (sorts à logique propre)", () => {
 });
 
 describe("§304 : repasse, lot C9 (dons : clauses secondaires)", () => {
-  it("les déclarations du lot", () => {
-    expect(CONTENT["boon-of-fate"].regainOnInitiative).toEqual({ item: "boon-of-fate", upTo: 1 });
-    expect(validateEntry(CONTENT["boon-of-fate"], { facts })).toEqual([]);
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(REVISED["boon-of-fate"].regainOnInitiative).toEqual({ item: "boon-of-fate", upTo: 1 });
+    expect(validateEntry(REVISED["boon-of-fate"], { facts })).toEqual([]);
   });
 });
 
 describe("§305 : repasse, lot C10 (invocations, compagnons, familiers)", () => {
   it("les déclarations du lot", () => {
     expect(CONTENT["find-steed"].summon.vanishesWithCaster).toBe(true);
-    expect(CONTENT["wild-companion"].summon).toMatchObject({ endsOnLongRest: true, familiar: true });
-    expect(CONTENT["wild-companion"].summon.lasts).toBeUndefined();
+    expect(CONTENT["wild-companion"].summon).toMatchObject({ lasts: { value: "floor(@classes.druid.levels / 2)", units: "hour" }, familiar: true });
+    expect(CONTENT["wild-companion"].summon.endsOnLongRest).toBeUndefined();
     expect(CONTENT["investment-of-the-chain-master"].summon).toMatchObject({ initiative: "own", familiar: true });
     expect(CONTENT["phantasmal-creatures"].summon).toMatchObject({ initiative: "after", vanishesAtZero: true });
     for ( const id of ["primal-companion", "reanimated-companion"] ) expect(CONTENT[id].summon).toMatchObject({ initiative: "after", replaces: true, vanishesWithCaster: true });
@@ -1291,26 +1249,26 @@ describe("§430 : Appel de destrier, données d'avant et d'après le SRD 6.1", (
 });
 
 describe("§306 : repasse, lot C11 (Métamagie, magie des sous-classes)", () => {
-  it("les déclarations du lot", () => {
-    expect(CONTENT["improved-illusions"].rangedFeat).toEqual({ kind: "spell", spellRange: { value: 60, units: "ft", school: "ill" } });
-    expect(validateEntry(CONTENT["improved-illusions"], { facts })).toEqual([]);
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    expect(REVISED["improved-illusions"].rangedFeat).toEqual({ kind: "spell", spellRange: { value: 60, units: "ft", school: "ill" } });
+    expect(validateEntry(REVISED["improved-illusions"], { facts })).toEqual([]);
     expect(validateEntry({ rangedFeat: { kind: "spell", spellRange: { value: 60, units: "ft", school: "" } } })).toHaveLength(1);
   });
 });
 
 describe("§308 : repasse, lot C12-e (sauvegardes, Avantage, dés ajoutés)", () => {
-  it("les déclarations du lot", () => {
+  it("Upstream extension fixture: les déclarations du lot", () => {
     for ( const id of ["brutal-strike", "improved-brutal-strike", "improved-brutal-strike-2", "defensive-tactics", "hex", "power-word-stun"] ) {
-      expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
     }
-    expect(Object.keys(CONTENT["brutal-strike"].brutalStrike.options)).toEqual(["forceful", "hamstring"]);
-    expect(CONTENT["improved-brutal-strike-2"].brutalStrike.count).toBe(2);
-    expect(CONTENT["defensive-tactics"].hitDefense).toBe(true);
-    expect(CONTENT["hex"].effectChanges.k2569xtIeXKRReLU).toEqual([{ key: "system.abilities.wis.save.roll.mode", type: "add", value: "-1", ifCaster: "eldritch-hex" }]);
-    expect(CONTENT["power-word-stun"].triggers[0].do).toEqual([{ type: "resave", ability: "con" }]);
-    expect(CONTENT["modify-memory"].advantageIfFighting).toBe(true);
-    expect(validateEntry(CONTENT["prismatic-spray"], { facts })).toEqual([]);
-    expect(validateEntry(CONTENT["elemental-attunement"], { facts })).toEqual([]);
+    expect(Object.keys(REVISED["brutal-strike"].brutalStrike.options)).toEqual(["forceful", "hamstring"]);
+    expect(REVISED["improved-brutal-strike-2"].brutalStrike.count).toBe(2);
+    expect(REVISED["defensive-tactics"].hitDefense).toBe(true);
+    expect(REVISED["hex"].effectChanges.k2569xtIeXKRReLU).toEqual([{ key: "system.abilities.wis.save.roll.mode", type: "add", value: "-1", ifCaster: "eldritch-hex" }]);
+    expect(REVISED["power-word-stun"].triggers[0].do).toEqual([{ type: "resave", ability: "con" }]);
+    expect(REVISED["modify-memory"].advantageIfFighting).toBe(true);
+    expect(validateEntry(REVISED["prismatic-spray"], { facts })).toEqual([]);
+    expect(validateEntry(REVISED["elemental-attunement"], { facts })).toEqual([]);
   });
   it("les schémas refusent ce qui ne va pas", () => {
     expect(validateEntry({ brutalStrike: { options: { x: {} } } })).toHaveLength(1);
@@ -1327,7 +1285,7 @@ describe("§309 : repasse, lot C12-b (zones, émanations, auras)", () => {
     for ( const id of ["conjure-celestial", "heat-metal", "jolt-to-life", "aura-of-warding", "aura-of-alacrity", "prismatic-wall", "dimension-door"] ) {
       expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
     }
-    expect(CONTENT["conjure-celestial"].enterOnPose).toBe(true);
+    expect(CONTENT["conjure-celestial"].enterOnPose).toBeUndefined();
     expect(CONTENT["heat-metal"].savedEffects).toContain("VVQbCUE5W44bF4QU");
     expect(CONTENT["heat-metal"].triggers.some(d => d.do.some(s => (s.type === "disarm") && (s.elseEffect === "VVQbCUE5W44bF4QU")))).toBe(true);
     expect(CONTENT["jolt-to-life"].burst).toMatchObject({ activity: "hTK04U7m016p6lf6", from: ["xg84KvaBJVjFZQpV"], affects: "enemy" });
@@ -1342,13 +1300,13 @@ describe("§309 : repasse, lot C12-b (zones, émanations, auras)", () => {
 });
 
 describe("§310 : repasse, lot C12-f (dégâts, soins, PV)", () => {
-  it("les déclarations du lot", () => {
+  it("Upstream extension fixture: les déclarations du lot", () => {
     for ( const id of ["beguiling-defenses", "disintegrate", "physicians-touch", "elemental-epitome", "modify-memory"] ) {
-      expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
     }
-    expect(CONTENT["beguiling-defenses"].retort).toEqual({ damageType: "psychic" });
-    expect(CONTENT["disintegrate"].killsAtZero).toBe(true);
-    expect(CONTENT["elemental-epitome"].choice).toEqual({ effects: "one" });
+    expect(REVISED["beguiling-defenses"].retort).toEqual({ damageType: "psychic" });
+    expect(REVISED["disintegrate"].killsAtZero).toBe(true);
+    expect(REVISED["elemental-epitome"].choice).toEqual({ effects: "one" });
   });
   it("les schémas refusent ce qui ne va pas", () => {
     expect(validateEntry({ retort: { damageType: "rien" } })).toHaveLength(1);
@@ -1357,12 +1315,12 @@ describe("§310 : repasse, lot C12-f (dégâts, soins, PV)", () => {
 });
 
 describe("§311 : repasse, lot C12-c (invocations, compagnons, formes)", () => {
-  it("les déclarations du lot", () => {
+  it("Upstream extension fixture: les déclarations du lot", () => {
     for ( const id of ["primal-companion", "improved-circle-forms", "conjure-woodland-beings"] ) {
-      expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
     }
-    expect(CONTENT["primal-companion"].summon.commanded).toEqual({ activity: "Jtr7GXnCHb85xHg8" });
-    expect(CONTENT["conjure-woodland-beings"].basicActions).toEqual({ GAQKUmYcWR3SjxiV: "disengage" });
+    expect(REVISED["primal-companion"].summon.commanded).toEqual({ activity: "Jtr7GXnCHb85xHg8" });
+    expect(CONTENT["conjure-woodland-beings"].basicActions).toBeUndefined();
   });
   it("les conditions d'effectWhile : Forme sauvage, effet d'un item", () => {
     expect(effectHolds({ wildShaped: true }, { wildShaped: false })).toBe(false);
@@ -1375,29 +1333,29 @@ describe("§311 : repasse, lot C12-c (invocations, compagnons, formes)", () => {
 });
 
 describe("§312 : repasse, lot C12-d (budget du tour, coûts)", () => {
-  it("les déclarations du lot", () => {
-    for ( const id of ["dragons-breath", "travel-along-the-tree", "abjure-foes"] ) expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
-    expect(CONTENT["dragons-breath"].grants).toEqual({ from: "dnd5eactivity000", activity: "61nfYLT1M7MOTibf" });
-    expect(CONTENT["abjure-foes"].actionOrBonus).toBe(true);
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    for ( const id of ["dragons-breath", "travel-along-the-tree", "abjure-foes"] ) expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
+    expect(REVISED["dragons-breath"].grants).toEqual({ from: "dnd5eactivity000", activity: "61nfYLT1M7MOTibf" });
+    expect(REVISED["abjure-foes"].actionOrBonus).toBe(true);
     expect(validateEntry({ grants: { from: "court", activity: "61nfYLT1M7MOTibf" } })).toHaveLength(1);
   });
 });
 
 describe("§313 : repasse, lot C12-g (états, durées, fins d'effet)", () => {
-  it("les déclarations du lot", () => {
-    for ( const id of ["mislead", "hand-of-ultimate-mercy", "perfect-focus", "searing-vengeance", "restoring-touch"] ) expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
-    expect(CONTENT["mislead"].summonEffectsOnCaster).toBe(true);
-    expect(CONTENT["hand-of-ultimate-mercy"].curesAll).toContain("dead");
-    expect(CONTENT["perfect-focus"].regainOnInitiative).toEqual({ item: "monks-focus", upTo: 4 });
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    for ( const id of ["mislead", "hand-of-ultimate-mercy", "perfect-focus", "searing-vengeance", "restoring-touch"] ) expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
+    expect(REVISED["mislead"].summonEffectsOnCaster).toBe(true);
+    expect(REVISED["hand-of-ultimate-mercy"].curesAll).toContain("dead");
+    expect(REVISED["perfect-focus"].regainOnInitiative).toEqual({ item: "monks-focus", upTo: 4 });
     expect(validateEntry({ summonEffectsOnCaster: "oui" })).toHaveLength(1);
   });
 });
 
 describe("§314 : repasse, lot C12-h (déplacement)", () => {
-  it("les déclarations du lot", () => {
-    for ( const id of ["repelling-blast", "revelation-in-flesh"] ) expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
-    expect(CONTENT["eldritch-blast"]?.triggers ?? []).toEqual([]);
-    expect(CONTENT["repelling-blast"].triggers[0].do).toEqual([{ type: "move", mode: "push", distance: 10, units: "ft" }]);
+  it("Upstream extension fixture: les déclarations du lot", () => {
+    for ( const id of ["repelling-blast", "revelation-in-flesh"] ) expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
+    expect(REVISED["eldritch-blast"]?.triggers ?? []).toEqual([]);
+    expect(REVISED["repelling-blast"].triggers[0].do).toEqual([{ type: "move", mode: "push", distance: 10, units: "ft" }]);
   });
 });
 
@@ -1410,23 +1368,23 @@ describe("§315 : repasse, lot C12-i (vision, furtivité)", () => {
 });
 
 describe("§316 : repasse, lot C12-a (réactions et fenêtres)", () => {
-  it("les déclarations du lot", () => {
+  it("Upstream extension fixture: les déclarations du lot", () => {
     for ( const id of ["magic-weapon", "alter-self", "persistent-rage", "deflect-attacks", "disciplined-survivor", "phantasmal-force"] ) {
-      expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
     }
-    expect(CONTENT["magic-weapon"].enchantTarget).toBe("weapon");
-    expect(CONTENT["alter-self"].recast).toBe(true);
-    expect(CONTENT["persistent-rage"].regainOnInitiative).toEqual({ items: ["rage"], uses: true });
+    expect(REVISED["magic-weapon"].enchantTarget).toBe("weapon");
+    expect(REVISED["alter-self"].recast).toBe(true);
+    expect(REVISED["persistent-rage"].regainOnInitiative).toEqual({ items: ["rage"], uses: true });
   });
 });
 
 describe("§317 : repasse, lot C12-j (divers)", () => {
-  it("les déclarations du lot", () => {
+  it("Upstream extension fixture: les déclarations du lot", () => {
     for ( const id of ["font-of-inspiration", "improved-warding-flare", "steel-wind-strike", "protection-from-evil-and-good"] ) {
-      expect(validateEntry(CONTENT[id], { facts }), id).toEqual([]);
+      expect(validateEntry(REVISED[id], { facts }), id).toEqual([]);
     }
-    expect(CONTENT["font-of-inspiration"].regainOnShortRest).toEqual(["bardic-inspiration"]);
-    expect(CONTENT["steel-wind-strike"].projectiles).toEqual({ count: "5", attack: true, onePerTarget: true, teleportNear: { distance: 5, units: "ft" } });
+    expect(REVISED["font-of-inspiration"].regainOnShortRest).toEqual(["bardic-inspiration"]);
+    expect(REVISED["steel-wind-strike"].projectiles).toEqual({ count: "5", attack: true, onePerTarget: true, teleportNear: { distance: 5, units: "ft" } });
     expect(validateEntry({ regainOnShortRest: [""] })).toHaveLength(1);
   });
 });

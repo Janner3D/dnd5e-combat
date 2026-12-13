@@ -24,10 +24,11 @@ import { timedWait } from "../table/dialogs.mjs";
 import { queryPlayer, waitLabel } from "../table/player-wait.mjs";
 import { contentOf, identifierOf } from "../content/content.mjs";
 import { markReactionAdvantage, markReactionDamage, markReactionDisadvantage } from "./marks.mjs";
-import { combatantFor, readBudget, currentTurnKey, losesOnlyOneReaction } from "../turn/turn.mjs";
+import { combatantFor, readBudget, currentTurnKey, isOwnTurn, losesOnlyOneReaction } from "../turn/turn.mjs";
 import { cannotReact } from "../../core/turn/reaction-loss.mjs";
 import { borneItemOf, comesFromItemEffect } from "./facts.mjs";
-import { resolveCounter } from "../spells/counter.mjs";
+import { slotsFor } from "../turn/ready.mjs";
+import { counterOf, resolveCounter, counteredSlot, castLevelFor } from "../spells/counter.mjs";
 import { polearmFits } from "../../core/characters/feats.mjs";
 import { spendItemUses } from "../turn/uses.mjs";
 import { victimsOf } from "../attack/grapple.mjs";
@@ -182,6 +183,10 @@ export function affordable(activityUuid) {
   if ( !activity && /\.Activity\./.test(activityUuid ?? "") && fromUuidSync(activityUuid.split(".Activity.")[0], { strict: false }) ) return false;
   const item = activity?.item;
   if ( !item ) return true;
+  if ( item.type === "spell" && activity.activation?.type === "reaction" && game.combat?.started ) {
+    const combatant = combatantFor(item.actor);
+    if ( combatant && isOwnTurn(combatant) && readBudget(combatant).bonusSpellCast ) return false;
+  }
   const linked = (item.type === "spell") ? (item.system.linkedActivity ?? null) : null;
   if ( linked ) return linkedAffordable(linked);
   const spells = item.actor?.system?.spells ?? {};
@@ -397,7 +402,20 @@ export async function handleReactionQuery(payload, { user=null }={}) {
     console.warn(`${MODULE_ID} | reaction query from ${user.name} refused: ${actor?.name ?? actorUuid} is not answered here`);
     return null;
   }
-  const buttons = options.map((o, i) => ({ action: `use${i}`, label: o.name, icon: "fa-solid fa-bolt", default: i === 0 }));
+  // Offer legitimate upcasts in the existing prompt. Slot keys come from the answering actor, never the sender.
+  const choices = options.flatMap(option => {
+    if ( auto || castLevel === null || !option.activity || option.consume === false || option.usage?.spell?.slot ) return [{ option }];
+    const candidate = fromUuidSync(option.activity, { strict: false });
+    const item = candidate?.item;
+    if ( item?.type !== "spell" || item.actor?.uuid !== actor?.uuid || !counterOf(item) || !counteredSlot(candidate, option.usage) ) return [{ option }];
+    const slots = slotsFor(actor, Number(item.system.level));
+    return slots.length > 1 ? slots.map(slot => ({ option, slot })) : [{ option }];
+  });
+  const buttons = choices.map(({ option, slot }, i) => {
+    const label = slot ? option.name + " · " + game.i18n.format("DND5ECOMBAT.Pret.Niveau", { level: slot.level, left: slot.value })
+      + (slot.key === "pact" ? " (Pact)" : "") : option.name;
+    return { action: `use${i}`, label, icon: "fa-solid fa-bolt", default: i === 0 };
+  });
   buttons.push({ action: "none", label: game.i18n.localize("DND5ECOMBAT.NePasReagir") });
   // Sans réponse dans le délai : pas de réaction (elle n'est pas dépensée sans consentement).
   // `auto` (outil de scénario, `usageConfig["dnd5e-combat"].autoReact`) : la première option, sans fenêtre.
@@ -408,7 +426,7 @@ export async function handleReactionQuery(payload, { user=null }={}) {
     content: `<p>${game.i18n.format(`DND5ECOMBAT.${prompt.key}`, prompt.data)}</p>`,
     buttons
   }, { fallback: "none", awaiting: { actor, kind: "reaction" } });
-  const option = options[Number(String(choice ?? "").replace("use", ""))];
+  const { option, slot: chosenSlot } = choices[Number(String(choice ?? "").replace("use", ""))] ?? {};
   if ( !choice?.startsWith?.("use") || !option ) return null;
 
   // §72 : une réaction qui vise le réacteur lui-même ; sinon la source, si la fenêtre en a une.
@@ -476,13 +494,19 @@ export async function handleReactionQuery(payload, { user=null }={}) {
     else console.warn(`${MODULE_ID} | reaction of ${actor?.name}: ${uuid} is not one of their effects, not removed`);
   }
   // §403 : un sort lancé en réaction (Contresort, Bouclier) peut lui-même être contré — la porte consulte les ennemis qui le voient ; contré,
-  // il ne part pas (la Réaction est perdue, l'emplacement non) et la fenêtre qui l'a ouvert continue comme sans réaction.
+  // il ne part pas (la Réaction et son éventuel emplacement sont perdus) et la fenêtre qui l'a ouvert continue comme sans réaction.
+  const use = { ...(option.consume === false ? { consume: false } : {}), ...(option.usage ?? {}) };
+  const isCounter = castLevel !== null && activity.item?.type === "spell" && !!counterOf(activity.item);
+  if ( chosenSlot ) use.spell = { ...use.spell, slot: chosenSlot.key };
+  const slot = isCounter ? counteredSlot(activity, use) : null;
+  if ( chosenSlot && !slot ) return null;
+  if ( slot ) use.spell = { ...use.spell, slot };
   if ( reactionSpellGate && isSpellCast(activity.item) ) {
-    const goes = await reactionSpellGate(activity, actor).catch(err => { console.error(`${MODULE_ID} | counter-counterspell`, err); return true; });
+    const goes = await reactionSpellGate(activity, actor, use).catch(err => { console.error(`${MODULE_ID} | counter-counterspell`, err); return true; });
     if ( goes === false ) return null;
   }
   const results = await activity.use({ [MODULE_ID]: { confirmed: true }, ...(option.template ? {} : { create: { measuredTemplate: false } }),
-    ...(option.consume === false ? { consume: false } : {}), ...(option.usage ?? {}),
+    ...use,
     ...(aimed ? { subsequentActions: false } : {}) }, { configure: false }, {
     data: { flags: { [MODULE_ID]: { cost: option.free ? "free" : (option.cost ?? "reaction"), reaction: !option.cost, ...(option.reduce ? { reduceOnly: true } : {}),
       ...(payer ? { reactor: actor.uuid } : {}), ...(option.flags ?? {}) } } }
@@ -512,7 +536,7 @@ export async function handleReactionQuery(payload, { user=null }={}) {
   const bonus = (results && option.bonus) ? await rollInClear(roller, option.bonus, "DND5ECOMBAT.Bonus", option.name) : 0;
   // §66 : contresort à la manière de 2014 (`counter`) — c'est celui qui contre qui fait son test, ici, avec ses dés ; la porte
   // (runtime/engine/gates.mjs) lit la réponse au lieu d'attendre une sauvegarde du lanceur.
-  const counter = (results && (castLevel !== null)) ? await resolveCounter(actor, activity.item, castLevel) : null;
+  const counter = (results && (castLevel !== null)) ? await resolveCounter(actor, activity.item, castLevel, slot ? castLevelFor(activity, use) : null) : null;
   return results ? { counter, reduce, reduceTypes: option.damageTypes ?? null, penalty, bonus, disadvantage: option.disadvantage === true,
     grantsAdvantage: option.grantsAdvantage === true, rerollKeep: (option.rerollKeep === "lower") ? "lower" : null, used: option.activity, name: option.name, message: results.message?.id ?? null, halve: option.halve === true,
     resist: option.resist === true,

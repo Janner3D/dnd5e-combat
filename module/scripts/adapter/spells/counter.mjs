@@ -9,6 +9,8 @@
  */
 
 import { castLevelOf, counterPlan, counterSucceeds } from "../../core/spells/counter.mjs";
+import { slotsFor, spendSlot } from "../turn/ready.mjs";
+import { castFactsOf } from "./components.mjs";
 import { contentOf } from "../content/content.mjs";
 import { castingAbilityOf, castingCheck } from "./dispel.mjs";
 
@@ -27,7 +29,7 @@ export function castLevelFor(activity, usageConfig={}) {
 }
 
 /**
- * Le contresort que l'item déclare (`counter`), ou null : la Réaction de 2024 (sauvegarde du lanceur) n'en déclare pas.
+ * Le contresort que l'item déclare (`counter`), ou null.
  * @returns {{level: number}|null}
  */
 export function counterOf(item) {
@@ -41,11 +43,27 @@ export function counterOf(item) {
  * l'item (ou de l'acteur) contre DD 10 + niveau, au-delà du niveau du contresort.
  * @returns {Promise<{castLevel, level, auto, dc, total, ability, dissipated}|null>}
  */
-export async function resolveCounter(actor, item, castLevel) {
+export async function resolveCounter(actor, item, castLevel, usedLevel=null) {
   const counter = counterOf(item);
   if ( !counter ) return null;
-  const plan = counterPlan(castLevel, counter.level);
+  const plan = counterPlan(castLevel, usedLevel ?? counter.level);
   const ability = castingAbilityOf(item, actor);
   const total = plan.auto ? null : await castingCheck(actor, ability, plan.dc);
   return { ...plan, ability, total, dissipated: counterSucceeds(plan, total) };
+}
+
+/** The spell is interrupted before dnd5e consumes resources. Never charge slotless, item or repeat uses. */
+export function counteredSlot(activity, config={}) {
+  const item = activity?.item;
+  if ( item?.type !== "spell" || !castFactsOf(activity, config).slot || item.system.linkedActivity ||
+    item.getFlag?.("dnd5e", "cachedFor") || ["innate", "atwill", "ritual"].includes(item.system.method) ) return null;
+  const level = Number(item.system.level);
+  if ( !(level > 0) ) return null;
+  const slots = slotsFor(activity.actor ?? item.actor, level);
+  return slots.find(s => s.key === config?.spell?.slot)?.key ?? (config?.spell?.slot ? null : slots[0]?.key ?? null);
+}
+
+export async function payCounteredSlot(activity, config) {
+  const key = counteredSlot(activity, config);
+  if ( key ) await spendSlot(activity.actor ?? activity.item.actor, key);
 }

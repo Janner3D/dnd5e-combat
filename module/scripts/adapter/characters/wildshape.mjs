@@ -10,8 +10,7 @@
  */
 
 import { MODULE_ID } from "../../constants.mjs";
-import { INCAPACITATING } from "../../core/effects/conditions.mjs";
-import { formRefusal, formMustEnd, knownFormsMax, moonLevelsFormula, moonSpellLists } from "../../core/characters/wildshape.mjs";
+import { formRefusal, formMustEnd, knownFormsMax, beastLimits } from "../../core/characters/wildshape.mjs";
 import { expiryTime } from "../../core/areas/area.mjs";
 import { readTimeFactors } from "../areas/areas.mjs";
 import { evalRuleFormula } from "../spells/projectiles.mjs";
@@ -51,7 +50,7 @@ export async function formInfo(uuid) {
   if ( !actor ) return null;
   const cr = Number(actor.system?.details?.cr);
   return { uuid, name: actor.name, img: actor.img, cr: Number.isFinite(cr) ? cr : null,
-    type: actor.system?.details?.type?.value ?? null, fly: Number(actor.system?.attributes?.movement?.fly) || 0 };
+    type: actor.system?.details?.type?.value ?? null, fly: Number(actor.system?.attributes?.movement?.fly) || 0, swim: Number(actor.system?.attributes?.movement?.swim) || 0 };
 }
 
 /** Les limites du profil que l'activité applique à ce niveau (dnd5e : le premier profil disponible). */
@@ -66,7 +65,10 @@ export function profileLimits(activity) {
 
 /** La forme est-elle permise par l'activité ? Le motif du refus, ou null. */
 export function formRefusedBy(activity, form) {
-  return formRefusal(form, profileLimits(activity));
+  const actor = originalOf(activity.actor);
+  const level = druidLevel(actor);
+  const moon = ["moon", "circle-moon", "circle-of-the-moon"].includes(actor?.classes?.druid?.subclass?.system?.identifier);
+  return formRefusal(form, level ? beastLimits(level, moon) : profileLimits(activity));
 }
 
 /** L'heure du monde où la forme prend fin (« un nombre d'heures égal à la moitié de votre niveau de druide »), ou null. */
@@ -123,22 +125,11 @@ export async function transformActor(actor, source, activity) {
   return shaped;
 }
 
-/**
- * §432 : les réglages de la transformation, le Cercle de la Lune lu sous ses deux identifiants (`moon` du Manuel des joueurs,
- * `circle-moon` du préréglage de dnd5e 6.1) — CA minimale, PV temporaires, sorts du cercle. Une copie : ni l'activité ni le préréglage
- * de dnd5e (`CONFIG.DND5E.transformation.presets.wildshape`) ne sont modifiés. Rien à changer : les réglages tels quels.
- */
+/** The 2014 beast uses its own HP and AC and receives no Circle spell list. */
 export function moonSettings(settings) {
   if ( !settings ) return settings;
-  const lists = Array.from(settings.spellLists ?? []);
-  const changes = {};
-  for ( const key of ["minimumAC", "tempFormula"] ) {
-    const formula = moonLevelsFormula(settings[key]);
-    if ( formula !== settings[key] ) changes[key] = formula;
-  }
-  const widened = moonSpellLists(lists);
-  if ( widened.length !== lists.length ) changes.spellLists = widened;
-  if ( !Object.keys(changes).length ) return settings;
+  const keep = Array.from(settings.keep ?? []).filter(k => !["hp", "languages", "type"].includes(k));
+  const changes = { keep, minimumAC: "", tempFormula: "", spellLists: [] };
   return (typeof settings.clone === "function") ? settings.clone(changes) : { ...settings, ...changes };
 }
 
@@ -191,7 +182,7 @@ export function isWildShaped(actor) {
 /** La forme de cet acteur doit-elle prendre fin (Neutralisé, 0 PV) ? */
 export function formShouldEnd(actor) {
   if ( !isWildShaped(actor) ) return false;
-  return formMustEnd({ hp: actor.system?.attributes?.hp?.value, statuses: Array.from(actor.statuses ?? []) }, INCAPACITATING);
+  return formMustEnd({ hp: actor.system?.attributes?.hp?.value, statuses: Array.from(actor.statuses ?? []) });
 }
 
 /** Les acteurs dont la forme a fait son temps. */

@@ -23,7 +23,7 @@ import { logQuiet } from "../../quiet.mjs";
 const loc = (key, data) => game.i18n.format(`DND5ECOMBAT.Botte.${key}`, data ?? {});
 
 /** La botte employée par ce jet d'attaque, ou null. */
-export const masteryOf = attackMessage => attackMessage?.system?.mastery ?? null;
+export const masteryOf = () => null;
 
 /** Le modificateur de la caractéristique employée pour ce jet d'attaque. */
 export function attackModOf(attackMessage) {
@@ -72,29 +72,19 @@ export function markData(kind, { source, target, weapon, turnKey }) {
   };
 }
 
-/**
- * L'Avantage et le Désavantage que donnent les marques pour une attaque de `sourceToken` contre `targetToken` : Sape portée par
- * l'attaquant (Désavantage à son prochain jet), Ouverture portée par l'attaquant contre cette cible (Avantage).
- * @returns {{advantage: string[], disadvantage: string[], consumed: ActiveEffect[]}}
- */
+/** The only mark with attack modifiers in legacy play is Reckless Attack. */
 export function markModifiers(sourceToken, targetToken, activity=null) {
   const out = { advantage: [], disadvantage: [], consumed: [] };
   const attacker = sourceToken?.actor;
   if ( !attacker ) return out;
-  // §22 : Témérité — « l'Avantage aux jets d'attaque utilisant la Force », et « les jets d'attaque contre vous ont l'Avantage ».
-  // Jusqu'au début de son prochain tour ; rien n'est consommé.
-  if ( (activity?.ability === "str") ) for ( const effect of marksOn(attacker, "reckless") ) out.advantage.push(effect.name);
+  // Reckless Attack benefits Strength melee weapon attacks only on the barbarian's own turn.
+  const type = activity?.attack?.type;
+  if ( activity?.ability === "str" && type?.value === "melee" && ["weapon", "unarmed"].includes(type.classification) ) {
+    for ( const effect of marksOn(attacker, "reckless") ) {
+      if ( effect.getFlag(MODULE_ID, "mastery").placedOn === currentTurnKey() ) out.advantage.push(effect.name);
+    }
+  }
   for ( const effect of marksOn(targetToken?.actor, "reckless") ) out.advantage.push(effect.name);
-  for ( const effect of marksOn(attacker, "sap") ) {
-    out.disadvantage.push(effect.name);
-    out.consumed.push(effect);
-  }
-  // Ouverture, et Attaques avisées du Guerrier (§21) : l'Avantage contre la créature marquée seulement.
-  for ( const effect of [...marksOn(attacker, "vex"), ...marksOn(attacker, "studied")] ) {
-    if ( effect.getFlag(MODULE_ID, "mastery").target !== targetToken?.uuid ) continue;
-    out.advantage.push(effect.name);
-    out.consumed.push(effect);
-  }
   return out;
 }
 
@@ -229,7 +219,7 @@ export const STANDING_FLAG = "standingMastery";
  * unless the actor has mastery of the base weapon; extras from `weaponProf.mastery.bonus`, which Tactical Master's effect fills).
  * @returns {string[]}
  */
-export const masteryChoicesOf = item => (item?.system?.masteryOptions ?? []).map(o => o.value).filter(Boolean);
+export const masteryChoicesOf = () => [];
 
 /** The stored choice, as written (may no longer be offered). */
 export const storedStandingOf = item => item?.getFlag?.(MODULE_ID, STANDING_FLAG) ?? null;

@@ -120,14 +120,13 @@ describe("§20 schéma et contenu du Roublard", () => {
   });
   it("le contenu livré", () => {
     expect(CONTENT["sneak-attack"].sneakAttack).toBe(true);
-    expect(Object.keys(CONTENT["cunning-strike"].cunningStrikes)).toEqual(["poison", "trip", "withdraw"]);
-    expect(Object.keys(CONTENT["devious-strikes"].cunningStrikes)).toEqual(["daze", "knockOut", "obscure"]);
-    expect(CONTENT["improved-cunning-strike"].cunningStrikeMax).toBe(2);
+    for ( const id of ["cunning-strike", "improved-cunning-strike", "devious-strikes"] ) expect(CONTENT[id]?.cunningStrikes).toBeUndefined();
     expect(CONTENT["cunning-action"].basicActions).toEqual({ NtS3iThuWWwm8O62: "dash", AeCciDTvw3kS583a: "disengage", NiI5qEhg9TepZxMh: "hide" });
     expect(CONTENT["steady-aim"].holdsStill).toBe(true);
     expect(CONTENT.evasion.evasion).toBe(true);
     expect(CONTENT.elusive.elusive).toBe(true);
-    expect(CONTENT.assassinate.sneakBonus).toEqual({ formula: "@classes.rogue.levels", firstRound: true });
+    expect(CONTENT.assassinate.sneakBonus).toBeUndefined();
+    expect(CONTENT.assassinate.triggers[0].if).toEqual({ "target.hasNotActed": true });
     // Esquive instinctive reste où elle était (table des déclencheurs).
     expect(CONTENT["uncanny-dodge"].triggers[0].on).toBe("isHit");
   });

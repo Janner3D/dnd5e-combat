@@ -1,5 +1,5 @@
 /**
- * L'empoignade lue dans Foundry (SPEC §15.2, règles 2024) : l'état Agrippé est un effet (celui de la
+ * L'empoignade lue dans Foundry (SPEC §15.2, règles 2014) : l'état Agrippé est un effet (celui de la
  * Lutte, content/actions.mjs, ou celui de l'item du Barbare, du Moine, d'un monstre) ; son agrippeur se
  * lit dans l'origine que dnd5e écrit en l'appliquant (`system.origin.activity`,
  * applications/components/effect-application.mjs:252-259). Un Agrippé posé à la main n'a pas
@@ -10,7 +10,7 @@ import { MODULE_ID } from "../../constants.mjs";
 import { rangeIssue } from "../../core/movement/range.mjs";
 import { distanceBetween } from "../turn/turn.mjs";
 import { unarmedAttackOf, basicActionOf } from "../turn/basics.mjs";
-import { pilotOfActor, summonTokenFor } from "../summons/pilot.mjs";
+import { summonTokenFor } from "../summons/pilot.mjs";
 import { contentOf, identifierOf } from "../content/content.mjs";
 import { originItemOf } from "../engine/facts.mjs";
 
@@ -41,18 +41,8 @@ export function grapplerOf(effect) {
   catch { return null; }
 }
 
-/**
- * L'attaquant, agrippé, vise-t-il une autre créature que son agrippeur ? (désavantage, règle 2024)
- * @returns {boolean|null}  null : pas agrippé, ou agrippeur inconnu.
- */
-export function grappledElsewhere(attackerToken, targetToken) {
-  const effects = grappleEffectsOf(attackerToken?.actor);
-  if ( !effects.length ) return null;
-  const grapplers = effects.map(grapplerOf).filter(Boolean);
-  if ( !grapplers.length ) return null;
-  const target = targetToken?.actor;
-  return !grapplers.some(a => (a === target) || (a.uuid === target?.uuid));
-}
+/** A 2014 grapple limits speed but never changes the attacker's roll. */
+export const grappledElsewhere = () => null;
 
 /**
  * La scène où l'empoignade a eu lieu : celle de la carte de la Lutte (`system.origin.message`, son
@@ -92,20 +82,8 @@ function declaredEscapeDc(effect) {
   } catch { return null; }
 }
 
-/** DD pour s'échapper d'une empoignade : celui que la capacité écrit (K4), sinon 8 + Force + maîtrise de l'agrippeur (`abilities.str.dc`). null si inconnu. */
-export function escapeDcOf(effect) {
-  const declared = declaredEscapeDc(effect);
-  if ( declared ) return declared;
-  const grappler = grapplerOf(effect);
-  // Main agrippante (§16.15) : « DD d'évasion égal à votre DD de sort » — celui du lanceur de la main.
-  const summoner = grappler ? pilotOfActor(grappler)?.summoner : null;
-  if ( summoner ) {
-    const spellDc = summoner.system?.attributes?.spell?.dc;
-    if ( Number.isFinite(spellDc) ) return spellDc;
-  }
-  const dc = grappler?.system?.abilities?.str?.dc;
-  return Number.isFinite(dc) ? dc : null;
-}
+/** Ordinary grapples are contests. Only explicit item escape DCs override them. */
+export const escapeDcOf = effect => declaredEscapeDc(effect);
 
 /**
  * Portée d'une empoignade : l'allonge de l'attaque à mains nues de l'agrippeur, 5 ft à défaut — K4 (§325) : ou celle de la capacité
@@ -162,7 +140,7 @@ export function grapplingMarksOf(actor) {
 }
 
 /**
- * §149, §584: does this grappling mark hold its victim by hand — a grapple made with the Unarmed Strike (the 2024 rule asks for a
+ * §149, §584: does this grappling mark hold its victim by hand — a grapple made with the Unarmed Strike (the 2014 rule asks for a
  * free hand), or the engine's unarmed basic action? A creature that grapples with a bite or tentacles keeps its hands.
  * @param {ActiveEffect} mark  A « Grappling: … » mark (`grapplingMarksOf`).
  */

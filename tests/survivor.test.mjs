@@ -1,7 +1,4 @@
-/**
- * Survivant (Guerrier, Champion 18 — SRD 5.2). Défier la mort : un 18 à 20 à une sauvegarde contre la mort vaut un 20. Sursaut
- * héroïque : au début de chacun de ses tours, le Champion Ensanglanté qui a au moins 1 point de vie regagne des points de vie.
- */
+// 2014 Survivor heals a bloodied champion at the start of their turn.
 import { describe, it, expect } from "vitest";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 import { CONTENT } from "../module/scripts/content/index.mjs";
@@ -34,7 +31,7 @@ describe("Défier la mort — deathSaveCriticalOf", () => {
 
 describe("l'entrée et le schéma", () => {
   it("Survivant", () => {
-    expect(CONTENT["survivor"]).toEqual({ deathSaveCritical: 18, turnStartHeal: { activity: "5Fo0QwzexIPyLP3W", bloodied: true } });
+    expect(CONTENT["survivor"]).toEqual({ turnStartHeal: { activity: "5Fo0QwzexIPyLP3W", bloodied: true } });
     expect(validateEntry(CONTENT["survivor"])).toEqual([]);
   });
   it("formes refusées", () => {

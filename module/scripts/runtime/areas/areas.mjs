@@ -1,4 +1,4 @@
-import { turnKeyOf, shouldTrigger, hitInGroup, markHit, entersArea, positionBeforeAreaMove, sliceOf, stepsInside, siblingFor, hitKey, pulseFor, pulseTargets, pickedAtPose } from "../../core/areas/area.mjs";
+import { movingAreaTriggersEntry, turnKeyOf, shouldTrigger, hitInGroup, markHit, entersArea, positionBeforeAreaMove, sliceOf, stepsInside, siblingFor, hitKey, pulseFor, pulseTargets, pickedAtPose } from "../../core/areas/area.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { spellRetypes } from "../../adapter/engine/messages.mjs";
 import { contentOf } from "../../adapter/content/content.mjs";
@@ -348,7 +348,9 @@ function onUpdateRegion(region, changes) {
   const now = zoneCenter(region);
   const sliceNow = sliceOf(region._source.elevation);
   const move = { at: state.at ?? null, now, sliceBefore: ("slice" in state) ? state.slice : null, sliceNow };
-  for ( const token of region.parent.tokens ) {
+  // A creature has not entered merely because the caster moved a spell over it (Sage Advice 2014).
+  const sourceItem = game.messages.get(state.usage)?.getAssociatedActivity?.()?.item;
+  if ( movingAreaTriggersEntry(sourceItem) ) for ( const token of region.parent.tokens ) {
     if ( !inArea(token, region) ) continue;
     const before = positionBeforeAreaMove(committedPosition(token), move);
     if ( before && inArea(token, region, before) ) continue;   // already inside before the area moved

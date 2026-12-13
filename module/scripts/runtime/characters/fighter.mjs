@@ -10,6 +10,7 @@
  *  - Style Armes de jet : +2 à la part de l'arme d'une attaque lancée qui touche.
  */
 
+import { rerollWeaponOnesAndTwos } from "../../core/characters/legacy.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { contentOf } from "../../adapter/content/content.mjs";
 import { enchantmentDamagePart, minThree, weaponOwnRolls, weaponStyle } from "../../core/damage/surge.mjs";
@@ -67,7 +68,7 @@ function onPreRollDamage(config, dialog, message) {
     const stored = Object.values(weapon._source?.system?.activities?.[activity.id]?.damage?.parts ?? {}).map(enchantmentDamagePart).filter(Boolean);
     const own = config.ammunition ? null : weaponOwnRolls(parts, config.rolls, { stored, enchantments: weaponEnchantmentParts(weapon) });
     const rolls = own ? own.rolls.map(i => config.rolls[i]) : [base];
-    for ( const roll of rolls ) roll.parts = (roll.parts ?? []).map((p, i) => (i === 0 ? minThree(p) : p));
+    for ( const roll of rolls ) roll.parts = (roll.parts ?? []).map((p, i) => (i === 0 ? rerollWeaponOnesAndTwos(p) : p));
     log(`Great Weapon Fighting: ${rolls.map(r => r.parts?.[0]).join(", ")}${own ? "" : " (base roll only: parts and rolls not lined up)"}`
       + (own?.unknown ? ` (${own.unknown} added part(s) of unknown origin left as rolled)` : ""));
   }

@@ -115,13 +115,15 @@ export async function setReadyPlan(actor, { option, trigger, target: targetUuid=
   if ( option.spell ) {
     const spell = await fromUuid(option.activity);
     if ( option.level > 0 ) {
+      if ( readBudget(combatant).bonusSpellCast ) { ui.notifications.warn(loc("Souci.slotAlreadyCast")); return null; }
       if ( !slot || !(await spendSlot(actor, slot)) ) { ui.notifications.warn(loc("Pret.SansEmplacement")); return null; }
       plan.slot = slot;
     }
     const held = spell ? await holdSpell(spell) : null;
     plan.held = held?.uuid ?? null;
   }
-  await writeBudget(combatant, { ...readBudget(combatant), readied: plan });
+  await writeBudget(combatant, { ...readBudget(combatant), readied: plan,
+    ...(option.spell && option.level > 0 ? { incompatibleSpellCast: true, slotCast: true } : {}) });
   const when = loc(`Pret.Si.${trigger}`) + (plan.targetName ? ` (${plan.targetName})` : "");
   if ( token ) notice(token, loc("Pret.Annonce", { action: plan.name }), "info");
   await say({ actor, token }, loc("Pret.Carte", { name: esc(actor.name), action: esc(plan.name), when: esc(when) }));

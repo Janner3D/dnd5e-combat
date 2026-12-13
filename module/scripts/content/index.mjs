@@ -26,11 +26,9 @@ import { BANISHES, ENDS_WHEN, WARDS_CONDITIONS } from "./endings.mjs";
 import { DAMAGE_SHIELDS, HIT_DICE_HEALS } from "./defenses.mjs";
 import { BREAKS_ON, NO_REACTIONS, ACTION_OR_BONUS, SINGLE_ATTACK, SPELL_FAILURES, NO_ATTACKS_OR_SPELLS, NO_SPELLS, KNOWN_TO_ORIGIN, CONTROL, CURES, FIGHTING_ADVANTAGE, SAVED_EFFECTS, SIZE_CHANGES, ORDER_LISTS, FLEE_ON_FAILED_SAVE } from "./spells.mjs";
 import { PHANDELVER } from "./phandelver.mjs";
-import { ADVENTURES_IN_FAERUN } from "./adventures-in-faerun.mjs";
 import { RAVENLOFT } from "./ravenloft.mjs";
 import { TASHAS } from "./tashas.mjs";
 import { TOMB_OF_ANNIHILATION } from "./tomb-of-annihilation.mjs";
-import { ARCANA_UNLEASHED } from "./arcana-unleashed.mjs";
 import { MONSTERS } from "./monsters.mjs";
 import { ROGUE } from "./rogue.mjs";
 import { FIGHTER } from "./fighter.mjs";
@@ -85,8 +83,7 @@ export const BRICKS = Object.freeze([
  */
 export const ENTRY_TABLES = Object.freeze([
   FLEE_ON_FAILED_SAVE, CONTROL, RAVENLOFT, TASHAS, MONSTERS, ROGUE, FIGHTER, BARBARIAN, CANTRIPS, MONK, PALADIN, RANGER, CLERIC, WIZARD, WARLOCK,
-  DRUID, SPECIES, FEATS, SORCERER, BARD, SPELL_RULES, GEAR, ITEM_FIXES, PHANDELVER, TOMB_OF_ANNIHILATION, ADVENTURES_IN_FAERUN,
-  ARCANA_UNLEASHED
+  DRUID, SPECIES, FEATS, SORCERER, BARD, SPELL_RULES, GEAR, ITEM_FIXES, PHANDELVER, TOMB_OF_ANNIHILATION
 ]);
 
 /**
@@ -101,7 +98,6 @@ export const SRD_ALIASES = Object.freeze({
   "arcane-sword": "mordenkainens-sword", "faithful-hound": "mordenkainens-faithful-hound",
   "magnificent-mansion": "mordenkainens-magnificent-mansion",
   // §438 : le Manuel des joueurs 3.0.0 prend aussi ces identifiants du SRD.
-  "storm-of-radiance": "jallarzis-storm-of-radiance",
   // Même trou, hors des sorts de mage déjà relevés : un sort et trois objets que le SRD 2024 renomme en gardant l'id de document et les
   // ids d'activité et d'effet du livre (vérifié dans `dnd5e.spells24` et `dnd5e.equipment24`, dnd5e 6.1.0).
   "freezing-sphere": "otilukes-freezing-sphere", "iron-bands": "iron-bands-of-bilarro", "crawler-mucus": "carrion-crawler-mucus",
@@ -110,6 +106,13 @@ export const SRD_ALIASES = Object.freeze({
   // mêmes ids d'activité, vérifié dans `dnd5e.spells24` et le module du Manuel).
   "secret-chest": "leomunds-secret-chest"
 });
+
+export const REVISED_ONLY = Object.freeze([
+  "abjure-foes", "sear-undead", "elemental-epitome", "steps-of-the-fey", "boon-of-fate", "boon-of-dimensional-travel",
+  "shining-smite", "storm-of-radiance", "jallarzis-storm-of-radiance", "yolandes-regal-presence", "starry-wisp",
+  "arcane-vigor", "befuddlement", "monks-focus", "weapon-mastery", "brutal-strike", "tactical-mind", "sorcery-incarnate",
+  "tashas-bubbling-cauldron", "fount-of-moonlight", "power-word-fortify", "elementalism"
+]);
 
 function build() {
   const table = {};
@@ -128,6 +131,8 @@ function build() {
     if ( table[phb] && !table[srd] ) table[srd] = table[phb];
     else if ( table[srd] && !table[phb] ) table[phb] = table[srd];
   }
+  // Secondary tables can reintroduce a revised feature after its class entry is removed.
+  for ( const id of REVISED_ONLY ) delete table[id];
   return Object.freeze(table);
 }
 

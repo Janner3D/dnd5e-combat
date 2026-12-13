@@ -28,6 +28,7 @@ describe("agrippeur qui traîne sa victime (Agrippé, « Déplaçable »)", () =
     expect(dragMultiplier(2, [2])).toBe(2);   // M traîne M
     expect(dragMultiplier(2, [1])).toBe(2);   // M traîne P : un seul cran
     expect(dragMultiplier(3, [1])).toBe(1);   // G traîne P : deux crans
+    expect(dragMultiplier(1, [0])).toBe(2);   // Small carrying Tiny
     expect(dragMultiplier(2, [0])).toBe(1);   // TP
     expect(dragMultiplier(2, [])).toBe(1);    // personne
     expect(dragMultiplier(3, [1, 3])).toBe(2); // une victime lourde suffit

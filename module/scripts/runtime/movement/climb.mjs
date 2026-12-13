@@ -3,7 +3,7 @@
  * `climb`, monte sur place (même case, élévation + N cases — un déplacement mesuré en 3D par le cœur, payé au budget du tour : dnd5e
  * ajoute 1 ft par ft sans vitesse d'escalade, rien avec), puis marche le long du mur à cette hauteur (le mode `climb` laisse
  * l'élévation libre, runtime/movement/altitude.mjs). Revenue au sol, elle reprend son mode d'avant.
- *  - Règles `2024` (défaut) : aucun jet (glossaire « Climbing » du Manuel des joueurs) ; `house` : DD 15 Force (Athlétisme) pour
+ *  - Règles `2014` (défaut) : aucun jet (glossaire « Climbing » du Manuel des joueurs) ; `house` : DD 15 Force (Athlétisme) pour
  *    partir, puis à chaque tour en combat (au début du sien) ou toutes les 10 s hors combat — un échec fait tomber.
  *  - Chute : celle de dnd5e (`TokenDocument5e#updateFalling` puis `#plummet`, documents/token.mjs:398-444 — 1d6 par 10 ft, À terre
  *    si dégâts). dnd5e ne réévalue la chute qu'après un déplacement : un grimpeur mis À terre, Neutralisé, Agrippé ou sans vitesse
@@ -12,14 +12,14 @@
  *  - **Plafonds (lot 2)** : « Grimper au plafond » (depuis le mur, ou depuis le sol près d'un mur) sous une Surface `move` : le token
  *    monte en `climb` jusqu'au plafond moins sa hauteur, drapeau `climb.ceiling`, statut « Au plafond » ; il marche ensuite sous tout
  *    le plafond (l'A* ne lui laisse que les cases où le plafond est à la même hauteur, adapter/movement/path-world.mjs), un mur n'est plus
- *    nécessaire ; sortir de sous le plafond est refusé (règles 2024) ou fait tomber (maison). Réservé aux créatures qui en ont la
+ *    nécessaire ; sortir de sous le plafond est refusé (règles 2014) ou fait tomber (maison). Réservé aux créatures qui en ont la
  *    capacité (`canWalkCeilings` : Pattes d'araignée, Pantoufles, Cape d'arachnide, contenu `climbsCeilings`) ; en mode maison, toute
  *    créature l'essaie au DD 20, refait à chaque tour comme le DD 15 du mur. Le MJ actif met le token la tête en bas (`texture.scaleY`
  *    inversé, l'échelle d'origine gardée dans un drapeau et rendue en quittant le plafond, chute comprise) si le réglage « Orienter les
  *    tokens dans le sens du mouvement » est inactif. « Descendre le long du mur » (près d'un mur) ramène au mur puis au sol.
  *  - **Contenu (lot 3, §195)** : « Courir sur le mur » (Mouvement acrobatique du moine) — la même montée, sans test, à son tour (ou hors
  *    combat) ; il tombe s'il finit son tour encore au mur. Les Pantoufles d'araignée ne donnent pas le plafond sur une surface glissante
- *    (Graisse, Huile) : pas d'entrée de menu, et un marcheur de plafond qui n'y tient que par elles en tombe (règles 2024). La chute de dnd5e
+ *    (Graisse, Huile) : pas d'entrée de menu, et un marcheur de plafond qui n'y tient que par elles en tombe (règles 2014). La chute de dnd5e
  *    (`fallLikeDnd5e`) sert aussi à l'Inversion de la gravité (runtime/spells/elevation-spells.mjs).
  */
 
@@ -569,7 +569,7 @@ const syncFlip = token => enqueue(`climb-flip:${token.uuid}`, async () => {
 }).catch(err => console.error(`${MODULE_ID} | ceiling flip`, err));
 
 /**
- * Un joueur au plafond ne sort pas de sous le plafond en marchant (règles 2024 : on y reste accroché tant qu'il y a un plafond ; en
+ * Un joueur au plafond ne sort pas de sous le plafond en marchant (règles 2014 : on y reste accroché tant qu'il y a un plafond ; en
  * mode « maison », il en sort et tombe — `onTokenUpdated`). Les déplacements du moteur (`altitude`, `forced`), les téléportations, la
  * chute et le MJ passent.
  */
@@ -770,7 +770,7 @@ async function onTokenUpdated(token, changes) {
   // §196 : glissé loin du mur par le MJ (ou en mode « maison »), le grimpeur lâche prise.
   if ( moved && isClimbing(token) && !isOnCeiling(token) && !holdsWallAt(token, positionOf(token._source)) ) await fall(token, "noWall");
   else if ( moved && isOnCeiling(token) && !hangsAt(token) ) await fall(token, "noCeiling");
-  // §195 : règles 2024, au plafond par les seules Pantoufles au-dessus d'une surface glissante (glissé là par le MJ) : il tombe. En mode
+  // §195 : règles 2014, au plafond par les seules Pantoufles au-dessus d'une surface glissante (glissé là par le MJ) : il tombe. En mode
   // « maison », il reste — le DD 20 est alors dû, comme pour qui n'a pas la capacité (`checkWanted`).
   else if ( moved && isOnCeiling(token) && (climbRules() !== "house") && !canWalkCeilingsAt(token) ) await fall(token, "slippery");
 }
@@ -932,7 +932,7 @@ const docOf = token => token?.document ?? token ?? null;
  * proposerait maintenant. null sans token ni acteur.
  * @param {Token|TokenDocument} token
  * @returns {{climbing: boolean, onCeiling: boolean, acrobatic: boolean, elevation: number, height: number, units: string, speed: number,
- *   native: boolean, multiplier: number, walksCeilings: boolean, enabled: boolean, rules: "2024"|"house", canClimb: boolean, canRun: boolean,
+ *   native: boolean, multiplier: number, walksCeilings: boolean, enabled: boolean, rules: "2014"|"house", canClimb: boolean, canRun: boolean,
  *   canCeiling: boolean, canDown: boolean, canDrop: boolean}|null}
  */
 export function climbStateOf(token) {
@@ -1072,8 +1072,8 @@ export const climbApi = Object.freeze({
 export function registerClimb() {
   game.settings.register(MODULE_ID, CLIMB_RULES_SETTING, {
     name: `DND5ECOMBAT.Reglage.${CLIMB_RULES_SETTING}.Nom`, hint: `DND5ECOMBAT.Reglage.${CLIMB_RULES_SETTING}.Aide`, scope: "world", config: true,
-    type: String, choices: { 2024: `DND5ECOMBAT.Reglage.${CLIMB_RULES_SETTING}.2024`, house: `DND5ECOMBAT.Reglage.${CLIMB_RULES_SETTING}.house` },
-    default: "2024"
+    type: String, choices: { 2014: `DND5ECOMBAT.Reglage.${CLIMB_RULES_SETTING}.2014`, house: `DND5ECOMBAT.Reglage.${CLIMB_RULES_SETTING}.house` },
+    default: "2014"
   });
   CONFIG.queries[CLIMB_QUERY] = handleClimbQuery;
   const executor = { executor: true };

@@ -4,7 +4,9 @@
  */
 import { describe, it, expect } from "vitest";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
-import { CONTENT, SHIPPED, SRD_ALIASES } from "../module/scripts/content/index.mjs";
+import { SRD_ALIASES } from "../module/scripts/content/index.mjs";
+// Historical data exercises extension points; this fixture is never registered in Legacy.
+import { CONTENT, SHIPPED } from "./fixtures/revised-examples.mjs";
 import { hiddenAtLevel } from "../module/scripts/core/engine/level-gate.mjs";
 import { phbDifferences, phbShape, renamedSourceItem, citesSubclass, grantedForwards, withoutGrantedForwards,
   CAST_ENCHANTMENT_ID, withoutCastEnchantment, keepCastEnchantment } from "../module/scripts/core/diagnostic/phb-update.mjs";
@@ -21,7 +23,7 @@ const damageOf = (id, i=0) => CONTENT[id].triggers[i].do.find(s => s.type === "d
 
 describe("§438 : identifiants du Manuel 3.0.0", () => {
   it("Tempête radieuse de Jallarzi sous son identifiant du SRD", () => {
-    expect(SRD_ALIASES["storm-of-radiance"]).toBe("jallarzis-storm-of-radiance");
+    expect(SRD_ALIASES["storm-of-radiance"]).toBeUndefined();
     expect(CONTENT["storm-of-radiance"]).toEqual(CONTENT["jallarzis-storm-of-radiance"]);
     expect(CONTENT["black-tentacles"]).toBeTruthy();
   });
@@ -191,10 +193,10 @@ describe("§438 : la règle d'invocation suit l'aptitude qui lance le sort (Comp
   companion.actor = actor;
   const copy = { name: "Find Familiar", actor, system: { identifier: "find-familiar" },
     flags: { dnd5e: { cachedFor: ".Item.phbdrdWildCompan.Activity.iS5gQuNiriMwrrWg" } } };
-  it("la copie lancée par le Compagnon sauvage part au Repos long ; le sort lancé seul, non", () => {
+  it("la copie lancée par le Compagnon sauvage dure la moitié du niveau en heures ; le sort lancé seul, non", () => {
     // contentOf lit la surcouche du monde (réglage) : vide ici.
     globalThis.game = { settings: { get: () => ({ v: 0, entries: {} }) } };
-    expect(summonRuleOf(copy)).toMatchObject({ familiar: true, initiative: "own", endsOnLongRest: true });
+    expect(summonRuleOf(copy)).toMatchObject({ familiar: true, initiative: "own", lasts: { value: "floor(@classes.druid.levels / 2)", units: "hour" } });
     const plain = { ...copy, flags: {} };
     expect(summonRuleOf(plain)).toMatchObject({ familiar: true, initiative: "own" });
     expect(summonRuleOf(plain).endsOnLongRest).toBeUndefined();

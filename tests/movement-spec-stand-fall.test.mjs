@@ -13,7 +13,7 @@ vi.mock("../module/scripts/adapter/content/content.mjs", async () => {
   const { MONK } = await import("../module/scripts/content/monk.mjs");
   const { CONTROL } = await import("../module/scripts/content/spells.mjs");
   const table = { ...FEATS, ...ROGUE, ...MONK, ...CONTROL };
-  return { contentOf: item => ({ entry: table[item?.system?.identifier] ?? null }) };
+  return { identifierOf: item => ({ id: item.system?.identifier }), contentOf: item => ({ entry: table[item?.system?.identifier] ?? null }) };
 });
 vi.mock("../module/scripts/adapter/turn/turn.mjs", () => ({
   combatantFor: () => world.combatant,
@@ -213,9 +213,9 @@ describe("MOV-74 — Athlete, Second-Story Work and Step of the Wind change the 
     expect(jumpRulesOf({ items: [item("alert")], effects: [] })).toMatchObject({ runUp: 10, useDex: false });
   });
 
-  it("Step of the Wind paid with a Focus Point doubles the jump for the turn; its free form does not", async () => {
+  it("Step of the Wind paid with Ki doubles the jump for the turn; its free form does not", async () => {
     world.combatant = {};
-    const focus = { system: { identifier: "monks-focus" } };
+    const focus = { system: { identifier: "step-of-the-wind" } };
     const use = async (activity) => { for ( const fn of world.handlers.get("dnd5e.postUseActivity") ) await fn(activity); };
     await use({ id: "0MuRZ0Ur95xQTKFq", item: focus, actor: { name: "Monk" }, free: true });
     expect(world.written).toEqual([]);

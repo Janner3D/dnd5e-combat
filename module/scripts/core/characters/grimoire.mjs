@@ -6,9 +6,7 @@
  */
 
 /**
- * Comment lancer un sort qui a l'étiquette Rituel (règle 2024 : « si vous l'avez préparé, vous pouvez le lancer en rituel : 10 minutes
- * de plus, sans dépenser d'emplacement » ; Savoir rituel du Magicien : « tout sort de votre grimoire qui a l'étiquette Rituel, même non
- * préparé, mais seulement en rituel »). Un rituel prend 10 minutes : jamais en combat.
+ * A 2014 ritual requires a qualifying class or ritual feature, checked by the adapter.
  * @param {{ritual: boolean, requiresSlot: boolean, inCombat: boolean, prepared: boolean, adept: boolean, slotLeft: boolean}} c
  *   `adept` : le lanceur a Savoir rituel et le sort vient de son grimoire ; `slotLeft` : un emplacement du niveau du sort ou plus.
  * @returns {"none"|"ritual"|"ask"}  « ritual » : en rituel d'office ; « ask » : rituel ou emplacement, au joueur.

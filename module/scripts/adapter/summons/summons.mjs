@@ -13,7 +13,7 @@ import { initiativeAfter } from "../../core/turn/turn.mjs";
 import { summonRuleOf } from "../content/content.mjs";
 import { expiryTime } from "../../core/areas/area.mjs";
 import { readTimeFactors } from "../areas/areas.mjs";
-import { summonChoices, profilesAtLevel, mmActorId, srdMonsterId, actorIdOf, summonCountFormula } from "../../core/summons/summon.mjs";
+import { summonChoices, profilesAtLevel, srdMonsterId, actorIdOf, summonCountFormula } from "../../core/summons/summon.mjs";
 
 /**
  * §383 : ce qu'une activité « summon » laisse choisir à la pose (profils disponibles à ce niveau — `availableProfiles`,
@@ -33,7 +33,7 @@ export const MM_ACTORS = "dnd-monster-manual.actors";
 export const SRD24_ACTORS = "dnd5e.actors24";
 /** §392 : les créatures du SRD 2014 de dnd5e — le dernier recours, et la cible des liens cassés du DMG. */
 export const SRD14_ACTORS = "dnd5e.monsters";
-const REPAIR_PACKS = [MM_ACTORS, SRD24_ACTORS, "dnd-players-handbook.actors", "dnd-dungeon-masters-guide.actors"];
+const REPAIR_PACKS = [SRD14_ACTORS];
 
 /** §392 : l'uuid d'un acteur au même id qu'un lien cassé, dans le premier compendium d'acteurs qui l'a ; null sinon. */
 function repairedActorUuid(uuid) {
@@ -44,14 +44,7 @@ function repairedActorUuid(uuid) {
   const found = actorPacks.filter(p => p.index?.has(id)).sort((a, b) => rank(a) - rank(b))[0];
   return found ? `Compendium.${found.collection}.Actor.${id}` : null;
 }
-const PREFERRED_PACKS = [MM_ACTORS, SRD24_ACTORS];
-
-/**
- * §386 (demande de l'utilisateur) : la créature à invoquer pour un profil qui désigne une créature du SRD 2014 de dnd5e
- * (`dnd5e.monsters` : les goules, blêmes, nécrophages et momies de Création de morts-vivants) — la même (nom anglais → `mmActorId`)
- * dans le Monster Manual 2024, sinon dans le SRD 2024 de dnd5e, sinon l'uuid du profil. Les index des compendiums sont
- * chargés au démarrage du monde.
- */
+// Preserve the original stat block. Never upgrade a legacy summon by name.
 export function preferredSummonUuid(uuid) {
   // §392 : un lien cassé vers une créature du SRD 2014 (le DMG pointe `dnd-dungeon-masters-guide.actors.Actor.<id>` pour un id qui
   // n'existe que dans `dnd5e.monsters` : Hache des seigneurs nains, Sacs à malices, Cors du Valhalla… n'invoquaient rien).
@@ -59,13 +52,6 @@ export function preferredSummonUuid(uuid) {
   // même id est cherché dans tous les compendiums d'acteurs, dans l'ordre de `REPAIR_PACKS`, puis les autres, le SRD 2014 en dernier.
   let source = uuid;
   if ( uuid && !srdMonsterId(uuid) && !fromUuidSync(uuid, { strict: false }) ) source = repairedActorUuid(uuid) ?? uuid;
-  if ( !srdMonsterId(source) ) return source;
-  const id = mmActorId(fromUuidSync(source, { strict: false })?.name);
-  if ( id ) {
-    for ( const packId of PREFERRED_PACKS ) {
-      if ( game.packs?.get(packId)?.index?.has(id) ) return `Compendium.${packId}.Actor.${id}`;
-    }
-  }
   return source;
 }
 

@@ -82,7 +82,7 @@ const clamp01 = x => Math.min(1, Math.max(0, x));
 
 /**
  * Chance qu'une sauvegarde échoue (§15.3, dette réglée le 2026-09-27) : d20 + bonus < DD. Pas de réussite ni d'échec
- * automatique au dé naturel pour une sauvegarde (règles 2024 : seul le jet d'attaque a son 1 et son 20) ; un état peut
+ * automatique au dé naturel pour une sauvegarde (règles 2014 : seul le jet d'attaque a son 1 et son 20) ; un état peut
  * la faire échouer d'office (Paralysé en Force ou Dextérité), une immunité la rendre sans objet.
  * @param {object} save
  * @param {number} save.dc

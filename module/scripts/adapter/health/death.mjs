@@ -206,7 +206,7 @@ export function planDamageAtZero(actor, amount, updates, options) {
   // §16.11 : ce qu'une réserve (Égide arcanique) a absorbé, inscrit plus tôt dans ce même hook, n'atteint pas la créature.
   const incoming = Math.max(0, amount - (options?.[MODULE_ID]?.absorbed ?? 0));
   const through = incoming - Math.min(hp.temp ?? 0, incoming);
-  // §210 : un coup de mêlée non létal — à 1 PV au lieu de 0, Inconsciente (posé après, `settleDamageAtZero`).
+  // §210 : un coup de mêlée non létal — stable à 0 PV, Inconsciente (posé après, `settleDamageAtZero`).
   const knocker = knockOutAtZero(actor, through, updates, options);
   if ( knocker ) {
     options[MODULE_ID] = { ...(options[MODULE_ID] ?? {}), knockedOut: knocker };
@@ -251,10 +251,12 @@ export function planDamageAtZero(actor, amount, updates, options) {
 
 /** `dnd5e.applyDamage` : pose Mort, retire Stabilisé, et le dit dans le chat. */
 export async function settleDamageAtZero(actor, amount, options) {
-  // §210 : assommée — Inconsciente à 1 PV, jusqu'à des PV regagnés ou des premiers soins (runtime/health/knockout.mjs).
+  // §210 : assommée — Inconsciente et stable à 0 PV (runtime/health/knockout.mjs).
   const knocker = options?.[MODULE_ID]?.knockedOut;
   if ( knocker ) {
     await actor.setFlag(MODULE_ID, KNOCKED_OUT_FLAG, { by: knocker });
+    await setDeathStatus(actor, "stable");
+    await dropAutoDead(actor);
     if ( !actor.statuses.has("unconscious") ) await actor.toggleStatusEffect("unconscious", { active: true });
     await announce(actor, "Assomme", { by: knocker }, "knockedOut");
     return { knockedOut: knocker };
