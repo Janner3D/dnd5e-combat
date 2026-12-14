@@ -5,11 +5,9 @@ import { CONTENT } from "../module/scripts/content/index.mjs";
 const valid = entry => validateEntry(entry, { at: "x." });
 
 describe("§288 : données du PHB défectueuses", () => {
-  it("Flèche de foudre : ses dés remplacent ceux de l'arme, moitié sur un raté, éclat de Dextérité à 3 m", () => {
-    const rule = CONTENT["lightning-arrow"].smite;
-    expect(rule).toMatchObject({ damage: "dnd5eactivity000", ranged: true, replaces: true, onMiss: "half" });
-    expect(rule.blast).toEqual({ activity: "dnd5eactivity200", radius: 10, units: "ft", ability: "dex" });
-    expect(valid({ smite: rule })).toEqual([]);
+  it("requires ranger spells before attacks and retains the Divine Smite feature", () => {
+    for ( const id of ["lightning-arrow", "hail-of-thorns", "ensnaring-strike"] ) expect(CONTENT[id]?.smite).toBeUndefined();
+    expect(CONTENT["divine-smite"].smite).toBeDefined();
   });
 
   it("schéma de `smite` : `replaces`, `onMiss`, `blast`", () => {

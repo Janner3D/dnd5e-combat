@@ -679,10 +679,9 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 7. life steal: HP not regained
 8. rise: damage not recorded
 9. effect end on magical healing: not played
-10. Rage: damage upkeep
-11. swallow: damage from inside not counted _(MJ)_
-12. oil: not ignited
-13. flammable: not ignited by fire damage
+10. swallow: damage from inside not counted _(MJ)_
+11. oil: not ignited
+12. flammable: not ignited by fire damage
 
 ### `dnd5e.calculateDamage`
 
@@ -814,8 +813,9 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 2. 0 HP: failures not counted
 3. damage taken: source not recorded
 4. healing blocked
-5. Wild Shape: excess damage
-6. floating texts: damage by type
+5. Rage: damage upkeep
+6. Wild Shape: excess damage
+7. floating texts: damage by type
 
 ### `dnd5e.preApplyEnchantment`
 
@@ -1424,11 +1424,12 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 14. burning: flammable zone not ignited by a burning creature _(MJ)_
 15. combat launch: seen creature not shown _(MJ)_
 16. passive perception _(MJ)_
-17. tracker: movement
-18. perception: Devil's Sight or blind hearing not granted after an update
+17. Wild Shape: unlinked token at 0 Hit Points _(MJ)_
+18. tracker: movement
 19. perception: Devil's Sight or blind hearing not granted after an update
-20. sneak: cones redrawn
-21. area heights: labels redrawn
+20. perception: Devil's Sight or blind hearing not granted after an update
+21. sneak: cones redrawn
+22. area heights: labels redrawn
 
 ### `updateWall`
 

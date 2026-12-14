@@ -28,7 +28,7 @@ import { combatantFor, readBudget, currentTurnKey, isOwnTurn, losesOnlyOneReacti
 import { cannotReact } from "../../core/turn/reaction-loss.mjs";
 import { borneItemOf, comesFromItemEffect } from "./facts.mjs";
 import { slotsFor } from "../turn/ready.mjs";
-import { counterOf, resolveCounter, counteredSlot, castLevelFor } from "../spells/counter.mjs";
+import { spellReactionPending, counterOf, resolveCounter, counteredSlot, castLevelFor } from "../spells/counter.mjs";
 import { polearmFits } from "../../core/characters/feats.mjs";
 import { spendItemUses } from "../turn/uses.mjs";
 import { victimsOf } from "../attack/grapple.mjs";
@@ -233,10 +233,7 @@ export function meleeAttacksOf(actor) {
   let reach = 0;
   let units = "ft";
   for ( const item of actor.items ) {
-    // « Une attaque de corps à corps avec une arme ou une attaque à mains nues » (PHB 2024, Attaques d'opportunité) :
-    // pour un personnage, ses seuls items d'arme équipés (l'Attaque à mains nues en est un) — ni sort (Crosse des druides,
-    // Fouet épineux), ni capacité (Pacte de la lame), ni consommable (parchemin) ; pour un monstre, ses armes et ses
-    // attaques naturelles (capacité à attaque d'arme : Griffes, Morsure).
+    // 2014 melee attack options include held weapons, unarmed strikes and natural attacks.
     const weaponItem = item.type === "weapon";
     // §428 : l'Attaque à mains nues ne se « tient » pas — elle compte toujours, équipée ou non. Celle que le moteur pose sur les
     // personnages est créée non équipée (adapter/turn/basics.mjs) : un personnage qui n'avait qu'un arc en main n'avait aucune attaque de
@@ -246,8 +243,9 @@ export function meleeAttacksOf(actor) {
     for ( const activity of item.system.activities ?? [] ) {
       if ( (activity.type !== "attack") || (activity.attack?.type?.value !== "melee") ) continue;
       if ( !["weapon", "unarmed"].includes(activity.attack?.type?.classification) ) continue;
-      options.push({ activity: activity.uuid, name: item.name, img: item.img });
-      const r = activity.range?.reach ?? item.system.range?.reach ?? 5;
+      options.push({ activity: activity.uuid, name: item.name, img: item.img,
+        reach: item.system.range?.reach ?? activity.range?.reach ?? 5, units: item.system.range?.units ?? activity.range?.units ?? "ft" });
+      const r = item.system.range?.reach ?? activity.range?.reach ?? 5;
       if ( r > reach ) { reach = r; units = activity.range?.units ?? item.system.range?.units ?? "ft"; }
     }
   }
@@ -255,8 +253,7 @@ export function meleeAttacksOf(actor) {
 }
 
 /**
- * §136 : Maître d'hast, Attaque réactive — les attaques de corps à corps des armes tenues qui la permettent (bâton, lance, arme
- * Lourde à Allonge), et la plus grande allonge qu'elles donnent ; rien sans un item `reactiveStrike`.
+ * Polearm Master entry attacks are restricted to equipped qualifying polearms.
  */
 export function reactiveStrikesOf(actor) {
   const out = { options: [], reach: 0, units: "ft" };
@@ -266,8 +263,9 @@ export function reactiveStrikesOf(actor) {
     if ( !polearmFits({ baseItem: item.system.type?.baseItem, properties: item.system.properties }) ) continue;
     for ( const activity of item.system.activities ?? [] ) {
       if ( (activity.type !== "attack") || (activity.attack?.type?.value !== "melee") ) continue;
-      out.options.push({ activity: activity.uuid, name: item.name, img: item.img });
-      const r = activity.range?.reach ?? item.system.range?.reach ?? 5;
+      out.options.push({ activity: activity.uuid, name: item.name, img: item.img,
+        reach: item.system.range?.reach ?? activity.range?.reach ?? 5, units: item.system.range?.units ?? activity.range?.units ?? "ft" });
+      const r = item.system.range?.reach ?? activity.range?.reach ?? 5;
       if ( r > out.reach ) { out.reach = r; out.units = activity.range?.units ?? item.system.range?.units ?? "ft"; }
     }
   }
@@ -403,6 +401,7 @@ export async function handleReactionQuery(payload, { user=null }={}) {
     return null;
   }
   // Offer legitimate upcasts in the existing prompt. Slot keys come from the answering actor, never the sender.
+  if ( castLevel !== null && spellReactionPending(actor) ) return null;
   const choices = options.flatMap(option => {
     if ( auto || castLevel === null || !option.activity || option.consume === false || option.usage?.spell?.slot ) return [{ option }];
     const candidate = fromUuidSync(option.activity, { strict: false });
@@ -499,9 +498,9 @@ export async function handleReactionQuery(payload, { user=null }={}) {
   const isCounter = castLevel !== null && activity.item?.type === "spell" && !!counterOf(activity.item);
   if ( chosenSlot ) use.spell = { ...use.spell, slot: chosenSlot.key };
   const slot = isCounter ? counteredSlot(activity, use) : null;
-  if ( chosenSlot && !slot ) return null;
+  if ( chosenSlot && slot !== chosenSlot.key ) return null;
   if ( slot ) use.spell = { ...use.spell, slot };
-  if ( reactionSpellGate && isSpellCast(activity.item) ) {
+  if ( reactionSpellGate && isSpellCast(activity.item) && !option.flags?.readiedRelease ) {
     const goes = await reactionSpellGate(activity, actor, use).catch(err => { console.error(`${MODULE_ID} | counter-counterspell`, err); return true; });
     if ( goes === false ) return null;
   }

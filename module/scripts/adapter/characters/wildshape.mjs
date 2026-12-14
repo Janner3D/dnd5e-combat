@@ -1,3 +1,4 @@
+import { revertedActor } from "../../core/characters/legacy.mjs";
 /**
  * Forme sauvage (SPEC §16.39), lue et écrite dans Foundry. dnd5e 6 fournit la transformation (activité « transform », mode
  * « cr », préréglage `wildshape` : PV, classe, dons, caractéristiques mentales gardés ; PV temporaires ; CA minimale du Cercle
@@ -112,14 +113,18 @@ function revertItemData() {
 export async function transformActor(actor, source, activity) {
   let original = actor;
   if ( actor.isPolymorphed ) {
-    await concentrationToOriginal(actor);
-    original = (await actor.revertOriginalForm({ renderSheet: false })) ?? originalOf(actor);
+    original = await revertForm(actor);
+    if ( !original ) return null;
   }
-  await original.transformInto(await withConcreteImage(source), moonSettings(activity.settings), { renderSheet: false });
-  const shaped = game.actors.filter(a => a.isPolymorphed && (a.getFlag("dnd5e", "originalActor") === original.id))
-    .sort((a, b) => (b._stats?.createdTime ?? 0) - (a._stats?.createdTime ?? 0))[0] ?? null;
-  if ( !shaped ) return null;
-  await concentrationToForm(original, shaped);
+  const prior = new Set(game.actors.map(a => a.id));
+  const result = await original.transformInto(await withConcreteImage(source), moonSettings(activity.settings), { renderSheet: false });
+  // The native transform returns a TokenDocument for synthetic actors, and the updated token list for linked ones.
+  // Never attach flags or grant a revert action to an older form after a cancelled transformation.
+  const linked = a => a?.isPolymorphed && (a.getFlag("dnd5e", "originalActor") === original.id);
+  const shaped = original.isToken ? result?.actor : (Array.isArray(result) ? result.map(t => t.actor).find(linked) : null)
+    ?? game.actors.find(a => !prior.has(a.id) && linked(a));
+  if ( !shaped?.isPolymorphed ) return null;
+  if ( !original.isToken ) await concentrationToForm(original, shaped);
   await shaped.setFlag(MODULE_ID, "wildShape", { item: activity.item?.name ?? null, expiresAt: formExpiry(activity) });
   if ( !revertActivityOf(shaped) ) await shaped.createEmbeddedDocuments("Item", [revertItemData()]);
   return shaped;
@@ -127,7 +132,7 @@ export async function transformActor(actor, source, activity) {
 
 /** The 2014 beast uses its own HP and AC and receives no Circle spell list. */
 export function moonSettings(settings) {
-  if ( !settings ) return settings;
+  if ( !settings ) return undefined; // dnd5e constructs its TransformationSetting only for undefined.
   const keep = Array.from(settings.keep ?? []).filter(k => !["hp", "languages", "type"].includes(k));
   const changes = { keep, minimumAC: "", tempFormula: "", spellLists: [] };
   return (typeof settings.clone === "function") ? settings.clone(changes) : { ...settings, ...changes };
@@ -170,8 +175,8 @@ async function wildcardFiles(path) {
 /** Revient à la forme d'origine. MJ actif. */
 export async function revertForm(actor) {
   if ( !actor?.isPolymorphed ) return null;
-  await concentrationToOriginal(actor);
-  return actor.revertOriginalForm({ renderSheet: false });
+  if ( !actor.isToken ) await concentrationToOriginal(actor);
+  return revertedActor(await actor.revertOriginalForm({ renderSheet: false }));
 }
 
 /** Un acteur en Forme sauvage (posée par le moteur). */
@@ -187,8 +192,15 @@ export function formShouldEnd(actor) {
 
 /** Les acteurs dont la forme a fait son temps. */
 export function expiredForms(now=game.time.worldTime) {
-  return game.actors.filter(a => {
-    const at = isWildShaped(a) ? a.getFlag(MODULE_ID, "wildShape")?.expiresAt : null;
+  // Token deltas can carry the entire form. Inspect flags before constructing synthetic actors.
+  const forms = game.actors.filter(isWildShaped);
+  for ( const scene of game.scenes ?? [] ) {
+    for ( const token of scene.tokens ) {
+      if ( !token.actorLink && token.delta?.flags?.[MODULE_ID]?.wildShape && isWildShaped(token.actor) ) forms.push(token.actor);
+    }
+  }
+  return forms.filter(a => {
+    const at = a.getFlag(MODULE_ID, "wildShape")?.expiresAt;
     return Number.isFinite(at) && (at <= now);
   });
 }

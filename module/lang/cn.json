@@ -1418,7 +1418,7 @@
   "DND5ECOMBAT.Moine.Deluge.Visee": "疾风连击：请选择此次打击的目标（剩余 {n} 次，右键点击取消）。",
   "DND5ECOMBAT.Moine.Deluge.Retour": "疾风连击",
   "DND5ECOMBAT.Chatiment.Titre": "斩击 — {name}",
-  "DND5ECOMBAT.Chatiment.Question": "你命中了{name}。要用附赠动作施放斩击法术吗？",
+  "DND5ECOMBAT.Chatiment.Question": "你命中了{name}。要使用斩击吗？",
   "DND5ECOMBAT.Chatiment.Niveau": "{item}（{level} 环）",
   "DND5ECOMBAT.Chatiment.Gratuit": "{item}（免费施放）",
   "DND5ECOMBAT.Chatiment.Aucun": "不使用斩击",

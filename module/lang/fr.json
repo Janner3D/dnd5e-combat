@@ -1461,7 +1461,7 @@
   "DND5ECOMBAT.Moine.Deluge.Visee": "Déluge de coups : choisissez la cible de la frappe ({n} restante(s) ; clic droit : renoncer)",
   "DND5ECOMBAT.Moine.Deluge.Retour": "Déluge de coups",
   "DND5ECOMBAT.Chatiment.Titre": "Châtiment — {name}",
-  "DND5ECOMBAT.Chatiment.Question": "Vous touchez {name}. Lancer un châtiment (action Bonus) ?",
+  "DND5ECOMBAT.Chatiment.Question": "Vous touchez {name}. Utiliser un châtiment ?",
   "DND5ECOMBAT.Chatiment.Niveau": "{item} (niveau {level})",
   "DND5ECOMBAT.Chatiment.Gratuit": "{item} (gratuit)",
   "DND5ECOMBAT.Chatiment.Aucun": "Pas de châtiment",

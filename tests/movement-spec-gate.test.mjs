@@ -18,11 +18,11 @@ vi.mock("../module/scripts/adapter/turn/turn.mjs", () => ({
 }));
 vi.mock("../module/scripts/adapter/summons/pilot.mjs", () => ({ pilotOf: () => null, summonerToken: () => null, groupTokens: () => [] }));
 vi.mock("../module/scripts/adapter/movement/units.mjs", () => ({ lengthIn: n => n }));
-vi.mock("../module/scripts/adapter/movement/movement.mjs", () => ({ continuedFlags: () => null, walkOptions: () => ({}) }));
+vi.mock("../module/scripts/adapter/movement/movement.mjs", () => ({ continuedFlags: () => world.flags, walk: (...args) => world.walkSegment(...args), walkOptions: () => ({}) }));
 vi.mock("../module/scripts/adapter/effects/conditions.mjs", () => ({ fearSources: () => [], leashesOf: () => world.leashes }));
 vi.mock("../module/scripts/adapter/movement/windward.mjs", () => ({ windwardCost: () => world.windward }));
 vi.mock("../module/scripts/runtime/engine/reactions.mjs", () => ({
-  opportunityThreats: () => [], resolveOpportunity: async () => true, splitForReady: () => null, movedByReaction: () => false
+  opportunityThreats: () => world.split ? [world.split.ready] : [], resolveOpportunity: async (t, entries) => !entries.length || world.resolve(t, entries), splitForReady: () => world.split, movedByReaction: () => false
 }));
 vi.mock("../module/scripts/runtime/items/scatter.mjs", () => ({ scatterStop: () => true }));
 vi.mock("../module/scripts/runtime/engine/levels.mjs", () => ({ levelAtLeast: () => true }));
@@ -37,7 +37,7 @@ const { moveIssues, onPreMoveToken } = await import("../module/scripts/runtime/m
 const reset = { combatant: null, cap: 30, occupied: false, grappled: false, windward: 0, barrier: null, ethereal: false, forceWall: false,
   leashes: [], distance: null, answer: true, asked: 0 };
 beforeEach(() => {
-  Object.assign(world, reset);
+  Object.assign(world, reset, { split: null, flags: null, walkSegment: null, resolve: null });
   globalThis.game = { user: { isGM: false } };
   globalThis.CONFIG = { Token: { movement: { actions: { walk: {}, blink: { teleport: true }, displace: {} } } } };
 });
@@ -157,4 +157,23 @@ describe("MOV-155 — limits that hold the GM too", () => {
     world.forceWall = true;
     expect(moveIssues(token(), walk(5, 5))).toEqual([]);
   });
+});
+
+it.each([true, false])("offers a reach reaction once across native checkpoint continuations (continue %s)", async allowed => {
+  const mover = token();
+  const first = [5, 10, 15, 20].map(x => ({ x, action: "walk" }));
+  const ready = { at: 4, enters: true };
+  world.split = { first, ready, before: [], rest: [{ x: 25 }] };
+  world.resolve = vi.fn(() => allowed);
+  world.walkSegment = vi.fn((t, plan, flags) => {
+    world.flags = flags;
+    for ( const step of plan.waypoints ) expect(onPreMoveToken(t, walk(step.x, 5), {})).toBe(true);
+    world.flags = null;
+    return true;
+  });
+  expect(onPreMoveToken(mover, walk(25, 25), {})).toBe(false);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(world.walkSegment).toHaveBeenCalledTimes(1);
+  expect(world.resolve).toHaveBeenCalledExactlyOnceWith(mover, [ready]);
+  expect(mover.move).toHaveBeenCalledTimes(allowed ? 1 : 0);
 });

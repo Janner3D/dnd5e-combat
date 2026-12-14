@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { opportunityAttackers, opportunityMisses, reachStrikers, sentinelStops, sentinelRetaliation } from "../module/scripts/core/engine/reaction.mjs";
+import { opportunityAttackers, opportunityMisses, reachStrikers, sentinelStops, sentinelRetaliation, reachCrossings, reactionBoundary } from "../module/scripts/core/engine/reaction.mjs";
 
 const mover = { disposition: 1, disengaged: true };
 const guard = { disposition: -1, token: "A", enters: 1, hasMeleeAttack: true, reactionAvailable: true, before: 5, after: 10, reach: 5, sentinel: true };
@@ -27,4 +27,19 @@ it("retaliates for attacks against someone else without Sentinel within five fee
   expect(sentinelRetaliation("A", [{ id: "B" }], 5, 5)).toBe(true);
   expect(sentinelRetaliation("A", [{ id: "B" }], 10, 5)).toBe(false);
   expect(sentinelRetaliation("A", [{ id: "A" }, { id: "B", sentinel: true }], 5, 5)).toBe(false);
+});
+
+it("groups attacks by the reach actually crossed, even for multiple melee reaches", () => {
+  expect(reachCrossings([5, 10, 15], [10, 5, 5])).toEqual([{ at: 0, reach: 5 }, { at: 1, reach: 10 }]);
+  expect(reachCrossings([15, 10, 5], [5, 10], true)).toEqual([{ at: 1, reach: 10 }, { at: 2, reach: 5 }]);
+  expect(reachCrossings([5, 10], [10])).toEqual([]);
+});
+
+it("pauses on entry, bundles simultaneous arrivals and checks departures only on resumption", () => {
+  const before = { leaves: true, at: 0 };
+  const arrivals = [{ enters: true, at: 2 }, { ready: true, at: 2 }];
+  const exit = { leaves: true, at: 2 };
+  expect(reactionBoundary([before, ...arrivals, exit])).toMatchObject({ before: [before], at: 2, events: arrivals });
+  expect(reactionBoundary([exit])).toMatchObject({ at: 2, events: [] });
+  expect(reactionBoundary([before])).toBeNull();
 });

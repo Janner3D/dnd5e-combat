@@ -1,5 +1,5 @@
 /** 2014 Rage persists through an attack on a hostile creature or damage since the previous turn. */
-import { mindlessChanges } from "../../core/characters/legacy.mjs";
+import { mindlessChanges, rageDamageTaken, relentlessDC } from "../../core/characters/legacy.mjs";
 import { MODULE_ID, hpByEngine } from "../../constants.mjs";
 import { isRaging, barbarianRule, statusEndsRage, endRage, keepRage, rageKeptOn, relentlessAtZero, recklessChoice } from "../../adapter/characters/rage.mjs";
 import { markData, marksOn } from "../../adapter/attack/mastery.mjs";
@@ -68,7 +68,7 @@ function onTurnEnd(combat, prior) {
 
 function onEffectCreated(effect) {
   const actor = effect.parent;
-  if ( (actor?.documentName !== "Actor") || !effect.statuses?.size || !isRaging(actor) ) return;
+  if ( (actor?.documentName !== "Actor") || effect.disabled || effect.isSuppressed || !effect.statuses?.size || !isRaging(actor) ) return;
   if ( !statusEndsRage(actor, effect.statuses) ) return;
   // À 0 PV avec Rage implacable, la sauvegarde décide avant (l'Inconscient que dnd5e pose tombera si elle réussit).
   if ( ((actor.system.attributes?.hp?.value ?? 1) <= 0) && relentlessAtZero(actor) ) return;
@@ -85,13 +85,13 @@ function onZero(actor) {
     await sleep(AFTER_ZERO_HP_MS);
     const found = relentlessAtZero(actor);
     if ( !found || ((actor.system.attributes?.hp?.value ?? 1) > 0) ) return;
-    const dc = found.activity.save?.dc?.value ?? 10;
+    const dc = relentlessDC(found.item.system.uses?.spent, found.activity.save?.dc?.value);
     const rolls = await actor.rollSavingThrow({ ability: "con", target: dc }, { configure: false },
       { data: { flavor: loc("Rage.ImplacableCarte", { name: actor.name, dc }), flags: { [MODULE_ID]: { relentless: { actor: actor.uuid, dc } } } } });
     const total = rolls?.[0]?.total;
+    if ( Number.isFinite(total) ) await spendItemUses(found.item);
     if ( Number.isFinite(total) && (total >= dc) ) {
       const hp = 1;
-      await spendItemUses(found.item);
       await actor.update({ "system.attributes.hp.value": hp }, hpByEngine());   // PV > 0 : Inconscient, échecs et Stabilisé retirés (runtime/health/death.mjs)
       const token = tokenOf(actor);
       if ( token ) notice(token, loc("Rage.Implacable", { name: actor.name, hp }), "gain");
@@ -335,8 +335,12 @@ export function registerBarbarian() {
   }
   route("createChatMessage", message => (["usage", "attack"].includes(message.type) ? onMessage(message) : null),
     { executor: true, label: "Rage: upkeep not recorded" });
-  route("dnd5e.applyDamage", (actor, amount) => {
-    if ( (amount > 0) && actor?.isOwner && barbarianRule(actor, "rage") ) return keepRage(actor);
+  route("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
+    // Persist upkeep with HP to prevent a second, late write racing the end-of-turn cleanup.
+    const key = currentTurnKey();
+    if ( key && rageDamageTaken(amount, options?.[MODULE_ID]?.absorbed) && actor?.isOwner && barbarianRule(actor, "rage") ) {
+      updates["flags." + MODULE_ID + ".rageKept"] = key;
+    }
   }, { label: "Rage: damage upkeep" });
   route("combatTurnChange", onTurnEnd, { executor: true, label: "Rage: end not evaluated" });
   route("createActiveEffect", onEffectCreated, { executor: true, label: "Rage: end on condition not evaluated" });

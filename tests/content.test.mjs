@@ -246,7 +246,7 @@ describe("contenu livré", () => {
       "glyph-of-warding", "goading-attack", "golden-lions-rare", "grant-save-advantage", "grappler", "grasping-hand",
       "grasping-vine", "grave-dust-flight", "grave-strike", "grave-touched", "grease", "great-weapon-fighting",
       "great-weapon-master", "greater-absorption-ioun-stone", "greater-magic-resistance", "greater-portent", "greater-restoration", "grenade-smoke",
-      "guardian-of-faith", "guiding-bolt", "gust-of-wind", "hail-of-thorns", "hammer-of-thunderbolts", "hammer-of-thunderbolts-enchanted",
+      "guardian-of-faith", "guiding-bolt", "gust-of-wind", "hammer-of-thunderbolts", "hammer-of-thunderbolts-enchanted",
       "hand-of-healing", "hand-of-ultimate-mercy", "harkons-bite", "haste", "heal", "healers-kit",
       "heat-aura", "heat-metal", "heavy-armor-master", "hellish-rebuke", "helm-of-brilliance", "helm-of-brilliance-enchanted",
       "helm-of-telepathy", "heroes-feast", "heroism", "hex", "hideous-laughter", "hold-monster",
@@ -259,7 +259,7 @@ describe("contenu livré", () => {
       "ivory-goats", "jester", "jolt-to-life", "jump", "keoghtoms-ointment", "knowledge-from-a-past-life",
       "lamp", "lantern-bullseye", "lantern-hooded", "lantern-of-revealing", "laser-pistol", "laser-rifle",
       "lay-on-hands", "leomunds-secret-chest", "lesser-restoration", "levitate", "life-drain", "light",
-      "lightbringer", "lightning-arrow", "limited-foresight", "living-shadow", "lolths-sting", "lordly-presence",
+      "lightbringer", "limited-foresight", "living-shadow", "lolths-sting", "lordly-presence",
       "luck-blade-enchanted", "lupin-howl", "luring-song", "mace-of-disruption", "mace-of-smiting", "mace-of-terror",
       "mage-armor", "mage-hand", "mage-slayer", "magic-circle", "magic-missile", "magic-resistance",
       "magic-weapon", "magnificent-mansion", "major-image", "manacles", "maneuvering-attack", "mangonel",
@@ -854,11 +854,11 @@ describe("Frappe piégeuse (§206)", async () => {
     expect(["lg", "huge", "grg"].every(s => sizeAtLeast(s, "lg"))).toBe(true);
     expect(["tiny", "sm", "med", undefined, "xx"].some(s => sizeAtLeast(s, "lg"))).toBe(false);
   });
-  it("déclarée comme un châtiment sur toute attaque d'arme, avec l'Avantage par la taille", async () => {
+  it("préparée avant la frappe, avec avantage selon la taille", async () => {
     const { SPELL_RULES } = await import("../module/scripts/content/spell-rules.mjs").catch(() => ({}));
     const entry = SPELL_RULES?.["ensnaring-strike"];
     if ( !entry ) return;
-    expect(entry.smite).toEqual({ save: "dnd5eactivity000", any: true });
+    expect(entry.smite).toBeUndefined();
     expect(entry.saveAdvantageSize).toBe("lg");
   });
 });

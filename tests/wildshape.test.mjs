@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { knownFormsMax, formRefusal, formMustEnd, beastLimits, concentrationSync } from "../module/scripts/core/characters/wildshape.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
@@ -77,4 +77,56 @@ describe("concentration across a Wild Shape (issue #370)", () => {
     expect(concentrationSync(["b"], [])).toEqual({ remove: [], add: ["b"], keep: [] });
     expect(concentrationSync()).toEqual({ remove: [], add: [], keep: [] });
   });
+});
+
+import { beastOverflow, revertedActor, rageDamageTaken, relentlessDC } from "../module/scripts/core/characters/legacy.mjs";
+
+describe("2014 Wild Shape overflow", () => {
+  it("carries only excess damage and ignores hits held at 1 HP", () => {
+    const hit = { hp: 10, amount: 20, absorbed: 3, temp: 2 };
+    expect(beastOverflow(hit)).toBe(5);
+    expect(beastOverflow({ ...hit, remaining: 1 })).toBe(0);
+    expect(beastOverflow({ ...hit, amount: 15 })).toBe(0);
+    expect(beastOverflow({ ...hit, hp: 0 })).toBe(0);
+  });
+  it("applies the remainder to the correct linked or synthetic actor", () => {
+    const actor = { documentName: "Actor" };
+    expect(revertedActor(actor)).toBe(actor);
+    expect(revertedActor({ documentName: "Token", actor })).toBe(actor);
+    expect(revertedActor(null)).toBeNull();
+    expect(revertedActor({ documentName: "Token" })).toBeNull();
+  });
+});
+
+describe("2014 Rage upkeep", () => {
+  it("distinguishes fully absorbed damage and healing from positive damage", () => {
+    expect(rageDamageTaken(-2)).toBe(false);
+    expect(rageDamageTaken(0)).toBe(false);
+    expect(rageDamageTaken(5, 5)).toBe(false);
+    expect(rageDamageTaken(5, 4)).toBe(true);
+    expect(rageDamageTaken(1)).toBe(true);
+  });
+  it("raises the DC per use without doubling a dynamic native DC", () => {
+    expect(relentlessDC()).toBe(10);
+    expect(relentlessDC(1, 10)).toBe(15);
+    expect(relentlessDC(2, 20)).toBe(20);
+    expect(relentlessDC(0, 10)).toBe(10);
+  });
+});
+
+it("expires linked and synthetic forms without preparing unrelated tokens", async () => {
+  const { expiredForms, moonSettings } = await import("../module/scripts/adapter/characters/wildshape.mjs");
+  expect(moonSettings(null)).toBeUndefined();
+  const linked = { isPolymorphed: true, getFlag: () => ({ expiresAt: 30 }) };
+  const synthetic = { isPolymorphed: true, getFlag: () => ({ expiresAt: 25 }) };
+  const tokens = [
+    { actorLink: true, actor: linked },
+    { delta: { flags: { "dnd5e-combat": { wildShape: {} } } }, actor: synthetic },
+    { get actor() { throw new Error("unexpected preparation"); } }
+  ];
+  vi.stubGlobal("game", { actors: [linked], scenes: [{ tokens }] });
+  try {
+    expect(expiredForms(25)).toEqual([synthetic]);
+    expect(expiredForms(30)).toEqual([linked, synthetic]);
+  } finally { vi.unstubAllGlobals(); }
 });

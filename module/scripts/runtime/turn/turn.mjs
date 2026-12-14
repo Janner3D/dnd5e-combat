@@ -833,14 +833,15 @@ const WASTE_QUERY = `${MODULE_ID}.wasteUse`;
  * §298 (repasse C3) : une utilisation qui ne part pas mais dont l'action est perdue — un sort contré (emplacement débité par la porte), un sort retardé sous Lenteur.
  * Le coût de l'activité est débité au budget de son lanceur (sans emplacement, sans « un sort à emplacement par tour »). MJ actif.
  */
-async function handleWasteUse({ activity: uuid }, { user=null }={}) {
+async function handleWasteUse({ activity: uuid, quickened=false }, { user=null }={}) {
   const activity = await fromUuid(uuid ?? "");
   // §472 : d'un joueur, seulement sa propre activité (refus de sécurité, non forçable).
   if ( !actsFor(user, activity?.actor) ) { console.warn(`${MODULE_ID} | wasteUse query from ${user.name} refused: ${activity?.actor?.name ?? uuid} is not theirs`); return false; }
   const combatant = combatantFor(activity?.actor);
   if ( !activity || !combatant || !game.combat?.started ) return false;
   const before = readBudget(combatant);
-  const request = { ...requestFor(activity), usesSpellSlot: false };
+  const bonus = quickened && activity.item?.type === "spell" && activity.activation?.type === "action";
+  const request = { ...requestFor(activity, bonus ? "bonus" : null), usesSpellSlot: false };
   if ( !request.cost || (request.cost === "free") ) return false;
   const after = spendUse(before, request, { isOwnTurn: isOwnTurn(combatant), attacksPerAction: attacksPerAction(combatant.actor), turnKey: currentTurnKey() });
   await writeBudget(combatant, after);
@@ -849,9 +850,9 @@ async function handleWasteUse({ activity: uuid }, { user=null }={}) {
 }
 
 /** §298 : l'action d'une utilisation qui n'a pas eu lieu est perdue (Contresort, échec sous Lenteur). */
-export function wasteUse(activity) {
+export function wasteUse(activity, { quickened=false }={}) {
   endUsage(activity, "wasted");   // §636
-  return viaActiveGM(WASTE_QUERY, handleWasteUse, { activity: activity.uuid }, { fallback: false });
+  return viaActiveGM(WASTE_QUERY, handleWasteUse, { activity: activity.uuid, quickened }, { fallback: false });
 }
 
 async function onUsageMessage(message) {
@@ -900,6 +901,10 @@ async function onUsageMessage(message) {
     // trajet (Corne chargeante de la Licorne, Charge du Loup-garou).
     if ( !before.disengaged && freesMovement(activity.item) ) await writeBudget(combatant, { ...before, disengaged: true });
     return;
+  }
+  if ( request && message.getFlag(MODULE_ID, "readiedRelease") ) {
+    request.spell = null;
+    request.usesSpellSlot = false;
   }
   if ( request && message.getFlag(MODULE_ID, "recast") ) {
     request.usesSpellSlot = false;

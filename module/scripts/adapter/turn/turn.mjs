@@ -18,6 +18,7 @@ import { MODULE_ID } from "../../constants.mjs";
 import { contentOf, identifierOf, hasClassFeature } from "../content/content.mjs";
 import { basicActionOf, declaredBasicsOf } from "./basics.mjs";
 import { originItemOf, comesFromItemEffect, borneItemOf } from "../engine/facts.mjs";
+import { isSpellCast, spellLevelOf } from "../items/scrolls.mjs";
 import { spellClassOf } from "../spells/spell-class.mjs";
 import { freshBudget, costOf } from "../../core/turn/turn.mjs";
 import { convertLength } from "../../core/movement/units.mjs";
@@ -243,7 +244,8 @@ export function requestFor(activity, costOverride=null, { attackMode=null }={}) 
   const offhand = weapon && (attackMode?.endsWith("offhand") === true);
   const dualWielder = weapon && !item.system.properties?.has("lgt") &&
     Array.from(activity.actor?.items ?? []).some(i => i.type === "feat" && identifierOf(i).id === "dual-wielder");
-  const spellSlot = (item?.type === "spell") && ((item.system.level ?? 0) > 0)
+  const cast = isSpellCast(item);
+  const spellSlot = cast && (item?.type === "spell") && ((item.system.level ?? 0) > 0)
     && !["atwill", "innate", "ritual"].includes(item.system.method)
     && (activity.consumption?.spellSlot !== false)
     // §144 : un sort lancé par un autre objet (activité « cast » : Ennemi juré, objet magique) est une copie marquée `cachedFor` ; dnd5e
@@ -271,7 +273,7 @@ export function requestFor(activity, costOverride=null, { attackMode=null }={}) 
       || isUnarmedOption(activity),
     usesSpellSlot: spellSlot,
     // §503 (B23) : le sort utilisé (niveau), pour « plus de sort ce tour, sauf un sort mineur ».
-    spell: (item?.type === "spell") ? { level: Number(item.system.level) || 0 } : null,
+    spell: cast ? { level: spellLevelOf(item) } : null,
     lightWeapon: twoWeaponEligible(activity, attackMode, dualWielder),
     ...(weapon ? { handWeaponId: item.id, handQuantity: item.system.quantity ?? 1 } : {}),
     // O5a (§339) : propriété Chargement, sauf si un don la lève (Expert des arbalètes).
@@ -329,7 +331,7 @@ export function attacksPerAction(actor) {
   if ( (actor?.effects ?? []).some(e => !e.disabled && !e.isSuppressed && (contentOf(borneItemOf(e))?.entry?.singleAttack === true)) ) return 1;
   // Par `identifierOf` : un item d'un module premium traduit, ou créé sans identifiant, porte un identifiant tiré de son nom
   // traduit (§19.9) — lu brut, « Attaque supplémentaire » n'était pas reconnue et l'action ne donnait qu'une attaque.
-  const identifiers = new Set(actor.items.map(i => identifierOf(i).id));
+  const identifiers = new Set(actor.items.filter(i => String(i.system?.source?.rules) !== "2024").map(i => identifierOf(i).id));
   const has = identifier => identifiers.has(identifier);
   if ( actor.type === "npc" ) return (actor.items.some(isMultiattackItem) && !multiattackOf(actor)) ? 99 : 1;
   const fighter = actor.classes?.fighter?.system.levels ?? 0;
@@ -337,8 +339,6 @@ export function attacksPerAction(actor) {
   if ( fighter >= 11 ) return 3;
   // Lame assoiffée (occultiste 5, §16.25) : une Attaque supplémentaire, réservée à l'arme de pacte — l'arme n'est
   // pas jugée (le budget ne connaît pas l'arme de la seconde attaque).
-  // Lame dévorante (occultiste 12, §29) : l'attaque de plus devient deux.
-  if ( has("devouring-blade") ) return 3;
   // §298 : « valor-extra-attack » — l'Attaque supplémentaire du Collège de la vaillance, reconnue par sa source.
   // §652 (#346): « bladesinger-extra-attack », the Bladesinger's, recognised the same way.
   return (has("extra-attack") || has("valor-extra-attack") || has("bladesinger-extra-attack") || has("thirsting-blade")) ? 2 : 1;

@@ -117,3 +117,18 @@ it("2014 Counterspell spends an interrupted spell's selected slot but leaves fre
   await payCounteredSlot(activity);
   expect(writes).toEqual([{ "system.spells.pact.value": 0 }]);
 });
+
+it("guards an in-flight spell reaction or bonus cast, but allows the original action caster to counter", async () => {
+  const { withPendingSpell, spellReactionPending } = await import("../module/scripts/adapter/spells/counter.mjs");
+  const a = actor("origin"), b = actor("counter");
+  await withPendingSpell(a, false, () => withPendingSpell(b, true, () => {
+    expect(spellReactionPending(a)).toBe(false);
+    expect(spellReactionPending(b)).toBe(true);
+  }));
+  expect(spellReactionPending(b)).toBe(false);
+  await expect(withPendingSpell(a, true, async () => {
+    expect(spellReactionPending(a)).toBe(true);
+    throw Error("interrupted");
+  })).rejects.toThrow("interrupted");
+  expect(spellReactionPending(a)).toBe(false);
+});

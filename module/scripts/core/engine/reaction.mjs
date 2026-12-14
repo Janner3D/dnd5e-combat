@@ -142,3 +142,25 @@ export function sentinelStops(resolution, tokenUuid) {
 export function sentinelRetaliation(reactorId, targets, distance, fiveFeet) {
   return distance <= fiveFeet + 1e-6 && targets.some(t => t.id && t.id !== reactorId && !t.sentinel);
 }
+
+
+/** Each melee reach has its own trigger. Stop on the final square in reach when leaving, the first on entry. */
+export function reachCrossings(distances, reaches, entering=false) {
+  const crossings = [];
+  for ( const reach of new Set(reaches) ) {
+    const at = entering ? entersAt(distances, reach)
+      : distances.findIndex((d, i) => d <= reach + 1e-6 && distances[i + 1] > reach + 1e-6);
+    if ( at >= 0 ) crossings.push({ reach, at });
+  }
+  return crossings.sort((a, b) => a.at - b.at);
+}
+
+/** Group simultaneous arrivals so resuming from inside reach cannot skip a second reaction.
+ * Departures on that square are reconsidered when the path resumes, avoiding a second prompt on decline. */
+export function reactionBoundary(threats) {
+  const index = threats.findIndex(t => t?.at > 0);
+  if ( index < 0 ) return null;
+  const first = threats[index];
+  const events = threats.filter(t => t.at === first.at && !t.leaves);
+  return { before: threats.slice(0, index), at: first.at, events, approach: events.some(t => t.approach) };
+}

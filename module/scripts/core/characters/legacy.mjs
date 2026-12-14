@@ -8,8 +8,24 @@ export function rerollWeaponOnesAndTwos(formula) {
 }
 
 /** Damage is already post-resistance. A ward and temporary HP are deducted once. */
-export function beastOverflow({ hp, temp=0, amount, absorbed=0 }) {
-  return Number.isFinite(amount) && (hp > 0) ? Math.max(0, amount - absorbed - temp - hp) : 0;
+export function beastOverflow({ hp, temp=0, amount, absorbed=0, remaining=0 }) {
+  // A ward that holds the beast at 1 HP leaves nothing to carry into a subsequent manual HP edit.
+  return Number.isFinite(amount) && (hp > 0) && (remaining === 0) ? Math.max(0, amount - absorbed - temp - hp) : 0;
+}
+
+/** dnd5e returns TokenDocument for unlinked reverts and Actor for linked reverts. */
+export function revertedActor(result) {
+  return result?.documentName === "Token" ? result.actor ?? null : result ?? null;
+}
+
+/** A ward can absorb an entire hit. Temporary HP still count as damage taken. */
+export function rageDamageTaken(amount, absorbed=0) {
+  return Number.isFinite(amount) && (amount > Math.max(0, absorbed));
+}
+
+/** The 2014 save begins at DC 10 and increases by 5 each time it is used before a rest. */
+export function relentlessDC(spent=0, configured=10) {
+  return Math.max(10 + 5 * Math.max(0, Number(spent) || 0), Number(configured) || 10);
 }
 
 /** Surprise ends when the target completes its first turn. */

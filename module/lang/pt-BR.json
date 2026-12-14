@@ -1086,7 +1086,7 @@
   "DND5ECOMBAT.Moine.Deluge.Visee": "Rajada de Golpes: escolha o alvo do golpe (restam {n}; botão direito: cancelar)",
   "DND5ECOMBAT.Moine.Deluge.Retour": "Rajada de Golpes",
   "DND5ECOMBAT.Chatiment.Titre": "Destruição Divina — {name}",
-  "DND5ECOMBAT.Chatiment.Question": "Você acertou {name}. Conjurar uma magia de Destruição (Ação Bônus)?",
+  "DND5ECOMBAT.Chatiment.Question": "Você acertou {name}. Usar uma Destruição?",
   "DND5ECOMBAT.Chatiment.Niveau": "{item} (nível {level})",
   "DND5ECOMBAT.Chatiment.Gratuit": "{item} (grátis)",
   "DND5ECOMBAT.Chatiment.Aucun": "Sem Destruição",

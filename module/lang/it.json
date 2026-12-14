@@ -1355,7 +1355,7 @@
   "DND5ECOMBAT.Moine.Deluge.Visee": "Raffica di Colpi: scegli il bersaglio del colpo ({n} rimasti; clic destro: annulla)",
   "DND5ECOMBAT.Moine.Deluge.Retour": "Raffica di Colpi",
   "DND5ECOMBAT.Chatiment.Titre": "Punizione — {name}",
-  "DND5ECOMBAT.Chatiment.Question": "Colpisci {name}. Lanciare un incantesimo di punizione (Azione Bonus)?",
+  "DND5ECOMBAT.Chatiment.Question": "Colpisci {name}. Usare una punizione?",
   "DND5ECOMBAT.Chatiment.Niveau": "{item} (livello {level})",
   "DND5ECOMBAT.Chatiment.Gratuit": "{item} (gratuito)",
   "DND5ECOMBAT.Chatiment.Aucun": "Nessuna punizione",

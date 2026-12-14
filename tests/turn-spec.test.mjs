@@ -60,6 +60,12 @@ describe("TRN-13 — attacks per Attack action", () => {
       expect(attacksPerAction(actor({ owned: [{ identifier }] })), identifier).toBe(2);
     }
   });
+  it("does not grant revised invocation attacks or count explicitly revised feats", () => {
+    expect(attacksPerAction(actor({ owned: [{ identifier: "devouring-blade" }] }))).toBe(1);
+    const pc = actor({ owned: [{ identifier: "extra-attack" }] });
+    pc.items[0].system.source = { rules: "2024" };
+    expect(attacksPerAction(pc)).toBe(1);
+  });
   it("opposite: Fighter 10 without Extra Attack, or no such feature, a single attack", () => {
     expect(attacksPerAction(actor({ fighter: 10 }))).toBe(1);
     expect(attacksPerAction(actor({ owned: [{ identifier: "second-wind" }] }))).toBe(1);
@@ -76,7 +82,7 @@ describe("TRN-13 — attacks per Attack action", () => {
   });
 });
 
-describe("TRN-23 — spells that are not the turn's slot spell", () => {
+describe("TRN-23 — slot consumption and 2014 bonus action casting", () => {
   const caster = actor();
   const spellActivity = (system, { cached=false, consume=true }={}) => {
     const item = { id: `s${++n}`, type: "spell", name: "spell", actor: caster, flags: {}, system: { identifier: `spell-${n}`, properties: new Set(), ...system },
@@ -95,6 +101,18 @@ describe("TRN-23 — spells that are not the turn's slot spell", () => {
     const request = requestFor(spellActivity({ level: 1, method: "spell" }));
     expect(request.usesSpellSlot).toBe(true);
     expect(checkUse(spendUse(freshBudget(), { ...request, cost: "bonus" }, mine), request, mine)).toEqual(["slotAlreadyCast"]);
+  });
+  it("a scroll casts a spell, a spell supplied by drinking a potion does not", () => {
+    const potion = spellActivity({ level: 3, method: "spell" }, { cached: true });
+    potion.item.flags["dnd5e-combat"] = { fromPotion: { identifier: "potion-of-speed" } };
+    const scroll = spellActivity({ type: { value: "scroll" } });
+    scroll.item.type = "consumable";
+    scroll.item.flags["dnd5e-combat"] = { scroll: { level: 3, identifier: "haste" } };
+    expect(requestFor(potion)).toMatchObject({ spell: null, usesSpellSlot: false });
+    expect(requestFor(scroll)).toMatchObject({ spell: { level: 3 }, usesSpellSlot: false });
+    const after = spendUse(freshBudget(), requestFor(spellActivity({ level: 0 }), "bonus"), mine);
+    expect(checkUse(after, requestFor(scroll), mine)).toContain("slotAlreadyCast");
+    expect(checkUse(after, requestFor(potion), mine)).toEqual([]);
   });
   it("an at-will bonus action spell also bars a levelled action spell", () => {
     const atWill = requestFor(spellActivity({ level: 3, method: "atwill" }));

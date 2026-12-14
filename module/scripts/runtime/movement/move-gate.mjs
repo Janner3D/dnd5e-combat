@@ -9,7 +9,7 @@ import { MODULE_ID } from "../../constants.mjs";
 import { combatantFor, distanceBetween, positionOf, readBudget, writeBudget } from "../../adapter/turn/turn.mjs";
 import { pilotOf, summonerToken, groupTokens } from "../../adapter/summons/pilot.mjs";
 import { lengthIn } from "../../adapter/movement/units.mjs";
-import { continuedFlags, walkOptions } from "../../adapter/movement/movement.mjs";
+import { continuedFlags, walk, walkOptions } from "../../adapter/movement/movement.mjs";
 import { fearSources, leashesOf } from "../../adapter/effects/conditions.mjs";
 import { movesCloser } from "../../core/effects/conditions.mjs";
 import { opportunityThreats, resolveOpportunity, splitForReady, movedByReaction } from "../engine/reactions.mjs";
@@ -123,11 +123,9 @@ function opportunityFirst(token, movement, operation) {
     if ( split ) {
       const start = { x: token._source.x, y: token._source.y };
       if ( !(await resolveOpportunity(token, split.before)) ) return;
-      if ( split.first.length ) {
-        await token.move(split.first, { ...walkOptions(movement), [MODULE_ID]: { cleared: true } });
-        const animation = token.object?.movementAnimationPromise;
-        if ( animation ) await Promise.race([animation, new Promise(resolve => setTimeout(resolve, 10000))]);
-      }
+      // The native client resumes checkpoint moves without the initiating options.
+      // Track the cleared segment through Foundry continuations so each crossing prompts only once.
+      if ( split.first.length && !(await walk(token, { waypoints: split.first }, { cleared: true })) ) return;
       if ( !(await resolveOpportunity(token, [split.ready])) ) return;
       if ( movedByReaction(token, split, start) ) return;   // Arcana family 2: pushed away by the reaction (Repel)
       if ( split.rest.length ) await token.move(split.rest, walkOptions(movement));

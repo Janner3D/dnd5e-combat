@@ -1461,7 +1461,7 @@
   "DND5ECOMBAT.Moine.Deluge.Visee": "Flurry of Blows: pick the strike's target ({n} left; right-click: cancel)",
   "DND5ECOMBAT.Moine.Deluge.Retour": "Flurry of Blows",
   "DND5ECOMBAT.Chatiment.Titre": "Smite — {name}",
-  "DND5ECOMBAT.Chatiment.Question": "You hit {name}. Cast a smite spell (Bonus Action)?",
+  "DND5ECOMBAT.Chatiment.Question": "You hit {name}. Use a smite?",
   "DND5ECOMBAT.Chatiment.Niveau": "{item} (level {level})",
   "DND5ECOMBAT.Chatiment.Gratuit": "{item} (free)",
   "DND5ECOMBAT.Chatiment.Aucun": "No smite",

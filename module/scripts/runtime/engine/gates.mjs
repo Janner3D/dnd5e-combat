@@ -20,6 +20,8 @@
  *    effect's origin; failed, the same outcome (nothing cast, slot kept, action lost).
  */
 
+import { clearMetamagic, twinPayment } from "../../adapter/characters/metamagic.mjs";
+import { spendItemUses } from "../../adapter/turn/uses.mjs";
 import { waivedFor } from "../../adapter/spells/components.mjs";
 import { noComponentLeft } from "../../core/spells/components.mjs";
 import { MODULE_ID } from "../../constants.mjs";
@@ -36,7 +38,7 @@ import { seersOf, foretellFor } from "../../adapter/characters/portent.mjs";
 import { route } from "../router.mjs";
 import { log, loc, say, locEsc, notice, waitForDice } from "../shared.mjs";
 import { isSpellCast, scrollReadingFor, scrollActivityOf } from "../../adapter/items/scrolls.mjs";
-import { castLevelFor, payCounteredSlot } from "../../adapter/spells/counter.mjs";
+import { withPendingSpell, castLevelFor, payCounteredSlot } from "../../adapter/spells/counter.mjs";
 import { absorbPlan } from "../../core/spells/counter.mjs";
 import { wasteUse } from "../turn/turn.mjs";
 import { areEnemies } from "../../adapter/table/factions.mjs";
@@ -418,7 +420,7 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
   // le Contresort se joue au lancement, une fois (il se proposait de nouveau à chaque projectile enchaîné).
   const ours = usageConfig[MODULE_ID] ?? {};
   const isSpell = isSpellCast(activity.item) && (activity.activation?.type !== "reaction") && !spellCommandOf(activity)
-    && !ours.projectileOf && !ours.leap;
+    && !ours.projectileOf && !ours.leap && !ours.recast && !messageConfig?.data?.flags?.[MODULE_ID]?.readiedRelease;
   const auto = usageConfig[MODULE_ID]?.autoReact ?? false;
   // 2014 Subtle Spell leaves material components perceptible.
   // Arcana lot 6: a cast whose components are all waived by the caster's rules (`spellComponents`) is not perceived either.
@@ -466,9 +468,19 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
     // §298 : le sort raté (Lenteur) ou contré ne part pas, mais son action est perdue.
     if ( failure && !(await passFailures(activity, origin, failure)) ) return wasteUse(activity);
     if ( wards.length && !(await passWards(activity, origin, wards)) ) return;
-    if ( candidates.length && !(await passCounters(activity, origin, candidates, { auto, castLevel })) ) {
+    const bonusCast = (ours.cost ?? activity.activation?.type) === "bonus";
+    if ( candidates.length && !(await withPendingSpell(origin.actor, bonusCast,
+      () => passCounters(activity, origin, candidates, { auto, castLevel }))) ) {
       await payCounteredSlot(activity, usageConfig);
-      return wasteUse(activity);
+      // Interrupted spells never reach the native post-use hook. Do not leave a paid option armed.
+      if ( ours.metamagic?.length ) {
+        if ( ours.metamagic.includes("twinned") ) {
+          const { pool, cost } = twinPayment(activity, usageConfig);
+          if ( pool ) await spendItemUses(pool, cost);
+        }
+        await clearMetamagic(activity.actor);
+      }
+      return wasteUse(activity, { quickened: bonusCast });
     }
     // §344 : le sort absorbé se dissipe ; les ressources engagées sont perdues.
     if ( targeted.length && !(await passTargeted(activity, origin, targeted, { auto })) ) return wasteUse(activity);
@@ -521,7 +533,7 @@ async function passReactionSpell(activity, actor, config={}) {
   const castLevel = castLevelFor(activity, config);
   const candidates = counterCandidates(activity, origin, castLevel);
   if ( !candidates.length ) return true;
-  const passed = await passCounters(activity, origin, candidates, { auto: false, castLevel });
+  const passed = await withPendingSpell(actor, true, () => passCounters(activity, origin, candidates, { auto: false, castLevel }));
   if ( !passed ) { await payCounteredSlot(activity, config); await wasteUse(activity); }
   return passed;
 }

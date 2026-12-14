@@ -132,10 +132,9 @@ export const SPELL_RULES = Object.freeze({
   // §208 : Saut — « une fois à chacun de ses tours, jusqu'à la fin du sort, la créature peut sauter jusqu'à 9 m pour 3 m de
   // déplacement » : porté par l'effet du sort (« Jump », Esyd01OZ3NCv8gtp) sur la créature touchée.
   "jump": { jump: { fixed: { distance: 30, cost: 10, from: "effect" } } },
-  // §206 : comme les châtiments — proposée après un coup d'arme, au corps à corps comme à distance (« immédiatement après avoir touché
-  // une créature avec une arme ») ; la cible fait son jet de Force, avec l'Avantage si elle est de taille G ou supérieure.
+  // Legacy Ensnaring Strike must already be active before the hit.
   "ensnaring-strike": { actionEnds: { tFGMG3cjQTEeAhv2: { by: "other", roll: "check" } }, noDamage: ["dnd5eactivity000"],
-    smite: { save: "dnd5eactivity000", any: true }, saveAdvantageSize: "lg" },
+    saveAdvantageSize: "lg" },
   // Hâte (niveau 3), `phbsplHaste00000` : « quand le sort prend fin, la cible est Neutralisée et sa Vitesse est de 0 jusqu'à la fin
   // de son prochain tour » — l'effet « Lethargy » (S5XcFawnnNHO8bUr) posé quand « Hasted » (NEFWcyysYgsE6de3) cesse, d'où que
   // vienne la fin (durée, concentration rompue, dissipation) ; §42.2, runtime/effects/endings.mjs.
@@ -587,15 +586,7 @@ export const SPELL_RULES = Object.freeze({
   "reverse-gravity": { triggers: [{ on: "failedSave", do: [{ type: "lift", height: 100, units: "ft" }] }] },
   // Embruns prismatiques : un d8 par cible pour la couleur (la sauvegarde rejouée de l'indigo, la téléportation du violet : au MJ).
   "prismatic-spray": { prismatic: { indigo: "cCQh7iXKnT8PKmc1", violet: "jFAGct9YCYvLJodW" } },
-  // Grêle d'épines : « immédiatement après avoir touché une créature avec une arme à distance » ; la cible et chaque créature à 1,50 m
-  // d'elle font la sauvegarde.
-  "hail-of-thorns": { smite: { save: "dnd5eactivity000", ranged: true, burst: { radius: 5, units: "ft" } } },
-  // §288 : Flèche de foudre — « au moment où votre attaque touche ou rate la cible […] au lieu de subir les dégâts et les autres effets de
-  // l'attaque, la cible subit 4d8 dégâts de foudre si l'attaque touche, la moitié si elle rate. Chaque créature dans un rayon de 3 m de la
-  // cible effectue ensuite un jet de sauvegarde de Dextérité » (2d8, moitié). La donnée : une sauvegarde sans caractéristique (les 4d8) et
-  // une activité de dégâts sans sauvegarde (les 2d8).
-  "lightning-arrow": { smite: { damage: "dnd5eactivity000", ranged: true, replaces: true, onMiss: "half",
-    blast: { activity: "dnd5eactivity200", radius: 10, units: "ft", ability: "dex" } } },
+  // Hail of Thorns and Lightning Arrow use legacy pre-attack spell activities.
   // §288 : Dissipation du mal et du bien — l'effet de « Cast » (RMeb9TUrFdhXMTzz) manque à la donnée : une trace sur le lanceur porte le
   // Désavantage (content/triggers.mjs) ; Renvoi et Rupture d'enchantement mettent fin au sort ; Rupture fait cesser Charmé ou Effrayé.
   // §459 : « Cast » cite toujours cet effet absent (Manuel 3.0.0 ; le SRD 6.1 l'a, vide) — le lien est retiré, la trace du moteur suffit.

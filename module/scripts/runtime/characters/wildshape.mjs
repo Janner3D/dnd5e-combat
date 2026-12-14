@@ -43,13 +43,13 @@ const reverting = new Set();
 async function handleRevert({ actor: actorUuid, reason=null }, { user }={}) {
   if ( reverting.has(actorUuid) ) return false;
   const actor = await fromUuid(actorUuid);
-  if ( reverting.has(actorUuid) || !actor?.isPolymorphed || (user && !actor.testUserPermission(user, "OWNER")) ) return false;
+  if ( reverting.has(actorUuid) || !isWildShaped(actor) || (user && !actor.testUserPermission(user, "OWNER")) ) return false;
   reverting.add(actorUuid);
   try {
-    const overflow = isWildShaped(actor) && (actor.system.attributes.hp.value === 0)
+    const overflow = (actor.system.attributes.hp.value === 0)
       ? Number(actor.getFlag(MODULE_ID, "wildShape")?.overflow) || 0 : 0;
     const original = await revertForm(actor);
-    if ( original && (overflow > 0) ) await original.applyDamage(overflow);
+    if ( original && Number.isFinite(overflow) && (overflow > 0) ) await original.applyDamage(overflow);
     if ( original ) log(`${original.name} returns to their true form${reason ? ` (${reason})` : ""}`);
     return !!original;
   } finally { reverting.delete(actorUuid); }
@@ -104,7 +104,10 @@ export function registerWildShape() {
   route("dnd5e.preApplyDamage", (actor, amount, updates, options) => {
     if ( !isWildShaped(actor) || !updates ) return;
     const hp = actor.system.attributes.hp;
-    const overflow = beastOverflow({ hp: hp.value, temp: hp.temp ?? 0, amount, absorbed: options?.[MODULE_ID]?.absorbed ?? 0 });
+    // Keep a pending knockout intact if another zero-damage event arrives while the GM is reverting the form.
+    if ( (hp.value === 0) && !(updates["system.attributes.hp.value"] > 0) ) return;
+    const overflow = beastOverflow({ hp: hp.value, temp: hp.temp ?? 0, amount, absorbed: options?.[MODULE_ID]?.absorbed ?? 0,
+      remaining: updates["system.attributes.hp.value"] });
     if ( overflow || actor.getFlag(MODULE_ID, "wildShape")?.overflow ) updates["flags." + MODULE_ID + ".wildShape.overflow"] = overflow;
   }, { label: "Wild Shape: excess damage" });
   route("dnd5e.postUseActivity", onPostUse, { label: "Wild Shape: transformation not done" });
@@ -112,6 +115,10 @@ export function registerWildShape() {
     if ( !isWildShaped(actor) || !foundry.utils.hasProperty(changes, "system.attributes.hp") ) return null;
     return endIfNeeded(actor, "0 Hit Points");
   }, { executor: true, label: "Wild Shape: end at 0 Hit Points" });
+  route("updateToken", (token, changes) => {
+    if ( !isWildShaped(token.actor) || !foundry.utils.hasProperty(changes, "delta.system.attributes.hp") ) return null;
+    return endIfNeeded(token.actor, "0 Hit Points");
+  }, { executor: true, label: "Wild Shape: unlinked token at 0 Hit Points" });
   route("createActiveEffect", effect => {
     const actor = effect.parent;
     return (actor?.documentName === "Actor") && isWildShaped(actor) ? endIfNeeded(actor, "Incapacitated") : null;

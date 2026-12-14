@@ -21,7 +21,7 @@ export const HANDLED_IDENTIFIERS = Object.freeze({
   "divine-smite": "inCode", "dual-wielder": "inCode", "mindless-rage": "inCode", "survivor": "inCode", "hurl-through-hell": "inCode",
   "step-of-the-wind": "inCode", "archdruid": "inCode", "sleep": "inCode", "slow": "inCode",
   "multiattack": "multiattack",
-  "extra-attack": "extraAttack", "valor-extra-attack": "extraAttack", "bladesinger-extra-attack": "extraAttack", "thirsting-blade": "extraAttack", "devouring-blade": "extraAttack",
+  "extra-attack": "extraAttack", "valor-extra-attack": "extraAttack", "bladesinger-extra-attack": "extraAttack", "thirsting-blade": "extraAttack",
   "unarmed-strike": "unarmedStrike",
   "two-weapon-fighting": "twoWeaponFighting",
   "bardic-inspiration": "inCode", "brutal-strike": "inCode", "crowbar": "inCode", "dispel-magic": "inCode", "dueling": "inCode",

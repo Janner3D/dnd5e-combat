@@ -21,8 +21,6 @@ import { dismount, mountIssues, mountState, mountUp } from "../summons/mount.mjs
 import { opportunityThreats, lastOpportunityMisses } from "../engine/reactions.mjs";
 import { sleep } from "../shared.mjs";
 import { cellArg, finite, gmOnly, positionJson, viewedToken, waypointOf, windows } from "./testing-shared.mjs";
-import { budget } from "./testing-rules.mjs";
-import { wall } from "./testing-areas.mjs";
 import { hoistOnto, grabEdge, startClimb, dropDown as dropDownIntent, canClimb, climbRoom, canClimbCeiling, climbToCeiling, ceilingRoom, canClimbDown, climbDown as climbDownIntent, descentRoom, climbStateOf, climbHoldsAt, climbToward as climbTowardIntent } from "../movement/climb.mjs";
 import { wallsNear, isClimbing, isOnCeiling, climbingOf, climbRules, canWalkCeilings, ceilingPerchFor, FLIP_FLAG, inSlipperyZone, canWalkCeilingsAt, acrobaticFor, ledgesOf, edgesBelowOf, climbFallReasonFor } from "../../adapter/movement/climb.mjs";
 import { speedGrantEffects } from "../movement/speed-grants.mjs";
@@ -247,6 +245,7 @@ export function threats({ tokenId, point }) {
   const waypoints = [{ x: at.x, y: at.y, elevation: token._source.elevation, action: "walk" }];
   return opportunityThreats(token, waypoints).map(e => (typeof e === "string")
     ? (fromUuidSync(e, { strict: false })?.name ?? e)
+    : e.leaves ? (fromUuidSync(e.token, { strict: false })?.name ?? e.token)
     : `${fromUuidSync(e.token, { strict: false })?.name ?? e.token} (${e.approach ? "on approach" : e.ready ? "readied" : "reactive strike"})`);
 }
 

@@ -74,7 +74,8 @@ export const rageKeptOn = actor => actor?.getFlag(MODULE_ID, "rageKept") ?? null
 export function relentlessAtZero(actor) {
   if ( !isRaging(actor) || actor.statuses?.has("dead") ) return null;
   const found = barbarianRule(actor, "relentless");
-  const activity = found ? found.item.system.activities?.get(found.rule.activity) : null;
+  const activity = found ? found.item.system.activities?.get(found.rule.activity)
+    ?? found.item.system.activities?.find?.(a => (a.type === "save") && a.save?.ability?.has?.("con")) : null;
   return activity ? { item: found.item, activity } : null;
 }
 

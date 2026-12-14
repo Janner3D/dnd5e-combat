@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../../constants.mjs";
 import { actsFor, needsCheck } from "../../core/engine/requests.mjs";
-import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers, sentinelStops, sentinelRetaliation } from "../../core/engine/reaction.mjs";
+import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers, sentinelStops, sentinelRetaliation, reachCrossings, reactionBoundary } from "../../core/engine/reaction.mjs";
 import { alertGM } from "../table/gm-alert.mjs";
 import {
   REACTION_QUERY, handleReactionQuery, setReactionApproach, reactionOptions, reactionState, meleeAttacksOf, reactiveStrikesOf, approachReactionsOf, reactiveSpellsOf, askReaction, currentAc, opportunityBlocked
@@ -904,7 +904,7 @@ function onEnemyTurnEnd(combat, prior) {
  * `{ token, enters: true }` ; l'ensemble est rangé dans l'ordre du chemin (entrer puis sortir : l'Attaque réactive d'abord).
  * §479 : `explain` (un vrai déplacement, pas un aperçu ni un scénario qui interroge) — chaque créature dont le chemin quitte l'allonge
  * sans attaque d'opportunité est dite au journal du débogueur, et une raison qui surprend l'est au MJ (`explainMisses`).
- * @returns {Array<string|{token: string, enters: true}>}  UUID des tokens qui peuvent réagir.
+ * @returns {Array<{token: string, at: number, reach?: number, enters?: boolean, leaves?: boolean, ready?: boolean, approach?: boolean}>}
  */
 export function opportunityThreats(token, waypoints, { explain=false }={}) {
   // §117, §416 : règle générale — niveau Assisté et au-dessus. Au niveau Essentiel, aucun chemin ne la juge (ni `preMoveToken`,
@@ -934,13 +934,12 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
     if ( pilotOf(other) ) continue;   // ni ne menace d'attaque d'opportunité
     if ( !samePlane(other, token) ) continue;   // §225 : ni attaque d'opportunité ni action préparée d'un plan à l'autre
     if ( opportunityBlocked(other.actor) ) continue;   // §23 : Poigne électrique
-    // §136 : Attaque réactive — l'allonge de l'arme d'hast tenue, pas celle de l'attaque d'opportunité.
-    const strike = reactiveStrikesOf(other.actor);
-    if ( strike.options.length ) {
-      let strikeReach = lengthIn(strike.reach, strike.units, gridUnits, factors);
-      const enters = entersAt(path.map(pos => distanceBetween(other, token, { posB: pos }).value), strikeReach);
-      strikers.push({ ...sideOf(other), token: other.uuid, enters, sentinel: hasSentinel(other.actor), seesMover: canSee(other, token) ?? true,
-        hasLineOfEffect: (enters >= 0) ? hasLineOfEffect(other, token, { posB: path[enters] }) : null, ...reactionState(other.actor) });
+    const distances = path.map(pos => distanceBetween(other, token, { posB: pos }).value);
+    const reaches = attacks => attacks.options.map(o => lengthIn(o.reach, o.units, gridUnits, factors));
+    const state = { ...sideOf(other), token: other.uuid, sentinel: hasSentinel(other.actor),
+      seesMover: canSee(other, token) ?? true, ...reactionState(other.actor) };
+    for ( const { reach, at } of reachCrossings(distances, reaches(reactiveStrikesOf(other.actor)), true) ) {
+      strikers.push({ ...state, reach, enters: at, hasLineOfEffect: hasLineOfEffect(other, token, { posB: path[at] }) });
     }
     // Arcana family 2: a reaction of an item when a hostile creature comes within its distance (Dissuader, Repel) — the move stops
     // where it arrives (as a readied action), the reaction is offered there.
@@ -959,22 +958,13 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
         && (hasLineOfEffect(other, token, { posB: path[enters] }) !== false) ) readied.push({ token: other.uuid, ready: true, at: enters });
     }
     const melee = meleeAttacksOf(other.actor);
-    let reach = lengthIn(melee.reach, melee.units, gridUnits, factors);
-    const distances = path.map(pos => distanceBetween(other, token, { posB: pos }).value);
-    let leaves = -1;
-    for ( let n = 0; n < distances.length - 1; n++ ) {
-      if ( (distances[n] <= reach + 1e-6) && (distances[n + 1] > reach + 1e-6) ) { leaves = n; break; }
+    const meleeReaches = reaches(melee);
+    // Keep the default boundary for explaining why no melee attack was available.
+    if ( !meleeReaches.length ) meleeReaches.push(lengthIn(5, "ft", gridUnits, factors));
+    for ( const { reach, at } of reachCrossings(distances, meleeReaches) ) {
+      others.push({ ...state, reach, before: distances[at], after: distances[at + 1], leaves: at,
+        hasMeleeAttack: melee.options.length > 0, hasLineOfEffect: hasLineOfEffect(other, token, { posB: path[at] }) });
     }
-    others.push({
-      ...sideOf(other), token: other.uuid, reach, sentinel: hasSentinel(other.actor),
-      before: leaves >= 0 ? distances[leaves] : distances[0],
-      after: leaves >= 0 ? distances[leaves + 1] : distances.at(-1),
-      leaves, hasMeleeAttack: melee.options.length > 0,
-      // P2 : peut-elle frapper celui qui bouge, là où il quitte son allonge (plancher, trappe, mur plein) ?
-      hasLineOfEffect: ((leaves >= 0) || (distances[0] <= reach + 1e-6)) ? hasLineOfEffect(other, token, { posB: path[Math.max(leaves, 0)] }) : null,
-      seesMover: canSee(other, token) ?? true,   // P1 : « une créature que vous pouvez voir » (position d'avant le déplacement)
-      ...reactionState(other.actor)
-    });
   }
   const moverSide = {
     // §18.15 : Agile, Vol rasant — comme un Désengagement, pour ce déplacement.
@@ -982,22 +972,19 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
     disengaged: readBudget(mover).disengaged === true,
     avoids: avoidsOpportunity(token.actor, token, waypoints)
   };
-  const attacks = opportunityAttackers(moverSide, others).map(uuid => ({ uuid, at: others.find(o => o.token === uuid)?.leaves ?? 0 }));
+  const attacks = others.filter(o => opportunityAttackers(moverSide, [o]).length)
+    .map(o => ({ token: o.token, leaves: true, at: o.leaves, reach: o.reach }));
   lastMisses = opportunityMisses(moverSide, others);
   if ( explain ) explainMisses(token, lastMisses);
-  const strikes = reachStrikers(moverSide, strikers)
-    .map(uuid => ({ uuid, enters: true, at: strikers.find(o => o.token === uuid).enters - 1 }));
+  const strikes = strikers.filter(o => reachStrikers(moverSide, [o]).length)
+    .map(o => ({ token: o.token, enters: true, at: o.enters, reach: o.reach }));
   // Arcana family 2: as Reactive Strike, a hostile creature that enters (`reachStrikers`: Reaction left, not Incapacitated, not a
   // teleport); the window opens at the first square within the distance, like a readied action.
   for ( const uuid of reachStrikers({ ...sideOf(token), teleported }, approached) ) {
     readied.push({ token: uuid, approach: true, at: approached.find(o => o.token === uuid).enters });
   }
-  if ( !strikes.length && !readied.length ) return attacks.map(a => a.uuid);
-  // §211 : une action préparée se joue quand la créature est arrivée (`at` : la première case à portée) — le déplacement est coupé là
-  // (`splitForReady`) ; elle passe après ce qui vient avant sur le chemin.
-  return [...strikes, ...attacks, ...readied.map(r => ({ ...r, uuid: r.token, at: r.at - 0.5 }))].sort((a, b) => a.at - b.at)
-    .map(a => (a.approach ? { token: a.uuid, approach: true, at: a.at + 0.5 } : a.ready ? { token: a.uuid, ready: true, at: a.at + 0.5 }
-      : a.enters ? { token: a.uuid, enters: true } : a.uuid));
+  // Handle arrivals before departures on the same square.
+  return [...strikes, ...readied, ...attacks].sort((a, b) => a.at - b.at);
 }
 
 /**
@@ -1046,13 +1033,12 @@ function explainMisses(token, misses) {
  */
 export function splitForReady(token, waypoints, threats) {
   // Arcana family 2: a reaction on approach (`onApproach`) cuts the move the same way.
-  const at = threats.findIndex(t => t?.ready || t?.approach);
-  if ( at < 0 ) return null;
-  const ready = threats[at];
+  const ready = reactionBoundary(threats);
+  if ( !ready ) return null;
   const complete = token.getCompleteMovementPath([position(token._source), ...waypoints]);
-  const clean = ({ x, y, elevation, width, height, depth, shape, level, action, snapped }) =>
-    ({ x, y, elevation, width, height, depth, shape, level, action, snapped, explicit: true, checkpoint: true });
-  return { before: threats.slice(0, at), ready, first: complete.slice(1, ready.at + 1).map(clean), rest: complete.slice(ready.at + 1).map(clean) };
+  const clean = ({ x, y, elevation, width, height, depth, shape, level, action, snapped, checkpoint }) =>
+    ({ x, y, elevation, width, height, depth, shape, level, action, snapped, explicit: true, checkpoint: !!checkpoint });
+  return { before: ready.before, ready, first: complete.slice(1, ready.at + 1).map(clean), rest: complete.slice(ready.at + 1).map(clean) };
 }
 
 export const OPPORTUNITY_QUERY = `${MODULE_ID}.opportunity`;
@@ -1114,13 +1100,16 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
       if ( answer?.message ) await attackSettled(answer.message);
       continue;
     }
+    const factors = readUnitFactors();
+    const atReach = o => entry?.reach == null
+      || Math.abs(lengthIn(o.reach, o.units, token.parent.grid.units, factors) - entry.reach) < 1e-6;
     if ( enters ) {
       // §136 : Maître d'hast — réglée avant le déplacement, comme l'attaque d'opportunité (le coup tombe quand la créature arrive).
       log(`${token.name} is about to enter ${attacker.name}'s reach: Reactive Strike offered before the move`);
       const answer = await askReaction(attacker.actor, {
         actor: attacker.actor.uuid,
         prompt: { key: "ReactionAllonge", data: { mover: token.name } },
-        options: reactiveStrikesOf(attacker.actor).options,
+        options: reactiveStrikesOf(attacker.actor).options.filter(atReach),
         target: token.uuid
       });
       if ( await stopOnOpportunity(answer, attacker, token) ) return false;
@@ -1133,7 +1122,7 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
       prompt: { key: "ReactionOpportunite", data: { mover: token.name } },
       // §16.26 : Mage de guerre — un sort visant la seule créature qui s'en va, au lieu de l'attaque.
       // §134 : Rapide — « les attaques d'opportunité contre vous ont le Désavantage » : marqué sur l'attaque choisie.
-      options: [...meleeAttacksOf(attacker.actor).options, ...reactiveSpellsOf(attacker.actor)].map(o => (hamperedBy(token.actor) ? { ...o, hampered: hamperedBy(token.actor) } : o)),
+      options: [...meleeAttacksOf(attacker.actor).options.filter(atReach), ...reactiveSpellsOf(attacker.actor)].map(o => (hamperedBy(token.actor) ? { ...o, hampered: hamperedBy(token.actor) } : o)),
       target: token.uuid
     });
     if ( await stopOnOpportunity(answer, attacker, token) ) return false;
@@ -1163,6 +1152,7 @@ export async function releaseReady(readier, trigger, kind) {
 const hpOf = token => token.actor?.system.attributes?.hp?.value ?? null;
 /** Settles the Opportunity Attacks BEFORE the move. False if stopped by Sentinel or the mover dropped to 0 Hit Points meanwhile (#433: not if already there). */
 export async function resolveOpportunity(token, attackers) {
+  attackers = attackers.flatMap(a => Array.isArray(a?.events) ? a.events : [a]);
   if ( !attackers.length ) return true;
   const before = hpOf(token) ?? 1;
   const gm = game.users.activeGM;

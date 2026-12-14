@@ -11,6 +11,7 @@
 import { castLevelOf, counterPlan, counterSucceeds } from "../../core/spells/counter.mjs";
 import { slotsFor, spendSlot } from "../turn/ready.mjs";
 import { castFactsOf } from "./components.mjs";
+import { spellLevelOf } from "../items/scrolls.mjs";
 import { contentOf } from "../content/content.mjs";
 import { castingAbilityOf, castingCheck } from "./dispel.mjs";
 
@@ -21,7 +22,7 @@ export function castLevelFor(activity, usageConfig={}) {
   const spells = item?.actor?.system?.spells ?? {};
   const slotLevel = slot ? (spells[slot]?.level ?? Number(String(slot).replace(/\D/g, ""))) : null;
   return castLevelOf({
-    level: item?.system?.level ?? 0,
+    level: spellLevelOf(item) || item?.system?.level || 0,
     scaling: Number(usageConfig?.scaling) || 0,
     slotLevel,
     linkedLevel: item?.system?.linkedActivity?.spell?.level ?? null
@@ -66,4 +67,19 @@ export function counteredSlot(activity, config={}) {
 export async function payCounteredSlot(activity, config) {
   const key = counteredSlot(activity, config);
   if ( key ) await spendSlot(activity.actor ?? activity.item.actor, key);
+}
+
+// While a reaction is being countered, its usage message has not yet debited the reaction.
+// Likewise a bonus action caster cannot counter the Counterspell during that casting.
+// Guard the answering client, including a return query from another player's client.
+const pending = new Set();
+export function spellReactionPending(actor) {
+  return pending.has(actor?.uuid);
+}
+export async function withPendingSpell(actor, blockReaction, proceed) {
+  const id = actor?.uuid;
+  if ( !id || !blockReaction || pending.has(id) ) return proceed();
+  pending.add(id);
+  try { return await proceed(); }
+  finally { pending.delete(id); }
 }
