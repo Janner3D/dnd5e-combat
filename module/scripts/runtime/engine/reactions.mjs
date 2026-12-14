@@ -163,6 +163,7 @@ export async function askHitReactions(resolution, tokens, drained, { auto=null }
         prompt: { key: "ReactionTouche", data: { attacker, total: resolution.attack.roll.total } },
         options,
         // §29 : une réaction qui vise l'attaquant (Défenses envoûtantes : sa sauvegarde de Sagesse).
+        victim: tokenUuid,
         target: options.some(o => o.targetSource) ? (tokenOf(source)?.uuid ?? null) : null,
         auto: auto === "first"
       });
@@ -175,7 +176,7 @@ export async function askHitReactions(resolution, tokens, drained, { auto=null }
     if ( answer?.miss && answer.missIfSourceFails ) answer = await sourceFailedSave(answer, source, target);
     // §19.9 : si elle n'a pas elle-même réduit les dégâts, un allié peut le faire pour elle (Sentinelle au seuil de la mort) —
     // le premier qui accepte ; sa réaction, ses utilisations.
-    if ( !answer?.halve && !answer?.reduce && (auto !== "none") ) {
+    if ( !answer?.halve && !answer?.resistHit && !answer?.reduce && (auto !== "none") ) {
       const hitToken = await fromUuid(tokenUuid);
       const attackerToken = tokenOf(source);
       for ( const guardian of guardiansOf(hitToken, attackerToken, activity, { publish: true, resolution }) ) {
@@ -185,12 +186,13 @@ export async function askHitReactions(resolution, tokens, drained, { auto=null }
           prompt: { key: "ReactionAllieTouche", data: { name: target?.name ?? "", attacker, total: resolution.attack.roll.total } },
           options: guardian.options,
           // §133 : une riposte contre l'attaquant (Sentinelle) vise la source ; sinon la créature touchée (Sentinelle au seuil de la mort).
+          victim: tokenUuid,
           target: guardian.options.some(o => o.targetSource) ? (attackerToken?.uuid ?? tokenUuid) : tokenUuid,
           auto: auto === "first"
         });
         if ( help?.message ) await drained(help.message);
         // §301 : ou réduit (Interception, Champ protecteur).
-        if ( !help?.halve && !help?.penalty && !help?.reduce && !help?.reroll ) continue;
+        if ( !help?.halve && !help?.resistHit && !help?.penalty && !help?.reduce && !help?.reroll ) continue;
         answer = help;
         reactor = guardian.token.actor;
         break;
@@ -222,7 +224,7 @@ export async function askHitReactions(resolution, tokens, drained, { auto=null }
       deflectAttack(activity, tokenOf(source), reactorToken, naturalOf(resolution), answer.name)
         .catch(err => console.error(`${MODULE_ID} | deflected attack not played`, err));
     }
-    events.push({ type: "reactionResolved", token: tokenUuid, used: answer?.name ?? null, ac, halve: answer?.halve === true,
+    events.push({ type: "reactionResolved", token: tokenUuid, used: answer?.name ?? null, ac, halve: answer?.halve === true, resistHit: answer?.resistHit === true,
       miss: answer?.miss === true,
       reduce: Number(answer?.reduce) || 0,
       uncrit: answer?.uncrit === true, duplicates, ...(roll ? { roll } : {}) });
@@ -741,6 +743,7 @@ export async function askAttackReactions(activity, origin, reactors, { auto=null
       prompt: { key, data: { attacker: origin.name, name: target.name } },
       options,
       // §133 : une réaction qui vise la créature attaquée (Protection : l'effet « Protégé » sur l'allié).
+      victim: target.uuid,
       target: options.some(o => o.targetSource) ? origin.uuid : (options.some(o => o.targetTarget) ? target.uuid : null),
       auto: auto === "first"
     });

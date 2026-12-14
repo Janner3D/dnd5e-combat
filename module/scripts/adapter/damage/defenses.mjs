@@ -119,10 +119,10 @@ export function rangedAcBonus(actor) {
 }
 
 /** Résistance aux dégâts d'une attaque avec une arme à distance (Bouclier d'attraction) : les dégâts réduits, sinon tels quels. */
-export function resistRangedWeapon(actor, damages) {
-  if ( !rangedDefensesOf(actor).some(r => r.resistance === true) ) return { damages, reduced: 0 };
+export function resistRangedWeapon(actor, damages, { resistHit=false, ignoreResistance=[] }={}) {
+  if ( !resistHit && !rangedDefensesOf(actor).some(r => r.resistance === true) ) return { damages, reduced: 0 };
   const traits = actor.system?.traits ?? {};
-  return halveUnresisted(damages, { resisted: traits.dr?.value ?? [], immune: traits.di?.value ?? [] });
+  return halveUnresisted(damages, { resisted: [...(traits.dr?.value ?? []), ...ignoreResistance], immune: traits.di?.value ?? [] });
 }
 
 /** O9a (§354) : l'acteur porte-t-il une armure en adamantium (propriété `ada` de dnd5e, sur une armure équipée) ? */

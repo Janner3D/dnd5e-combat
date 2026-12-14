@@ -237,6 +237,7 @@ export function applicationPlan(resolution) {
       token: t.token,
       actor: t.actor,
       multiplier,
+      ...(t.resistHit && t.hit ? { resistHit: true } : {}),
       ...(t.reduced ? { reduction: t.reduced } : {}),
       effects: spared ? [] : plan.effects
         .filter(e => passes(e.when, saved) && withinMargin(e.margin, failed))
@@ -338,7 +339,7 @@ function judge(resolution, { roll, messageId, targets, critMargin=0, atCost=0 })
  * Une cible consultée a répondu : rejugée contre sa nouvelle CA si elle a réagi. `halve` : sa réaction divise les dégâts
  * de l'attaque par deux (Esquive instinctive, §16.11) — elle reste touchée.
  */
-function reactionResolved(resolution, { token, used=null, ac, halve=false, uncrit=false, duplicates=null, reduce=0, miss=false, roll=null }) {
+function reactionResolved(resolution, { token, used=null, ac, halve=false, resistHit=false, uncrit=false, duplicates=null, reduce=0, miss=false, roll=null }) {
   if ( resolution.step !== STEPS.AWAITING_REACTION ) return same(resolution);
   if ( !resolution.pending.some(p => (p.kind === "reaction") && (p.token === token)) ) return same(resolution);
   const targets = resolution.targets.map(t => {
@@ -358,7 +359,7 @@ function reactionResolved(resolution, { token, used=null, ac, halve=false, uncri
     // §24 : Parade — un montant retiré aux dégâts de l'attaque.
     const reduced = ((reduce > 0) && (again.hit === true)) ? { reduced: reduce } : {};
     const rerolled = roll ? { rerolled: roll } : {};
-    return plainHit({ ...again, ...count, ...plain, ...reduced, ...rerolled, reaction: used, halved: !!halve && again.hit === true });
+    return plainHit({ ...again, ...count, ...plain, ...reduced, ...rerolled, reaction: used, ...(resistHit && again.hit ? { resistHit: true } : {}), halved: !!halve && again.hit === true });
   });
   const next = { ...resolution, targets, pending: resolution.pending.filter(p => (p.kind !== "reaction") || (p.token !== token)) };
   return next.pending.length ? same(next) : afterReactions(next);

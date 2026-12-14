@@ -89,7 +89,7 @@ describe("DAM-30 — only the active GM writes; with no GM the engine stands asi
 describe("DAM-33 — the content reductions come before dnd5e, in a fixed order", () => {
   const apply = body("module/scripts/adapter/engine/messages.mjs", "applyDamageToToken");
   it("ranged-weapon Resistance, then damage shields, then the reaction's flat reduction, then dnd5e's applyDamage", () => {
-    const at = positions(apply, [/resistRangedWeapon\(actor, raw\)/, /applyDamageShields\(actor, ranged\.damages\)/,
+    const at = positions(apply, [/resistRangedWeapon\(actor, raw, \{ resistHit, ignoreResistance \}\)/, /applyDamageShields\(actor, ranged\.damages\)/,
       /shielded\.damages\.map\(/, /actor\.applyDamage\(damages,/]);
     expect(at.every(i => i >= 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

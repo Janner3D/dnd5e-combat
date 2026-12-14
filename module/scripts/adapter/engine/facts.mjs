@@ -692,6 +692,8 @@ export function factsFor({ source=null, target=null, activity=null, sourceToken=
     "target.wieldsProperty": prop => (target?.items ?? []).some(i => (i.type === "weapon") && i.system.equipped && i.system.properties?.has?.(prop)),
     "target.isSelf": want => (!!self && !!target && (self === target)) === want,
     // §301 : une arme (pas une arme naturelle) en main — Interception : « vous maniez un bouclier ou une arme courante ou de guerre ».
+    "source.isSelf": want => (!!self && !!source && (self === source)) === want,
+    "self.wieldsMeleeWeapon": want => (self?.items ?? []).some(i => (i.type === "weapon") && i.system.equipped && ["simpleM", "martialM"].includes(i.system.type?.value)) === want,
     "self.wieldsWeapon": want => (self?.items ?? []).some(i => (i.type === "weapon") && i.system.equipped && ["simpleM", "simpleR", "martialM", "martialR"].includes(i.system.type?.value)) === want,
     // §491 : la cible porte une armure — true / false (armure de corps), une catégorie ("heavy", ["medium", "heavy"], "shield"), ou
     // { material: "metal", category? } (Poigne électrique, Métal brûlant). Table des armures de métal : core/items/armor.mjs.

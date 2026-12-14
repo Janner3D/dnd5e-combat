@@ -329,6 +329,20 @@ describe("sauvegarde", () => {
     expect(alone.commands).toEqual([]);
   });
 
+  it("scopes single-hit resistance to the protected target after the AC recheck", () => {
+    for ( const ac of [12, 28] ) {
+      const plan = { attack: true, damage: "author" };
+      let { resolution } = play(open({ ...base, plan, targets: [] }),
+        { type: "attackRolled", roll: roll(25), messageId: "a", targets: [T(1, { canReact: true }), T(2)] });
+      ({ resolution } = advance(resolution, { type: "reactionResolved", token: "T1", used: "Reaction", ac, resistHit: true }));
+      expect(!!resolution.targets[0].resistHit).toBe(ac === 12);
+      const { commands } = advance(resolution, { type: "damageRolled", messageId: "d", damages: FIRE });
+      const entries = commands.find(c => c.type === "apply").entries;
+      expect(entries.filter(e => e.resistHit).map(e => e.token)).toEqual(ac === 12 ? ["T1"] : []);
+      expect(entries.every(e => e.multiplier === 1)).toBe(true);
+    }
+  });
+
   it("Esquive instinctive (§16.11) : la réaction divise les dégâts de l'attaque par deux, la cible reste touchée", () => {
     const plan = { attack: true, damage: "author" };
     let { resolution, commands } = play(open({ ...base, plan, targets: [] }),

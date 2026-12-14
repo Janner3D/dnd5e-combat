@@ -7,6 +7,7 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Usare l’azione bonus per questo attacco in mischia?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Attacco normale",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frenesia",
+  "DND5ECOMBAT.Nouveautes.Point.legacyReactionRouting": "Le reazioni protettive ora scelgono la creatura corretta. Il motore supporta la riduzione dei danni con tiri di utilità e la resistenza a un singolo colpo.",
   "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "Il motore tiene conto di una sola interazione gratuita per turno tra porte, chiavi, set di armi numerati di Combat UI 0.45 e raccolta di oggetti in Loot & Trade 0.29.",
   "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Aggiorna Loot & Trade alla versione 0.29.0 per condividere il conteggio. Se la versione 0.28 è attiva, continua a gestire le interazioni.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Aggiornamenti alle regole del 2014 per Velocità, proiettili, Prepararsi, Frenesia, Tempesta di Nevischio e reazioni interrotte.",

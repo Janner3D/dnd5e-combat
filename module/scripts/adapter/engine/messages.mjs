@@ -499,14 +499,14 @@ function readHp(actor) {
  * immunités, vulnérabilités et PV temporaires. À n'appeler que sur le client du MJ actif.
  * @returns {Promise<object|null>}  Entrée de journal pour recordDamage(), ou null si la cible a disparu.
  */
-export async function applyDamageToToken(tokenUuid, raw, originMessage, { multiplier=1, reduction=0, absorbInto=null, ignoreResistance=[], rangedWeapon=false, critical=null }={}) {
+export async function applyDamageToToken(tokenUuid, raw, originMessage, { multiplier=1, reduction=0, absorbInto=null, ignoreResistance=[], rangedWeapon=false, resistHit=false, critical=null }={}) {
   const actor = (await fromUuid(tokenUuid))?.actor;
   if ( !actor ) return null;
   const before = readHp(actor);
   // §16.46 : Résistance — les dégâts du type protégé réduits, avant leur application.
   // O8d (§347) : Résistance aux dégâts d'une attaque avec une arme à distance (Bouclier d'attraction), avant le reste.
-  const ranged = rangedWeapon ? resistRangedWeapon(actor, raw) : { damages: raw, reduced: 0 };
-  if ( ranged.reduced ) console.log(`${MODULE_ID} | ${actor.name}: Resistance to ranged weapon damage, -${ranged.reduced}`);
+  const ranged = (rangedWeapon || resistHit) ? resistRangedWeapon(actor, raw, { resistHit, ignoreResistance }) : { damages: raw, reduced: 0 };
+  if ( ranged.reduced ) console.log(`${MODULE_ID} | ${actor.name}: Resistance to this hit, -${ranged.reduced}`);
   const shielded = await applyDamageShields(actor, ranged.damages);
   const shields = shielded.done;
   // §24 : Parade — « réduit les dégâts totaux de l'attaque » : retiré part après part (avant résistances et multiplicateur).

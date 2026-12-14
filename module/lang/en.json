@@ -7,6 +7,7 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Use your bonus action for this melee attack?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Regular attack",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frenzy",
+  "DND5ECOMBAT.Nouveautes.Point.legacyReactionRouting": "Protective reactions now target the intended creature. Core supports damage reduction from utility rolls and resistance limited to one hit.",
   "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "Core tracks one free object interaction per turn across doors, keys, numbered weapon sets in Combat UI 0.45 and pickups in Loot & Trade 0.29.",
   "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Upgrade Loot & Trade to 0.29.0 for the shared budget. With 0.28 active, Loot continues to handle interactions.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Legacy updates for Haste, projectiles, Ready, Frenzy, Sleet Storm and interrupted reactions.",

@@ -7,6 +7,7 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Usar sua ação bônus para este ataque corpo a corpo?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Ataque normal",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frenesi",
+  "DND5ECOMBAT.Nouveautes.Point.legacyReactionRouting": "As reações protetoras agora afetam a criatura correta. O sistema aceita redução de dano por rolagens de utilidade e resistência a um único golpe.",
   "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "O Core registra uma interação gratuita por turno para portas, chaves, conjuntos de armas numerados da Combat UI 0.45 e coleta de itens no Loot & Trade 0.29.",
   "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Atualize o Loot & Trade para 0.29.0 para compartilhar a contagem. Com a versão 0.28 ativa, o Loot continua gerenciando as interações.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Atualizações das regras de 2014 para Velocidade, projéteis, Preparar, Frenesi, Nevasca e reações interrompidas.",

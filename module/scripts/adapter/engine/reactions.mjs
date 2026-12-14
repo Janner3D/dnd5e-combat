@@ -114,6 +114,7 @@ function reactionOptionsOf(actor, eligible) {
     name: activityLabel(d, step), img: d.img, targetSource: step.target === "source", targetSelf: step.target === "self",
     targetTarget: step.target === "target",   // §133 : Protection
     halve: stepsOf(d, "halve").length > 0,
+    resistHit: stepsOf(d, "resistHit").length > 0,
     resist: stepsOf(d, "resist").length > 0,   // Défense supérieure du chasseur : la Résistance aux types du coup, ce tour
     endCondition: stepsOf(d, "endCondition").length > 0,
     uncrit: stepsOf(d, "uncrit").length > 0,
@@ -395,7 +396,7 @@ export async function handleReactionQuery(payload, { user=null }={}) {
   // une créature qu'il contrôle et que l'expéditeur ne contrôle pas (sinon celui-ci se serait posé la question lui-même, `askReaction`),
   // la fenêtre est toujours posée, et l'utilisation ne garde que les formes légitimes (core/engine/requests.mjs). Refus de sécurité : non forçable.
   const untrusted = needsCheck(user);
-  const { actor: actorUuid, prompt, options, target, auto=false, castLevel=null } = untrusted ? plainReaction(payload) : payload;
+  const { actor: actorUuid, prompt, options, target: defaultTarget, auto=false, castLevel=null } = untrusted ? plainReaction(payload) : payload;
   const actor = await fromUuid(actorUuid);
   if ( untrusted && (!actor?.isOwner || actor.testUserPermission?.(user, "OWNER")) ) {
     console.warn(`${MODULE_ID} | reaction query from ${user.name} refused: ${actor?.name ?? actorUuid} is not answered here`);
@@ -433,6 +434,8 @@ export async function handleReactionQuery(payload, { user=null }={}) {
     || (user && user.id !== game.users.activeGM?.id)) ) return null;
 
   // §72 : une réaction qui vise le réacteur lui-même ; sinon la source, si la fenêtre en a une.
+  // Mixed windows may contain a retaliation against the attacker and a protection of its victim.
+  const target = (!untrusted && option.targetTarget && payload.victim) ? payload.victim : defaultTarget;
   const selfToken = option.targetSelf ? (actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null) : null;
   if ( selfToken ) (selfToken.object ?? selfToken).setTarget?.(true, { releaseOthers: true });
   else if ( target ) {
@@ -508,9 +511,13 @@ export async function handleReactionQuery(payload, { user=null }={}) {
     const goes = await reactionSpellGate(activity, actor, use).catch(err => { console.error(`${MODULE_ID} | counter-counterspell`, err); return true; });
     if ( goes === false ) return null;
   }
+  // UtilityActivity.rollFormula returns BasicRoll[] directly. Its chat type is generic,
+  // so looking for a damage or healing message would wait eight seconds and find nothing.
+  const utilityReduction = option.reduce && activity.type === "utility";
+  if ( utilityReduction && (!activity.roll?.formula?.trim() || typeof activity.rollFormula !== "function") ) return null;
   const results = await activity.use({ [MODULE_ID]: { confirmed: true }, ...(option.template ? {} : { create: { measuredTemplate: false } }),
     ...use,
-    ...(aimed ? { subsequentActions: false } : {}) }, { configure: false }, {
+    ...((aimed || utilityReduction) ? { subsequentActions: false } : {}) }, { configure: false }, {
     data: { flags: { [MODULE_ID]: { cost: option.free ? "free" : (option.cost ?? "reaction"), reaction: !option.cost, ...(option.reduce ? { reduceOnly: true } : {}),
       ...(payer ? { reactor: actor.uuid } : {}), ...(option.flags ?? {}) } } }
   });
@@ -520,10 +527,17 @@ export async function handleReactionQuery(payload, { user=null }={}) {
   let reduce = 0;
   if ( results && option.reduce ) {
     const usage = results.message?.id;
-    for ( let waited = 0; usage && !reduce && (waited < 8000); waited += 200 ) {
-      const roll = game.messages.contents.findLast(m => ["healing", "damage"].includes(m.type) && (m._source.system?.origin === usage));
-      reduce = Math.max(0, (roll?.rolls ?? []).reduce((sum, r) => sum + (r.total ?? 0), 0));
-      if ( !reduce ) await new Promise(resolve => setTimeout(resolve, 200));
+    if ( utilityReduction ) {
+      // The usage already paid for the reaction. Roll only the formula, without a second use or dialog.
+      const rolls = await activity.rollFormula({}, { configure: false }, usage ? { data: { system: { origin: usage } } } : {});
+      reduce = Math.max(0, (rolls ?? []).reduce((sum, r) => sum + (r.total ?? 0), 0));
+    }
+    else {
+      for ( let waited = 0; usage && !reduce && (waited < 8000); waited += 200 ) {
+        const roll = game.messages.contents.findLast(m => ["healing", "damage"].includes(m.type) && (m._source.system?.origin === usage));
+        reduce = Math.max(0, (roll?.rolls ?? []).reduce((sum, r) => sum + (r.total ?? 0), 0));
+        if ( !reduce ) await new Promise(resolve => setTimeout(resolve, 200));
+      }
     }
     // §31 : le bonus que la règle ajoute au jet des données (Endurance de la pierre : + Constitution).
     if ( reduce && option.reduceBonus ) {
@@ -542,6 +556,7 @@ export async function handleReactionQuery(payload, { user=null }={}) {
   const counter = (results && (castLevel !== null)) ? await resolveCounter(actor, activity.item, castLevel, slot ? castLevelFor(activity, use) : null) : null;
   return results ? { counter, reduce, reduceTypes: option.damageTypes ?? null, penalty, bonus, disadvantage: option.disadvantage === true,
     grantsAdvantage: option.grantsAdvantage === true, rerollKeep: (option.rerollKeep === "lower") ? "lower" : null, used: option.activity, name: option.name, message: results.message?.id ?? null, halve: option.halve === true,
+    resistHit: option.resistHit === true,
     resist: option.resist === true,
     uncrit: option.uncrit === true, miss: option.miss === true, missIfSourceFails: option.missIfSourceFails === true, deflect: option.deflect === true,
     withdraw: Number(option.withdraw) || null, strike: ["ranged", "melee"].includes(option.strike) ? option.strike : null, reroll: option.reroll === true, absorb: option.absorb === true, interpose: option.interpose === true,

@@ -7,6 +7,7 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "使用附赠动作进行这次近战攻击？",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "普通攻击",
   "DND5ECOMBAT.LegacyFrenzy.Title": "狂乱",
+  "DND5ECOMBAT.Nouveautes.Point.legacyReactionRouting": "防护反应现在会选中正确的生物。核心模块支持使用功能检定减免伤害，并可将抗性限制为仅对单次命中生效。",
   "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "核心模块统一记录每回合一次的免费物件互动，涵盖开关门、使用钥匙、切换战斗界面 0.45 的编号武器组，以及在战利品与交易 0.29 中拾取物品。",
   "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "请将战利品与交易升级到 0.29.0 以共用互动次数。启用 0.28 时仍由该模块记录互动。",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "更新了 2014 版加速术、飞弹、预备、狂乱、雪雨暴及中断的反应。",
