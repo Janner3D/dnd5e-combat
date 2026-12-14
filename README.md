@@ -114,3 +114,13 @@ International License, available at https://creativecommons.org/licenses/by/4.0/
 
 This module is not affiliated with, nor endorsed by, Wizards of the Coast. It contains no content from the
 premium books or modules: it automates the items those modules provide, based on their dnd5e identifier.
+
+## Cross-module regression tests
+
+[View GitHub Actions runs](https://github.com/Janner3D/dnd5e-combat/actions/workflows/tests.yml?query=branch%3Acodex%2F2014-rules)
+
+Every push to `codex/2014-rules` and every pull request using this workflow runs the Core, Combat UI and Loot & Trade suites on Ubuntu with Node 22. The triggering repository uses the event commit (the proposed merge for a pull request). Both companions use their latest `codex/2014-rules` commits. Check the run summary for the three exact revisions.
+
+To repeat the checks manually, select **Tests** in GitHub Actions, choose **Run workflow** and select **codex/2014-rules**. From GitHub CLI use `gh workflow run tests.yml --repo Janner3D/dnd5e-combat --ref codex/2014-rules`.
+
+The runner installs locked dependencies, runs Vitest and ESLint in each repository, checks Core's generated reference and tests the companion contracts against that checkout. Release testing still needs an isolated Foundry installation for multiplayer, licensed content and the installed dnd5e stylesheet. This workflow has read-only repository access and does not publish releases.
