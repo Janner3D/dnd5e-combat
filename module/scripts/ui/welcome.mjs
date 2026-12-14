@@ -21,7 +21,7 @@ import { SEEN_SETTING, announceUpdate, markSeen, openReleaseNotes } from "./rele
 const DDB_SETTING = "ddbNotice";
 const ROTATION_SETTING = "autoRotateNotice";
 const LINKS = Object.freeze({
-  site: "https://darshyne.github.io", discord: "https://discord.gg/PDSq8dYdTP", github: "https://github.com/Darshyne/dnd5e-combat"
+  site: "https://darshyne.github.io", discord: "https://discord.gg/PDSq8dYdTP", github: "https://github.com/Janner3D/dnd5e-combat"
 });
 const ICONS = Object.freeze({ essentials: "fa-solid fa-person-walking", assisted: "fa-solid fa-dice-d20", full: "fa-solid fa-wand-sparkles",
   cinematic: "fa-solid fa-film" });

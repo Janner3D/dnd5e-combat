@@ -1,5 +1,5 @@
 /**
- * Chercher (Search, SPEC §16.49, règles 2024), sur le client de celui qui cherche — comme la Furtivité (runtime/vision/hide.mjs),
+ * Chercher (Search, SPEC §16.49, règles 2014), sur le client de celui qui cherche — comme la Furtivité (runtime/vision/hide.mjs),
  * c'est lui qui lance le dé :
  *  - l'item Chercher utilisé : les créatures cachées hostiles de la scène sont jugées (adapter/vision/search.mjs) ; un test de
  *    Sagesse (Perception), au Désavantage si l'une d'elles est en zone légèrement obscurcie pour lui (core/vision/search.mjs) ;
@@ -12,6 +12,7 @@ import { MODULE_ID } from "../../constants.mjs";
 import { actsFor, needsCheck } from "../../core/engine/requests.mjs";
 import { basicActionOf } from "../../adapter/turn/basics.mjs";
 import { hiddenEffectsOf } from "../../adapter/vision/hide.mjs";
+import { stealthRules } from "../../adapter/vision/stealth.mjs";
 import { searchCandidates, perceptionRollParts, hiddenDcOf } from "../../adapter/vision/search.mjs";
 import { areEnemies } from "../../adapter/table/factions.mjs";
 import { usageTokenOf } from "../../adapter/turn/turn.mjs";
@@ -62,7 +63,7 @@ async function onPostUse(activity) {
     ...(keen ? { advantage: true } : {}), ...(parts.length ? { rolls: [{ parts }] } : {}) }, { configure: false }));
   const roll = rolls?.[0];
   if ( !Number.isFinite(roll?.total) ) return;
-  const verdicts = searchVerdicts(candidates, perceptionRollParts(roll));
+  const verdicts = searchVerdicts(candidates, perceptionRollParts(roll), { contested: stealthRules() === "2014" });
   const byId = new Map(candidates.map(c => [c.id, c.token]));
   log(`search: ${actor.name} (${roll.total}, ${mode}) - `
     + (verdicts.map(v => `${byId.get(v.id)?.name} DC ${v.dc}: ${v.found ? "found" : "no"} (${v.reason}${v.total !== undefined ? ` ${v.total}` : ""})`).join("; ") || "no hidden creature"));

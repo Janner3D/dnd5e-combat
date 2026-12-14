@@ -41,8 +41,13 @@ describe("verdicts", () => {
       { id: "b", found: false, reason: "roll", total: 9, dc: 15 }
     ]);
   });
-  it("atteindre le DD suffit", () => {
-    expect(searchVerdicts([{ id: "a", dc: 14, seeable: true }], { total: 14 })[0].found).toBe(true);
+  it("keeps a hidden creature hidden on a tied active contest", () => {
+    const hidden = [{ id: "a", dc: 14, seeable: true }];
+    expect(searchVerdicts(hidden, { total: 14 })[0].found).toBe(false);
+    expect(searchVerdicts(hidden, { total: 15 })[0].found).toBe(true);
+  });
+  it("retains a fixed DC for optional BG3 stealth", () => {
+    expect(searchVerdicts([{ id: "a", dc: 14, seeable: true }], { total: 14 }, { contested: false })[0].found).toBe(true);
   });
   it("hors de vue : jamais trouvée ; perçue par les sens : trouvée sans jet", () => {
     const v = searchVerdicts([{ id: "a", dc: 5, seeable: false }, { id: "b", dc: 30, sensed: true }], { total: 20 });

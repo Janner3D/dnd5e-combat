@@ -854,7 +854,8 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 2. declared Disadvantage on ability checks
 3. Frightened: disadvantage on checks
 4. Indomitable Might _(stop)_
-5. armor training: ability check Disadvantage
+5. Staggering Smite disadvantage
+6. armor training: ability check Disadvantage
 
 ### `dnd5e.preRollAttackV2`
 
@@ -865,6 +866,7 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 5. condition advantage and disadvantage _(stop)_
 6. advantage and disadvantage given per target _(stop)_
 7. Martial Arts: Dexterity with a Monk weapon (attack) _(stop)_
+8. Staggering Smite disadvantage
 
 ### `dnd5e.preRollConcentrationV2`
 

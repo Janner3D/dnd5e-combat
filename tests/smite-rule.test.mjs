@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { smiteRuleOf, smiteOptions, smiteDamage, spendSmite, meleeWeaponHit } from "../module/scripts/adapter/characters/smite.mjs";
+import { smiteRuleOf, smiteOptions, smiteDamage, spendSmite, meleeWeaponHit, staggeringSmiteRoll } from "../module/scripts/adapter/characters/smite.mjs";
 
 /** Une collection d'activités à la Foundry : get / find. */
 const coll = list => ({ get: id => list.find(a => a.id === id), find: f => list.find(f) });
@@ -81,6 +81,12 @@ describe("2014 class features", () => {
     expect(allowed("next", 1, 0)).toBe(false);
     expect(allowed("next", 1, 1, "thrown")).toBe(false);
     expect(allowed("next", 1, 1, null, false)).toBe(false);
+    attack.attack.type.classification = "spell";
+    expect(allowed("next", 1)).toBe(false);
+    attack.attack.type.classification = "weapon";
+    actor.items[0].system.source = { rules: "2024" };
+    expect(allowed("next", 1)).toBe(false);
+    actor.items[0].system.source = { rules: "2014" };
     actor.effects = [];
     expect(allowed("next", 1)).toBe(false);
     expect(frenzyEndUpdate(actor)["system.attributes.exhaustion"]).toBe(3);
@@ -88,5 +94,37 @@ describe("2014 class features", () => {
     expect(frenzyEndUpdate(actor)["system.attributes.exhaustion"]).toBeUndefined();
     actor.items[0].system.source = { rules: "2024" };
     expect(frenzyFeature(actor)).toBeUndefined();
+  });
+});
+
+describe("2014 smite spell riders", () => {
+  it("reserves the on-hit spell slot prompt for the Divine Smite feature", async () => {
+    const { SHIPPED } = await import("../module/scripts/content/index.mjs");
+    expect(Object.keys(SHIPPED).filter(id => SHIPPED[id].smite)).toEqual(["divine-smite"]);
+    expect(SHIPPED["wrathful-smite"]).toEqual({ escapeCheck: { ability: "wis", dc: "@attributes.spell.dc" },
+      actionEnds: { "status:frightened": { by: "bearer", roll: "check" } } });
+    expect(SHIPPED["searing-smite"].triggers.map(t => t.do)).toEqual([[
+      { type: "resave", ability: "con" }, { type: "damage", to: "bearer", formula: "1d6", damageType: "fire" }
+    ]]);
+  });
+  it("penalizes only the failed-save bearer, with no stun or loss of concentration", async () => {
+    const { SHIPPED } = await import("../module/scripts/content/index.mjs");
+    const { blocksReactions } = await import("../module/scripts/adapter/engine/reactions.mjs");
+    const rule = SHIPPED["staggering-smite"];
+    const [step] = rule.triggers[0].do;
+    expect(rule.triggers[0].on).toBe("failedSave");
+    expect(step.type).toBe("mark");
+    expect(rule.effectEnds["mark:" + step.mark]).toBe("bearerTurnEnd");
+    const mark = { flags: { "dnd5e-combat": { mark: step.mark } } };
+    const actor = { effects: [mark] };
+    for ( const disabled of [false, true] ) {
+      mark.disabled = disabled;
+      expect(blocksReactions(mark)).toBe(!disabled);
+      for ( const subject of [actor, { actor }] ) {
+        const roll = {};
+        staggeringSmiteRoll({ subject, rolls: [roll] });
+        expect(!!roll.options?.disadvantage).toBe(!disabled);
+      }
+    }
   });
 });

@@ -1,4 +1,5 @@
-import { describe, it, expect } from "vitest";
+import { maximizeBlight } from "../module/scripts/adapter/spells/once-per-cast.mjs";
+import { describe, it, expect, vi } from "vitest";
 import { castIdOf, splitRuleBonus } from "../module/scripts/core/spells/once-per-cast.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 import { CONTENT } from "../module/scripts/content/index.mjs";
@@ -31,4 +32,28 @@ describe("#291 (§569) once per cast", () => {
     expect(validateEntry({ oncePerCastRules: true })).toEqual([]);
     expect(validateEntry({ oncePerCastRules: "yes" })).toEqual(["oncePerCastRules: true or absent"]);
   });
+});
+
+it("Blight maximizes dice before save reduction only for a captured plant creature", () => {
+  const plant = { actor: { type: "npc", system: { details: { type: { value: "plant" } } } } };
+  const cast = { system: { targets: [{ token: "Plant" }] } };
+  const config = { subject: { item: { type: "spell", system: { identifier: "blight" } } }, rolls: [{ parts: ["9d8", "+ 2"] }] };
+  vi.stubGlobal("game", { settings: { get: () => null }, modules: new Map(), messages: new Map([["cast", cast]]), user: { targets: [] } });
+  vi.stubGlobal("fromUuidSync", uuid => uuid === "Plant" ? plant : null);
+  try {
+    maximizeBlight(config, "cast", [{ token: "Other" }]);
+    expect(config.rolls[0].parts).toEqual(["(9*8)", "+ 2"]);
+    config.rolls[0].parts = ["8d8"];
+    config.subject.item.system.source = { rules: "2024" };
+    maximizeBlight(config, "cast");
+    expect(config.rolls[0].parts).toEqual(["8d8"]);
+    config.subject.item.system.source.rules = "2014";
+    plant.flags = { "dnd5e-combat": { object: true } };
+    maximizeBlight(config, "cast");
+    expect(config.rolls[0].parts).toEqual(["8d8"]);
+    plant.flags = {};
+    plant.actor.system.details.type.value = "humanoid";
+    maximizeBlight(config, "cast");
+    expect(config.rolls[0].parts).toEqual(["8d8"]);
+  } finally { vi.unstubAllGlobals(); }
 });

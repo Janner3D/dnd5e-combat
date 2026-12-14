@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.Marque.StaggeringSmite": "Châtiment déstabilisant",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "Entrer en frénésie ? Dès votre prochain tour, vous pouvez faire une attaque d’arme au corps à corps par action bonus. Vous gagnez un niveau d’épuisement à la fin de la rage.",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "Rage ordinaire",
   "DND5ECOMBAT.LegacyFrenzy.Enter": "Entrer en frénésie",
@@ -812,7 +813,7 @@
   "DND5ECOMBAT.Furtivite.Rate": "{name} ne parvient pas à se cacher ({total} contre DD 15).",
   "DND5ECOMBAT.Furtivite.Fin": "La Furtivité de {name} prend fin.",
   "DND5ECOMBAT.Action.search.Nom": "Chercher",
-  "DND5ECOMBAT.Action.search.Texte": "Action : vous faites un test de Sagesse (Perception) pour repérer une créature cachée. Chaque créature cachée hostile que vous pourriez voir est trouvée si votre total atteint son DD (son total de Discrétion) ; trouvée, elle cesse d'être cachée. Désavantage si elle est dans une zone légèrement obscurcie pour vous (lumière faible ; dans le noir avec la vision dans le noir) ; impossible derrière un mur, dans une brume ou dans des ténèbres que vous ne percez pas. Une créature que vos sens perçoivent malgré l'état Invisible (vision aveugle, vision véritable) est trouvée sans jet. (Chercher un objet ou un indice reste au MJ.)",
+  "DND5ECOMBAT.Action.search.Texte": "Action : vous faites un test de Sagesse (Perception) pour repérer une créature cachée. Chaque créature cachée hostile que vous pourriez voir est trouvée si votre total dépasse son DD (son total de Discrétion) ; trouvée, elle cesse d'être cachée. Désavantage si elle est dans une zone légèrement obscurcie pour vous (lumière faible ; dans le noir avec la vision dans le noir) ; impossible derrière un mur, dans une brume ou dans des ténèbres que vous ne percez pas. Une créature que vos sens perçoivent malgré l'état Invisible (vision aveugle, vision véritable) est trouvée sans jet. (Chercher un objet ou un indice reste au MJ.)",
   "DND5ECOMBAT.Chercher.Trouve": "Furtivité perdue",
   "DND5ECOMBAT.Chercher.Trouves": "{name} trouve : {names}.",
   "DND5ECOMBAT.Chercher.Rien": "{name} ne trouve rien ({total}).",

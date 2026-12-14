@@ -341,10 +341,15 @@ export const SPELL_RULES = Object.freeze({
   },
   // Châtiment de tonnerre : « repoussée de 3 m et À terre » sur une sauvegarde ratée — À terre par l'effet de la donnée.
   "thunderous-smite": { triggers: [{ on: "failedSave", do: [{ type: "move", mode: "push", distance: 10, units: "ft" }] }] },
-  // Châtiment de stupeur : « Étourdie jusqu'à la fin de votre prochain tour » — la sauvegarde de la donnée ne pose rien.
+  // An action and a Wisdom check, never a free end-of-turn saving throw.
+  "wrathful-smite": {
+    escapeCheck: { ability: "wis", dc: "@attributes.spell.dc" },
+    actionEnds: { "status:frightened": { by: "bearer", roll: "check" } }
+  },
+  // Mark only the failed-save target. This is not Stunned or Incapacitated.
   "staggering-smite": {
-    triggers: [{ on: "failedSave", do: [{ type: "status", status: "stunned" }] }],
-    effectEnds: { "status:stunned": "casterTurnEnd" }
+    triggers: [{ on: "failedSave", do: [{ type: "mark", mark: "staggering-smite", label: "Marque.StaggeringSmite", seconds: 6 }] }],
+    effectEnds: { "mark:staggering-smite": "bearerTurnEnd" }
   },
   // Métal brûlant : qui garde l'objet a « le Désavantage aux jets d'attaque et aux tests de caractéristique jusqu'au début de votre
   // prochain tour » — l'effet « Heated Metal » (VVQbCUE5W44bF4QU) est vide. C12-b : la donnée le pose sur un échec ; la règle fait
@@ -367,8 +372,10 @@ export const SPELL_RULES = Object.freeze({
   // Héroïsme : « au début de chacun de ses tours, elle gagne des PV temporaires égaux à votre modificateur de caractéristique
   // d'incantation » — l'activité de soin (PV temporaires) rejouée sur le porteur de « Bravery » (zCpsdUyNz8bL3LF5).
   "heroism": { triggers: [{ on: "startOfTurn", via: "effect", fromEffect: "zCpsdUyNz8bL3LF5", do: [{ type: "damage", to: "bearer", activity: "dnd5eactivity000" }] }] },
-  // Fracassement : « une Créature artificielle a le Désavantage au jet de sauvegarde ».
-  "shatter": { saveDisadvantageFor: ["construct"] },
+  // 2014 Shatter depends on inorganic material, not creature type. The GM must assess material.
+  "shatter": { magical: true },
+  "sunbeam": { saveDisadvantageFor: ["undead", "ooze"] },
+  "sunburst": { saveDisadvantageFor: ["undead", "ooze"] },
   // §159 : Aura de vie — « un allié à 0 PV qui commence son tour dans l'aura regagne 1 PV » ; Aura de pureté — « Avantage aux JS
   // pour éviter ou finir Aveuglé, Charmé, Assourdi, Effrayé, Paralysé, Empoisonné ou Étourdi » ; Cercle de pouvoir — « Avantage aux
   // JS contre les sorts et autres effets magiques » (« aucun dégât sur une réussite à moitié » : non repris). Portés par l'effet

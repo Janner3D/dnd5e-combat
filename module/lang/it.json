@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.Marque.StaggeringSmite": "Punizione Vacillante",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "Entrare in frenesia? Dal prossimo turno puoi effettuare un attacco con arma da mischia come azione bonus. Alla fine dell’ira ottieni un livello di indebolimento.",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "Ira normale",
   "DND5ECOMBAT.LegacyFrenzy.Enter": "Entra in frenesia",
@@ -719,7 +720,7 @@
   "DND5ECOMBAT.Furtivite.Rate": "{name} non riesce a nascondersi ({total} contro CD 15).",
   "DND5ECOMBAT.Furtivite.Fin": "{name} non è più nascosto.",
   "DND5ECOMBAT.Action.search.Nom": "Ricerca",
-  "DND5ECOMBAT.Action.search.Texte": "Azione: effettui una prova di Saggezza (Percezione) per individuare una creatura nascosta. Ogni creatura ostile nascosta che potresti vedere viene trovata se il tuo totale raggiunge la sua CD (il suo totale di Furtività); una volta trovata, non è più nascosta. Svantaggio se si trova in un'area Leggermente Oscurata per te (Luce Fioca; Oscurità con Scurovisione); impossibile dietro un muro, nella nebbia o in un'oscurità che non riesci a penetrare. Una creatura che i tuoi sensi percepiscono nonostante la condizione Invisibile (Vista Cieca, Vista Pura) viene trovata senza tiro. (Cercare un oggetto o un indizio resta compito del GM.)",
+  "DND5ECOMBAT.Action.search.Texte": "Azione: effettui una prova di Saggezza (Percezione) per individuare una creatura nascosta. Ogni creatura ostile nascosta che potresti vedere viene trovata se il tuo totale supera la sua CD (il suo totale di Furtività); una volta trovata, non è più nascosta. Svantaggio se si trova in un'area Leggermente Oscurata per te (Luce Fioca; Oscurità con Scurovisione); impossibile dietro un muro, nella nebbia o in un'oscurità che non riesci a penetrare. Una creatura che i tuoi sensi percepiscono nonostante la condizione Invisibile (Vista Cieca, Vista Pura) viene trovata senza tiro. (Cercare un oggetto o un indizio resta compito del GM.)",
   "DND5ECOMBAT.Chercher.Trouve": "Non più nascosto",
   "DND5ECOMBAT.Chercher.Trouves": "{name} trova: {names}.",
   "DND5ECOMBAT.Chercher.Rien": "{name} non trova nulla ({total}).",

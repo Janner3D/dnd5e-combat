@@ -385,3 +385,13 @@ export async function chooseSmite(activity, attackMessage) {
     // §288 : Flèche de foudre — ses dés au lieu de ceux de l'arme ; l'éclat autour de la cible, une fois l'attaque résolue.
     ...(option.rule.replaces ? { replaces: true } : {}), ...(option.rule.blast ? { blast: true } : {}) };
 }
+
+/** A failed 2014 Staggering Smite save penalizes attacks and ability checks only. */
+export function staggeringSmiteRoll(config) {
+  const actor = config?.subject?.actor ?? config?.subject;
+  const roll = config?.rolls?.[0];
+  if ( roll && actor?.effects?.some?.(e => !e.disabled && !e.isSuppressed && e.flags?.[MODULE_ID]?.mark === "staggering-smite") ) {
+    (roll.options ??= {}).disadvantage = true;
+  }
+  return true;
+}

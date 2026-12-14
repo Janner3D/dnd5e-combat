@@ -1,6 +1,6 @@
 # DAS Legacy Core 0.304.0
 
-Development build derived from Darshyne Core 5db40ce5. This fork targets the 2014 fifth-edition rules, including compatible later supplements. It has no campaign-specific dependencies. The module ID remains `dnd5e-combat` for API compatibility. Do not install both versions together.
+Public beta derived from Darshyne Core 5db40ce5. This fork targets the 2014 fifth-edition rules, including compatible later supplements. It has no campaign-specific dependencies. The module ID remains `dnd5e-combat` for API compatibility. Do not install both versions together.
 
 ## Native character advancement
 
@@ -24,7 +24,7 @@ On 14 December 2026, Foundry 14.370 and dnd5e 6.1.2 with Core 0.304.0 produced m
 ## Installation and scope
 
 1. Back up your test world. Use Foundry V14 with dnd5e 6.x, Legacy rules and the system's exhaustion automation. Disable Midi-QOL in this separate test world.
-2. Put the folder containing `module.json` at `Data/modules/dnd5e-combat`. Reload Foundry and enable Core. In Modern mode Core stays inactive and displays a GM warning.
+2. Use the [Legacy installation manifest](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) in Foundry Setup or put the folder containing `module.json` at `Data/modules/dnd5e-combat`. Reload Foundry and enable Core. In Modern mode Core stays inactive and displays a GM warning.
 3. Use 2014 items, actors, spell activities, class advancements and compendiums. Existing revised sheets retain their own costs, dice, target data and effects. An explicit 2024 source marker suppresses the normal Core content lookup. This does not migrate documents or prevent dnd5e from running their native activities.
 4. For full coverage select the highest automation level. Review homebrew, world overrides and other modules separately. Companion modules are outside this build.
 
@@ -42,7 +42,7 @@ On 14 December 2026, Foundry 14.370 and dnd5e 6.1.2 with Core 0.304.0 produced m
 ## Boundaries
 
 - No exhaustive class, race, feat, item or monster conversion is claimed. Some incompatible automation was removed. Native 2014 activities or GM adjudication are required where no legacy handler exists. Imported item IDs, untranslated names and missing activities may affect matching.
-- Spend Inspiration manually before rolling with advantage. Heroic rerolls are disabled. Some smite spells, special attack modes, noncreature targets and maximum damage against plants may need manual handling.
+- Spend Inspiration manually before rolling with advantage. Heroic rerolls are disabled. Check item activities for initial smite delivery. The GM adjudicates object damage, noncreature plants, whether a creature is inorganic for Shatter and unusual attack modes. Blight maximizes damage against a single identified plant creature. Active Search must beat an existing Stealth result under the [2014 contest rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/using-ability-scores).
 - Conjure spells require summon profiles. Group initiative and hostility after loss of concentration can require GM action. Check Sentinel paths across floors and terrain separately. Verify Twinned Spell targeting and point pools on the actual character.
 - Revised-format parsers, historical release notes, inactive code and upstream extension fixtures remain for compatibility. Some upstream text still references revised data. New labels may fall back to English. Regenerated references describe the API and do not certify rules parity.
 - The automated suite includes generic engine tests, mock Foundry hooks, and tests of optional or historical data. `tests/fixtures/revised-examples.mjs` is test-only. Those checks do not measure legacy coverage. Run the live scenarios above before adoption.

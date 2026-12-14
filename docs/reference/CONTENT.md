@@ -11,7 +11,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | Clé | Entrées | Exemples |
 |---|---|---|
 | `absorb` | 1 | `arcane-ward` |
-| `actionEnds` | 21 | `black-tentacles`, `earthquake`, `ensnaring-strike`, `essence-of-ether`, `evards-black-tentacles`, `eyebite`, … |
+| `actionEnds` | 22 | `black-tentacles`, `earthquake`, `ensnaring-strike`, `essence-of-ether`, `evards-black-tentacles`, `eyebite`, … |
 | `actionOrBonus` | 4 | `coward-spirit`, `fetid-cloud`, `mm-beholder-eye-rays`, `slow` |
 | `advantageIfFighting` | 6 | `charm-monster`, `charm-person`, `dominate-beast`, `dominate-monster`, `dominate-person`, `modify-memory` |
 | `afterSneak` | 1 | `wails-from-the-grave` |
@@ -91,6 +91,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `endsOnUse` | 1 | `dispel-evil-and-good` |
 | `endsWhen` | 29 | `animated-shield`, `banishment`, `bestow-curse`, `compelled-duel`, `compulsion`, `confusion`, … |
 | `endurance` | 1 | `relentless-endurance` |
+| `escapeCheck` | 1 | `wrathful-smite` |
 | `etherealShift` | 2 | `ethereal-jaunt`, `ethereal-stride` |
 | `evasion` | 1 | `evasion` |
 | `exclusiveWeapon` | 3 | `berserker-axe-enchanted`, `oathbow-enchanted`, `sword-of-vengeance-enchanted` |
@@ -143,7 +144,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `lifesteal` | 2 | `consume-energy`, `vampiric-touch` |
 | `light` | 12 | `continual-flame`, `darkness`, `daylight`, `faerie-fire`, `fire-shield`, `flame-blade`, … |
 | `limitedAction` | 1 | `haste` |
-| `magical` | 22 | `animate-trees`, `captains-charm`, `darkness-aura`, `deathly-teleport`, `ethereal-jaunt`, `ethereal-stride`, … |
+| `magical` | 23 | `animate-trees`, `captains-charm`, `darkness-aura`, `deathly-teleport`, `ethereal-jaunt`, `ethereal-stride`, … |
 | `magicEvasion` | 1 | `circle-of-power` |
 | `martialArts` | 1 | `martial-arts` |
 | `maxSpellDamageVs` | 1 | `demonomicon-of-iggwilv` |
@@ -219,7 +220,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `saveDamage` | 6 | `black-tentacles`, `contact-other-plane`, `evards-black-tentacles`, `holy-water`, `pale-tincture`, `poisoned-darts` |
 | `savedEffects` | 5 | `flesh-to-stone`, `heat-metal`, `mace-of-disruption`, `ottos-irresistible-dance`, `ray-of-enfeeblement` |
 | `saveDisadvantageAgainst` | 1 | `demon-armor-enchanted` |
-| `saveDisadvantageFor` | 4 | `blight`, `shatter`, `talisman-of-pure-good`, `talisman-of-ultimate-evil` |
+| `saveDisadvantageFor` | 5 | `blight`, `sunbeam`, `sunburst`, `talisman-of-pure-good`, `talisman-of-ultimate-evil` |
 | `saveIgnoresCover` | 1 | `sacred-flame` |
 | `saveReflect` | 1 | `staff-of-charming` |
 | `saveResist` | 1 | `staff-of-charming` |
@@ -264,7 +265,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `thinWall` | 5 | `prismatic-wall`, `wall-of-force`, `wall-of-ice`, `wall-of-stone`, `wind-wall` |
 | `thrownDamage` | 1 | `thrown-weapon-fighting` |
 | `trace` | 6 | `armor-of-agathys`, `blade-ward`, `dispel-evil-and-good`, `flame-blade`, `produce-flame`, `steady-aim` |
-| `triggers` | 237 | `absorb-elements`, `absorption-ioun-stone`, `acid-arrow`, `air-element`, `ancient-might`, `animal-friendship`, … |
+| `triggers` | 236 | `absorb-elements`, `absorption-ioun-stone`, `acid-arrow`, `air-element`, `ancient-might`, `animal-friendship`, … |
 | `turnStartHeal` | 1 | `survivor` |
 | `untypedDamage` | 3 | `freezing-sphere`, `mm-wight-life-drain`, `otilukes-freezing-sphere` |
 | `upkeep` | 1 | `crown-of-madness` |
@@ -303,7 +304,7 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `castsSpell → use` | 3 | `absorption-ioun-stone`, `counterspell`, `greater-absorption-ioun-stone` |
 | `endOfTurn → damage` | 6 | `acid-arrow`, `melfs-acid-arrow`, `phantasmal-killer`, `vampire-weakness`, `vitriolic-sphere`, `weird` |
 | `endOfTurn → remove` | 5 | `acid-arrow`, `command`, `melfs-acid-arrow`, `steady-aim`, `vitriolic-sphere` |
-| `endOfTurn → resave` | 39 | `beguiling-magic`, `blinding-smite`, `blindness-deafness`, `carrion-crawler-mucus`, `cause-fear`, `compulsion`, … |
+| `endOfTurn → resave` | 38 | `beguiling-magic`, `blinding-smite`, `blindness-deafness`, `carrion-crawler-mucus`, `cause-fear`, `compulsion`, … |
 | `enemyAttacked → use` | 1 | `soul-of-vengeance` |
 | `enemyAttacks → disadvantage` | 1 | `warding-flare` |
 | `enemyAttacks → intercept` | 1 | `arrow-catching-shield` |
@@ -316,10 +317,10 @@ précis en jeu : `api.content.of(item)`, `api.content.inspect(actor)`.
 | `failedSave → breakConcentration` | 1 | `earthquake` |
 | `failedSave → disarm` | 2 | `disarming-attack`, `heat-metal` |
 | `failedSave → lift` | 1 | `reverse-gravity` |
-| `failedSave → mark` | 1 | `oil` |
+| `failedSave → mark` | 2 | `oil`, `staggering-smite` |
 | `failedSave → move` | 7 | `forceful-hand`, `gust-of-wind`, `open-hand-technique`, `pushing-attack`, `telekinetic`, `thunderous-smite`, … |
 | `failedSave → revertForm` | 1 | `moonbeam` |
-| `failedSave → status` | 15 | `brute-spirit`, `decanter-of-endless-water`, `earthquake`, `grasping-hand`, `grease`, `mace-of-disruption`, … |
+| `failedSave → status` | 14 | `brute-spirit`, `decanter-of-endless-water`, `earthquake`, `grasping-hand`, `grease`, `mace-of-disruption`, … |
 | `falls → cancel` | 1 | `ring-of-feather-falling` |
 | `falls → reduce` | 1 | `slow-fall` |
 | `falls → use` | 2 | `ring-of-feather-falling`, `slow-fall` |

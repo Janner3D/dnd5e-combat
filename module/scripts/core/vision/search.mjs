@@ -1,5 +1,5 @@
 /**
- * Chercher (Search, SPEC §16.49, règles 2024) contre les créatures cachées : un test de Sagesse (Perception) contre le DD de
+ * Chercher (Search, SPEC §16.49, règles 2014) contre les créatures cachées : un test de Sagesse (Perception) contre le DD de
  * chaque cachette (le total de Discrétion, porté par l'effet de Furtivité). Ici : les verdicts, sans Foundry.
  *
  * Par candidat, dans l'ordre :
@@ -47,23 +47,24 @@ export function normalTotal({ total, d20=[], kept=null }) {
 }
 
 /**
- * Les verdicts.
+ * A tied active contest preserves hiding in 2014. Optional BG3 mode instead uses a DC.
+ * @param {{contested?: boolean}} [options]
  * @param {Array<{id: string, dc: number, sensed?: boolean, seeable?: boolean, disadvantage?: boolean}>} candidates
  * @param {{total: number, d20?: number[], kept?: number|null}} roll   Le test tel que lancé (mode de `searchRollMode`).
  * @returns {Array<{id: string, found: boolean, reason: "senses"|"unseen"|"roll", total?: number, dc: number}>}
  */
-export function searchVerdicts(candidates, roll) {
+export function searchVerdicts(candidates, roll, { contested=true }={}) {
   const withDisadvantage = roll.total;
   const without = normalTotal(roll);
   return candidates.map(c => {
     if ( c.sensed ) return { id: c.id, found: true, reason: "senses", dc: c.dc };
     if ( !c.seeable ) return { id: c.id, found: false, reason: "unseen", dc: c.dc };
     const total = c.disadvantage ? withDisadvantage : without;
-    return { id: c.id, found: total >= c.dc, reason: "roll", total, dc: c.dc };
+    return { id: c.id, found: contested ? total > c.dc : total >= c.dc, reason: "roll", total, dc: c.dc };
   });
 }
 
-/** Désavantage sur une valeur passive : −5 (règles 2024, glossaire du PHB). */
+/** Désavantage sur une valeur passive : −5 (2014, Passive Checks). */
 export const PASSIVE_DISADVANTAGE = 5;
 
 /**

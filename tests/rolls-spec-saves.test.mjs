@@ -117,9 +117,10 @@ describe("ROL-31 — Protection from Evil and Good: Advantage on a new save agai
   });
 });
 
-describe("ROL-34 — Shatter: Disadvantage for a Construct only", () => {
-  it("Shatter is shipped with Constructs only", () => {
-    expect(SHIPPED["shatter"].saveDisadvantageFor).toEqual(["construct"]);
+describe("ROL-34 — 2014 spell save exceptions", () => {
+  it("Shatter depends on material, while Sunbeam and Sunburst penalize undead and oozes", () => {
+    expect(SHIPPED["shatter"].saveDisadvantageFor).toBeUndefined();
+    for ( const id of ["sunbeam", "sunburst"] ) expect(SHIPPED[id].saveDisadvantageFor).toEqual(["undead", "ooze"]);
   });
 });
 

@@ -105,9 +105,9 @@ export function frenzyAttackAvailable(activity, budget, own, mode, turn) {
   if ( !own || !turn || !(budget?.bonus > 0) || activity?.type !== "attack" || activity.attack?.type?.value !== "melee"
     || mode?.startsWith("thrown") || mode?.endsWith("offhand") ) return false;
   if ( activity.item?.type !== "weapon" && !["weapon", "unarmed"].includes(activity.attack?.type?.classification) ) return false;
-  if ( activity.item?.type === "spell" ) return false;
+  if ( activity.item?.type === "spell" || activity.attack?.type?.classification === "spell" ) return false;
   const state = activity.actor?.getFlag?.(MODULE_ID, "frenzy");
-  return !!state?.active && state.turn !== turn && isRaging(activity.actor);
+  return !!state?.active && state.turn !== turn && !!frenzyFeature(activity.actor) && isRaging(activity.actor);
 }
 
 /** Remove the marker and add exactly one level together so repeated effect hooks cannot charge twice. */

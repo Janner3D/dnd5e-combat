@@ -32,5 +32,16 @@ try {
   process.exit(1);
 }
 
+if ( version === "0.304.0" ) {
+  markdown = `# DAS Legacy Core 0.304.0 · Public beta
+
+[Foundry manifest](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) · [Installation and coverage](https://github.com/Janner3D/dnd5e-combat/blob/v0.304.0/docs/legacy-2014.md)
+
+Use Legacy (2014) rules and legacy documents. Back up your world first. Disable Midi-QOL and install only one Core edition because both share the same ID. Character advancement stays native to dnd5e.
+
+This beta includes legacy two-weapon fighting, active Search contests, smite corrections and conditional spell damage. Object interactions and custom item activities can need GM adjudication.
+
+${markdown}`;
+}
 if ( out ) writeFileSync(out, markdown);
 else process.stdout.write(markdown);

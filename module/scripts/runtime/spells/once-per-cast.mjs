@@ -10,7 +10,7 @@
  */
 import { MODULE_ID } from "../../constants.mjs";
 import { splitRuleBonus } from "../../core/spells/once-per-cast.mjs";
-import { castOfDamageRoll, onceRuleKey, spendInCast, spentInCast } from "../../adapter/spells/once-per-cast.mjs";
+import { maximizeBlight, castOfDamageRoll, onceRuleKey, spendInCast, spentInCast } from "../../adapter/spells/once-per-cast.mjs";
 import { route } from "../router.mjs";
 import { log } from "../shared.mjs";
 
@@ -19,6 +19,7 @@ const seen = new WeakMap();
 
 function onPreRollDamage(config, dialog, message) {
   const cast = castOfDamageRoll(message);
+  maximizeBlight(config, cast, message?.data?.system?.targets);
   if ( cast ) config[MODULE_ID] = { ...(config[MODULE_ID] ?? {}), cast };
   return true;
 }

@@ -194,7 +194,6 @@ export const TRIGGERS = Object.freeze({
   // réussites, l'état cesse ; trois échecs, Pétrifiée ».
   "prismatic-spray": [{ on: "endOfTurn", via: "effect", fromEffect: "cCQh7iXKnT8PKmc1",
     do: [{ type: "resave", ability: "con", tally: { successes: 3, failures: 3, status: "petrified" } }] }],
-  "wrathful-smite": [{ on: "endOfTurn", via: "effect", do: [{ type: "resave" }] }],
   // Assassin imaginaire : « un JS de Sagesse à la fin de chacun de ses tours ; raté, elle subit de nouveau les dégâts
   // psychiques ; réussi, le sort prend fin » — les dégâts sont ceux de l'activité du sort, au niveau lancé.
   "phantasmal-killer": [
@@ -210,12 +209,11 @@ export const TRIGGERS = Object.freeze({
   // §147 : Murmures dissonants — « sur un échec, elle doit immédiatement utiliser sa Réaction, si elle le peut, pour s'éloigner de
   // vous aussi loin que sa Vitesse le permet » : runtime/spells/flee.mjs (`fleeOnFailedSave`, content/spells.mjs).
   "fear": [{ on: "endOfTurn", via: "effect", do: [{ type: "resave", unlessSeesOrigin: true }] }],
-  // Châtiment de fournaise : la cible brûle (1d6 feu) au début de chacun de ses tours, puis tente un JS de Constitution qui, réussi,
-  // éteint le sort — l'effet « Seared » (A0tTvLeRetrC708K) est posé par le châtiment (`smite.effect`) ; les
-  // dégâts d'abord (activité « Damage », au niveau lancé), la sauvegarde ensuite : deux déclarations, dans cet ordre.
+  // 2014: save first. The recurring fire is 1d6 only on failure, regardless of slot.
   "searing-smite": [
-    { on: "startOfTurn", via: "effect", fromEffect: "A0tTvLeRetrC708K", do: [{ type: "damage", to: "bearer", activity: "M4KS57lcf4K6fUMU" }] },
-    { on: "startOfTurn", via: "effect", fromEffect: "A0tTvLeRetrC708K", do: [{ type: "resave" }] }
+    { on: "startOfTurn", via: "effect", fromEffect: "A0tTvLeRetrC708K", do: [
+      { type: "resave", ability: "con" }, { type: "damage", to: "bearer", formula: "1d6", damageType: "fire" }
+    ] }
   ],
   // Châtiment de cécité : la cible reste Aveuglée tant que dure le sort, avec un JS de Constitution en fin de chacun de ses tours
   // pour s'en libérer — l'effet « Blinded » (5FPaEGhqJ5yPP2Ln) posé par le châtiment, la sauvegarde « End of Turn Save ».

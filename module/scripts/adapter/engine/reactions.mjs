@@ -48,7 +48,8 @@ export function reactionsBlocked(actor) {
 
 /** §501 : cet effet actif interdit-il les Réactions (`noReactions` de son item d'origine) ? */
 export function blocksReactions(e) {
-  return !!e && !e.disabled && !e.isSuppressed && effectRule(e, contentOf(borneItemOf(e))?.entry?.noReactions);
+  return !!e && !e.disabled && !e.isSuppressed
+    && (e.flags?.[MODULE_ID]?.mark === "staggering-smite" || effectRule(e, contentOf(borneItemOf(e))?.entry?.noReactions));
 }
 
 /** §334 : une règle d'effet vraie pour tous les effets de l'item (`true`), ou pour ceux de la liste (Rayon ralentissant). */

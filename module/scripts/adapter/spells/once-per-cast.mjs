@@ -4,12 +4,30 @@
  * A cast is its first usage message (core/spells/once-per-cast.mjs, `castIdOf`). What it used is kept in memory on this client and as a flag
  * on that message (`castOnce.<key>`), so a roll made on another client (the GM rolling for a player) sees it too.
  */
+import { maximizeDice } from "../../core/health/max-dice.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { castIdOf } from "../../core/spells/once-per-cast.mjs";
 import { contentOf } from "../content/content.mjs";
+import { creatureTypeOf } from "../engine/facts.mjs";
+import { isObjectToken } from "../movement/bodies.mjs";
 
 /** cast id → keys already used, on this client. */
 const used = new Map();
+
+// Blight has one target. Use the captured cast before any live selection, which may
+// have changed while the save was being rolled. Scenery has no creature stat block.
+export function maximizeBlight(config, cast, described) {
+  const item = config?.subject?.item;
+  if ( item?.type !== "spell" || !config.rolls?.length ) return;
+  const content = contentOf(item);
+  if ( content.identifier !== "blight" || !content.entry ) return;
+  const targets = game.messages.get(cast)?.system?.targets ?? described;
+  const tokens = targets?.length ? Array.from(targets, t => t.token ? fromUuidSync(t.token, { strict: false }) : null)
+    : Array.from(game.user.targets, t => t.document);
+  const target = tokens[0];
+  if ( tokens.length !== 1 || !target || isObjectToken(target) || creatureTypeOf(target.actor) !== "plant" ) return;
+  for ( const roll of config.rolls ) roll.parts = (roll.parts ?? []).map(part => maximizeDice(part));
+}
 
 /**
  * The cast a usage message belongs to (its first usage message's id), or null. The later damage of an area (a tick, a burst, a pulse:

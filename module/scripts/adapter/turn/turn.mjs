@@ -1,4 +1,5 @@
 import { hasLethargy, legacyHasted } from "../effects/haste.mjs";
+import { hasDualWielder } from "../attack/legacy-modes.mjs";
 import { twoWeaponEligible } from "../../core/attack/legacy-weapons.mjs";
 /**
  * Le tour vu depuis dnd5e 6.0 et le cœur de Foundry V14 : combattant, budget persistant, coût
@@ -251,7 +252,7 @@ export function requestFor(activity, costOverride=null, { attackMode=null }={}) 
   const weapon = item?.type === "weapon";
   const offhand = weapon && (attackMode?.endsWith("offhand") === true);
   const dualWielder = weapon && !item.system.properties?.has("lgt") &&
-    Array.from(activity.actor?.items ?? []).some(i => i.type === "feat" && identifierOf(i).id === "dual-wielder");
+    hasDualWielder(activity.actor);
   const cast = isSpellCast(item);
   const spellSlot = cast && (item?.type === "spell") && ((item.system.level ?? 0) > 0)
     && !["atwill", "innate", "ritual"].includes(item.system.method)

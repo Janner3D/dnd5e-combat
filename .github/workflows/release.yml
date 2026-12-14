@@ -61,7 +61,6 @@ jobs:
 
       - name: module.zip
         run: |
-          cp LICENSE module/LICENSE
           cd module
           zip -qr ../module.zip . -x 'packs/*/LOCK' 'packs/*/LOG' 'packs/*/LOG.old'
           cd ..

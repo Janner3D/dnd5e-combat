@@ -228,7 +228,7 @@ export const ROLES = Object.freeze({
   "rope-of-entanglement": { "sYzIZOD83JG2W6wh": "@effect" },
   "sanctuary": { "6TdVnZPI3lxQrycI": "@save" },
   "scroll-of-protection": { "EDWprUVJxRYDOl4p": "@utility/effect" },
-  "searing-smite": { "A0tTvLeRetrC708K": "@effect", "M4KS57lcf4K6fUMU": "@damage" },
+  "searing-smite": { "A0tTvLeRetrC708K": "@effect" },
   "second-skin": { "9HmJl0qrUIVbJQUA": "@effect", "tJwaLWFWyZvq9y0r": "@save", "ZrjtFFSbJZTj8Cfm": "@cast" },
   "seeking-spell": { "vudKvHh2PbAiDXSE": "@utility" },
   "shade-spirit": { "abooAkpLL09oe1T8": "@save", "fzN2X69eyByhtaYu": "@effect" },

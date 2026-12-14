@@ -1,6 +1,6 @@
 # DAS Legacy · Core for D&D 2014
 
-Development fork of [Darshyne’s DAS Core](https://github.com/Darshyne/dnd5e-combat) for Foundry V14 and dnd5e 6.x. MIT attribution and the upstream package ID are preserved. This is a standalone 2014 conversion in progress. See [coverage and test plan](docs/legacy-2014.md) before installing.
+Public beta fork of [Darshyne’s DAS Core](https://github.com/Darshyne/dnd5e-combat) for Foundry V14 and dnd5e 6.x. MIT attribution and the upstream package ID are preserved. This is a standalone 2014 conversion in progress. See [coverage and test plan](docs/legacy-2014.md) before installing.
 
 - Select **Legacy (2014)** in the system rules settings. Core stays inactive under Modern rules and with Midi-QOL.
 - **Character advancement stays native to dnd5e.** Players can create characters and level up with DAS disabled or absent. Use the normal character sheet and advancement prompts. [Suite compatibility requirements](docs/legacy-2014.md#native-character-advancement) apply to Core and companion development.
@@ -80,16 +80,16 @@ DAS · Core has a built-in bug report. Right after the problem, before reloading
 dnd5e and DAS versions, your active modules, the errors DAS recorded (on the active GM, the players' too) and the engine's
 latest actions. Player names become roles and the world name is hidden; nothing leaves your computer until you click.
 
-Then [open a bug report](https://github.com/Janner3D/dnd5e-combat/issues/new?template=bug-report.yml): say what happens, what you
-expected and how to make it happen again, and paste the report (**Copy** in its window). The window's **Open on GitHub**
-button also opens a new issue with the report already in it. Never paste text from a book: this tracker is public.
-
-Questions are welcome on [Discord](https://discord.gg/PDSq8dYdTP); a bug reported there is copied here, so GitHub stays the
-one list to follow.
+Review the report locally before sharing it. Remove private details and copyrighted book text. For Legacy issues, record the steps to reproduce and the versions of Core, Foundry and dnd5e. The upstream project's support channels are for its own releases.
 
 ## Installation
 
-Use the `codex/2014-rules` branch. Run `npm ci`, `npm run packs`, then copy the contents of `module/` into a separate Foundry data directory under `Data/modules/dnd5e-combat/`. Restart the test instance, enable Legacy rules and activate Core. The manifest release URLs are reserved for a future fork release.
+1. Back up your world and test in a separate Foundry V14 data directory with dnd5e 6.x.
+2. In Setup, open Add-on Modules → Install Module and paste the [Legacy manifest](https://github.com/Janner3D/dnd5e-combat/releases/latest/download/module.json) into the Manifest URL field.
+3. Set the system to Legacy (2014), disable Midi-QOL and enable DAS Legacy · Core. Reload and check a player-owned character in a test encounter. Character advancement remains native.
+4. If Core is inactive, check the selected rules and conflicting modules. If an update points to the upstream edition, stop and check the package source before continuing.
+
+For a source build, run `npm ci` and `npm run packs`, then copy the contents of `module/` to `Data/modules/dnd5e-combat/` while Foundry is closed.
 
 Run `npm test` and `npm run lint` from the repository root. Run `npm run reference` after changing the public API, content or settings.
 

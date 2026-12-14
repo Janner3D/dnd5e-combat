@@ -14,7 +14,7 @@ import { LOGO } from "../runtime/diagnostic/backup.mjs";
 import { openDiagnostic } from "./diagnostic.mjs";
 
 export const SEEN_SETTING = "welcomeSeen";
-const RELEASES_URL = "https://github.com/Darshyne/dnd5e-combat/releases";
+const RELEASES_URL = "https://github.com/Janner3D/dnd5e-combat/releases";
 const LEVEL_ICON = Object.freeze({ info: "fa-solid fa-circle-info", warn: "fa-solid fa-triangle-exclamation" });
 
 const currentVersion = () => game.modules.get(MODULE_ID)?.version ?? "";

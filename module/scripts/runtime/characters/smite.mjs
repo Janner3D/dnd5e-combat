@@ -27,7 +27,7 @@ import { route } from "../router.mjs";
 import { enqueue } from "../queue.mjs";
 import { log, loc, locEsc, notice, say, waitForDice, logQuiet } from "../shared.mjs";
 import { askChoice } from "../../adapter/engine/choices.mjs";
-import { rangedWeaponHit, smiteOptions, spendSmite } from "../../adapter/characters/smite.mjs";
+import { rangedWeaponHit, smiteOptions, spendSmite, staggeringSmiteRoll } from "../../adapter/characters/smite.mjs";
 import { requestSave } from "../turn/neighbours.mjs";
 
 /**
@@ -284,6 +284,9 @@ export function registerSmite() {
     const item = origin?.getAssociatedActivity?.()?.item ?? origin?.getAssociatedItem?.();
     if ( item?.type === "spell" ) wardSpellParts(damages, options?.ignore);
   }, { label: "Aura of Warding: spell resistance" });
+  for ( const hook of ["dnd5e.preRollAbilityCheckV2", "dnd5e.preRollAttackV2"] ) {
+    route(hook, staggeringSmiteRoll, { label: "Staggering Smite disadvantage" });
+  }
   route("dnd5e.preRollDamageV2", onPreRollDamage, { cancellable: true, label: "smite" });
   route(`${MODULE_ID}.resolution`, resolution => enqueue(`smite:${resolution?.id}`, () => onResolution(resolution)),
     { executor: true, label: "smite: saving throw not played" });

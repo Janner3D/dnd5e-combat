@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MODULE_ID } from "../module/scripts/constants.mjs";
+import { legacyAttackModes } from "../module/scripts/adapter/attack/legacy-modes.mjs";
 import { powerFeatFor, twoWeaponEligible } from "../module/scripts/core/attack/legacy-weapons.mjs";
 import { choosePowerAttack, powerDamage } from "../module/scripts/runtime/attack/power-attack.mjs";
 import { timedWait } from "../module/scripts/adapter/table/dialogs.mjs";
@@ -74,5 +75,33 @@ describe("2014 power attack", () => {
     expect(twoWeaponEligible(weapon("martialM", ["ver"]), "offhand", true)).toBe(true);
     expect(twoWeaponEligible(weapon("martialM", ["ver"]), "twoHanded", true)).toBe(false);
     expect(twoWeaponEligible(weapon("martialM", ["two"]), "offhand", true)).toBe(false);
+  });
+});
+
+describe("2014 off-hand modes in the dialog and pointer menu", () => {
+  const modes = values => values.map(value => ({ value }));
+  it("removes native light ranged and revised-only offhand choices", () => {
+    const native = modes(["oneHanded", "offhand"]);
+    const handCrossbow = weapon("martialR", ["lgt"], "ranged");
+    expect(legacyAttackModes(handCrossbow, native)).toEqual(modes(["oneHanded"]));
+    const sword = weapon("martialM");
+    sword.actor.items.push({ type: "feat", id: "dual-wielder", disabled: true });
+    expect(legacyAttackModes(sword, native)).toEqual(modes(["oneHanded"]));
+    expect(legacyAttackModes(weapon("simpleM", ["lgt"]), native)).toEqual(native);
+    expect(native).toHaveLength(2);
+  });
+  it("adds both legal modes for a legacy Dual Wielder with a thrown melee weapon", () => {
+    vi.stubGlobal("CONFIG", { DND5E: { attackModes: { offhand: { label: "Off" }, "thrown-offhand": { label: "Throw" } } } });
+    const axe = weapon("simpleM", ["thr"]);
+    axe.actor.items.push({ type: "feat", id: "dual-wielder" });
+    const native = modes(["oneHanded", "thrown"]);
+    const choices = legacyAttackModes(axe, native);
+    expect(choices.map(m => m.value)).toEqual(["oneHanded", "offhand", "thrown", "thrown-offhand"]);
+    expect(legacyAttackModes(axe, choices)).toEqual(choices);
+    expect(native).toHaveLength(2);
+  });
+  it("does not grant power attacks to invalid proficiency or ranged melee modes", () => {
+    expect(powerFeatFor(weapon("martialM", ["hvy"]), "ranged")).toBeNull();
+    expect(powerFeatFor(weapon("martialR", [], "ranged", "weapon", "unknown"))).toBeNull();
   });
 });
