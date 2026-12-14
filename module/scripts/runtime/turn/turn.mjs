@@ -398,7 +398,7 @@ export function monkRequest(activity, request, budget) {
   if ( ((budget.flurry ?? 0) > 0) && (isUnarmedStrike(activity) || (budget.flurryAny && weapon)) ) return { ...request, cost: "free", flurry: true };
   if ( !isUnarmedStrike(activity) ) return request;
   const martial = activity.actor?.items.some(i => contentOf(i).entry?.martialArts === true);
-  const actionLeft = (budget.action >= 1) || (budget.attacks.used < budget.attacks.granted);
+  const actionLeft = (budget.action >= 1) || (budget.limited >= 1) || (budget.attacks.used < budget.attacks.granted);
   if ( martial && (request.cost === "action") && !actionLeft && (budget.bonus >= 1) ) return { ...request, cost: "bonus", weaponAttack: false };
   return request;
 }

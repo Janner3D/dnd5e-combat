@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
   freshBudget, costOf, checkUse, spendUse, dash, disengage, dodge, toggleResource, movementAllowance, basicAction, refundUse,
-  turnWentBack
+  turnWentBack, standUpCost
 } from "../module/scripts/core/turn/turn.mjs";
-import { rangeIssue } from "../module/scripts/core/movement/range.mjs";
+import { rangeIssue, tooClose } from "../module/scripts/core/movement/range.mjs";
 
 const spell = { cost: "action", weaponAttack: false, usesSpellSlot: true };
 const cantrip = { spell: { level: 0 }, cost: "action", weaponAttack: false, usesSpellSlot: false };
@@ -152,7 +152,6 @@ describe("coût gratuit (§16.27)", () => {
   });
 });
 
-import { standUpCost } from "../module/scripts/core/turn/turn.mjs";
 
 describe("§17.2 : se relever", () => {
   it("coûte la moitié de la vitesse, s'il en reste assez", () => {
@@ -201,15 +200,15 @@ describe("§157 : action limitée de Hâte", () => {
   });
   it("Foncer, Se désengager, Se cacher — pas Esquiver", () => {
     const b = { ...hasted(), action: 0 };
-    expect(checkUse(b, { ...cantrip, basic: "dash" }, mine)).toEqual([]);
-    expect(checkUse(b, { ...cantrip, basic: "hide" }, mine)).toEqual([]);
-    expect(checkUse(b, { ...cantrip, basic: "dodge" }, mine)).toEqual(["noAction"]);
+    expect(checkUse(b, { ...cantrip, spell: null, basic: "dash" }, mine)).toEqual([]);
+    expect(checkUse(b, { ...cantrip, spell: null, basic: "hide" }, mine)).toEqual([]);
+    expect(checkUse(b, { ...cantrip, spell: null, basic: "dodge" }, mine)).toEqual(["noAction"]);
     expect(basicAction(b, "dash")).toMatchObject({ limited: 0, dashed: true, action: 0 });
     expect(basicAction(b, "dodge")).toMatchObject({ limited: 1, dodging: true });
   });
   it("B10 : Utiliser un objet non magique", () => {
     const b = { ...hasted(), action: 0 };
-    const kit = { ...cantrip, utilize: true };
+    const kit = { ...cantrip, spell: null, utilize: true };
     expect(checkUse(b, kit, mine)).toEqual([]);
     expect(spendUse(b, kit, mine)).toMatchObject({ limited: 0, action: 0 });
     expect(checkUse({ ...b, limited: 0 }, kit, mine)).toEqual(["noAction"]);
@@ -248,7 +247,6 @@ describe("§236 : Pas véloce", () => {
   });
 });
 
-import { tooClose } from "../module/scripts/core/movement/range.mjs";
 import { validateEntry } from "../module/scripts/core/content/content.mjs";
 
 describe("O8h (§351) : portée minimale des armes de siège", () => {

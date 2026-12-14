@@ -1,3 +1,4 @@
+import { hasLethargy } from "../../adapter/effects/haste.mjs";
 /**
  * Les actions qu'un joueur commande à la souris ou au clavier (SPEC §11, étape 6 bis) — se
  * déplacer, sauter, engager une cible — et ce qui borne tout déplacement, quelle qu'en soit la
@@ -54,6 +55,7 @@ export { dashLimit, dashPreview, dashProblem, dashRefusal, dashStrike, dashTarge
  * (Agrippé, « Déplaçable ») paie double ce qui lui reste, sauf victime TP ou de deux crans plus petite.
  */
 export function movementCap(token) {
+  if ( hasLethargy(token.actor) ) return 0;
   const pilot = pilotOf(token);
   if ( pilot ) return pilotCap(token, pilot);
   const combatant = token.actor ? combatantFor(token.actor) : null;

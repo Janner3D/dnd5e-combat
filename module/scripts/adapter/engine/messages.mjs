@@ -42,17 +42,43 @@ import { logQuiet } from "../../quiet.mjs";
 
 const SETTLED_STEPS = new Set([STEPS.DONE, STEPS.MISSED, STEPS.UNDONE]);
 
-/**
- * Attend que la résolution d'un message soit tranchée (faite, ratée ou défaite), depuis n'importe quel client : le flag est relu
- * toutes les `every` ms. Rend la résolution (au schéma courant, `current`), ou null au-delà de `timeout`.
- */
-export async function settledResolution(messageId, { timeout=60000, every=400 }={}) {
-  for ( const until = Date.now() + timeout; Date.now() < until; ) {
-    const resolution = current(game.messages.get(messageId)?.getFlag(MODULE_ID, "resolution"));
-    if ( resolution && SETTLED_STEPS.has(resolution.step) ) return resolution;
-    await new Promise(resolve => setTimeout(resolve, every));
+// Re-check immediately on a chat update. Polling remains a fallback for missed hooks.
+const waiting = new Map();
+const rolled = new WeakSet();
+
+export function notifyResolution(message, resolution) {
+  for ( const id of new Set([message.id, resolution?.origin]) ) {
+    for ( const check of waiting.get(id) ?? [] ) check(resolution);
   }
-  return null;
+}
+
+export function markProjectileRoll(message) {
+  rolled.add(message);
+  notifyResolution(message);
+}
+
+export function settledResolution(messageId, { timeout=60000, every=400, allowRoll=false }={}) {
+  return new Promise(resolve => {
+    const checks = waiting.get(messageId) ?? new Set();
+    waiting.set(messageId, checks);
+    const finish = value => {
+      clearInterval(timer);
+      clearTimeout(deadline);
+      checks.delete(check);
+      if ( !checks.size ) waiting.delete(messageId);
+      resolve(value);
+    };
+    const check = update => {
+      const message = game.messages.get(messageId);
+      const resolution = current(update ?? message?.getFlag(MODULE_ID, "resolution"));
+      if ( resolution && SETTLED_STEPS.has(resolution.step) ) finish(resolution);
+      else if ( allowRoll && resolution && rolled.has(message) ) finish(resolution);
+    };
+    const timer = setInterval(check, every);
+    const deadline = setTimeout(() => finish(null), timeout);
+    checks.add(check);
+    check();
+  });
 }
 
 /** Id du message d'utilisation à l'origine d'un jet, ou null. */

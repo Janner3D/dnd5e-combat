@@ -1,3 +1,4 @@
+import { hasLethargy, legacyHasted } from "../effects/haste.mjs";
 import { twoWeaponEligible } from "../../core/attack/legacy-weapons.mjs";
 /**
  * Le tour vu depuis dnd5e 6.0 et le cœur de Foundry V14 : combattant, budget persistant, coût
@@ -122,7 +123,10 @@ export function freshBudgetFor(combatant) {
 export function carriesRuleEffect(actor, key, effect=null) {
   return (effect ? [effect] : Array.from(actor?.effects ?? [])).some(e => {
     if ( e.disabled || e.isSuppressed ) return false;
-    const id = contentOf(originItemOf(e)).entry?.[key];
+    const item = originItemOf(e);
+    const content = contentOf(item);
+    if ( key === "limitedAction" && legacyHasted(e, item, content) ) return true;
+    const id = content.entry?.[key];
     return !!id && comesFromItemEffect(e, id);
   });
 }
@@ -146,7 +150,11 @@ export function isOwnTurn(combatant) {
 }
 
 export function readBudget(combatant) {
-  const budget = combatant.getFlag(MODULE_ID, "turn") ?? freshBudgetFor(combatant);
+  let budget = combatant.getFlag(MODULE_ID, "turn") ?? freshBudgetFor(combatant);
+  if ( hasLethargy(combatant.actor) ) return { ...budget, action: 0, bonus: 0, limited: 0, attacks: { used: 0, granted: 0 }, multi: null };
+  // Haste can begin or end after the start-of-turn budget has been stored.
+  const limited = !budget.limitedSpent && carriesRuleEffect(combatant.actor, "limitedAction") ? 1 : 0;
+  if ( budget.limited !== limited ) budget = { ...budget, limited };
   // §158 : Nuage nauséabond — « ne peut prendre ni action ni action Bonus » tant qu'il porte l'effet. Lu ici, pas écrit : la remise
   // du budget au changement de tour pouvait arriver APRÈS l'effet posé au début du tour et le défaire (vu le 2026-10-12).
   if ( carriesRuleEffect(combatant.actor, "noActions") ) return { ...budget, action: 0, bonus: 0, limited: 0 };
@@ -271,6 +279,7 @@ export function requestFor(activity, costOverride=null, { attackMode=null }={}) 
     ...(inAttack ? { attackCost: spellAttacks, spellInAttack: spellRule.feature, ...(spellRule.low ? { spellInAttackLevel: true } : {}) } : {}),
     weaponAttack: ((activity.type === "attack") && ["weapon", "unarmed"].includes(activity.attack?.type?.classification)) || replaces
       || isUnarmedOption(activity),
+    ...(replaces || isUnarmedOption(activity) ? { replacesAttack: true } : {}),
     usesSpellSlot: spellSlot,
     // §503 (B23) : le sort utilisé (niveau), pour « plus de sort ce tour, sauf un sort mineur ».
     spell: cast ? { level: spellLevelOf(item) } : null,
@@ -315,7 +324,7 @@ const UTILIZE_TYPES = new Set(["consumable", "tool", "loot", "equipment", "conta
  */
 export function isUtilize(activity) {
   const item = activity?.item;
-  if ( !item || !UTILIZE_TYPES.has(item.type) || (activity.type === "attack") ) return false;
+  if ( !item || !UTILIZE_TYPES.has(item.type) || ["attack", "cast"].includes(activity.type) ) return false;
   // Magique : la propriété, ou une rareté (« Activate Alchemy Jug » du DMG, rareté sans la propriété). Limite connue : « Activate
   // Folding Boat » n'a ni l'une ni l'autre et passe pour Utiliser.
   return (item.system.properties?.has("mgc") !== true) && !item.system.rarity;

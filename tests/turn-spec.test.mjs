@@ -228,3 +228,47 @@ describe("TRN-131 to TRN-133 — what each automation level keeps", () => {
     expect(atLeast("essentials", featureLevel("registerTurn"))).toBe(true);
   });
 });
+
+describe("2014 Haste", () => {
+  const sword = { cost: "action", weaponAttack: true };
+  it("grants one action even mid-turn and never renews it on a second budget read", () => {
+    const a = actor();
+    const haste = { documentName: "Item", uuid: "Actor.caster.Item.haste", type: "spell", name: "Haste",
+      system: { identifier: "haste" }, effects: items([{ id: "legacyHaste00001" }]), flags: {}, getFlag: () => undefined };
+    docs.set(haste.uuid, haste);
+    let stored = { ...freshBudget(), action: 0 };
+    const c = { actor: a, getFlag: () => stored };
+    expect(readBudget(c).limited).toBe(0);
+    a.effects.push({ origin: haste.uuid, _stats: { duplicateSource: haste.uuid + ".ActiveEffect.legacyHaste00001" } });
+    const b = readBudget(c);
+    expect(b.limited).toBe(1);
+    for ( const request of [{ replacesAttack: true }, { spell: { level: 0 } }, { spellInAttack: "war-magic" }, { opensMultiattack: true }] ) {
+      expect(checkUse(b, { ...sword, ...request }, mine)).toContain("noAction");
+    }
+    stored = spendUse(b, sword, mine);
+    expect(readBudget(c).limited).toBe(0);
+    expect(checkUse(readBudget(c), sword, mine)).toContain("noAction");
+    stored = spendUse(b, { cost: "action", basic: "hide" }, mine);
+    expect(readBudget(c).limited).toBe(0);
+    stored = basicAction(b, "dash");
+    expect(readBudget(c).limited).toBe(0);
+    stored = b;
+    a.effects = [];
+    expect(readBudget(c).limited).toBe(0);
+  });
+  it("blocks movement and unfinished attacks without imposing Incapacitated", async () => {
+    const { applyLethargy } = await import("../module/scripts/adapter/effects/haste.mjs");
+    const a = actor();
+    a.system.attributes = { movement: { walk: 30, fly: 60 } };
+    a.createEmbeddedDocuments = async (type, data) => data;
+    const effect = await applyLethargy(a, { name: "Haste", uuid: "Actor.caster.Item.haste" });
+    expect(effect.statuses).toBeUndefined();
+    expect(effect.system.changes.map(change => change.key)).toEqual(["system.attributes.movement.walk", "system.attributes.movement.fly"]);
+    a.effects.push(effect);
+    const c = { actor: a, getFlag: () => ({ ...freshBudget(), attacks: { used: 1, granted: 2 } }) };
+    expect(readBudget(c)).toMatchObject({ action: 0, bonus: 0, reaction: 1, limited: 0 });
+    expect(checkUse(readBudget(c), sword, mine)).toContain("noAction");
+    a.effects = [];
+    expect(readBudget(c).action).toBe(1);
+  });
+});

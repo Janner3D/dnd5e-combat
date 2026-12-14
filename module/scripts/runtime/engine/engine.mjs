@@ -17,6 +17,7 @@ import { isAutoCritical, autoFailSave, typeAutoSave } from "../../core/effects/c
 import { maximizeDice } from "../../core/health/max-dice.mjs";
 import { spellCastLevel } from "../../core/engine/usage.mjs";
 import { unaffectedBy } from "../../adapter/engine/eligibility.mjs";
+import { projectileRolled } from "../spells/projectiles.mjs";
 import { restoreHp, rollDamageFor } from "../../adapter/engine/messages.mjs";
 import { removeEffects, TARGETS_QUERY, handleTargetsQuery, SAVE_QUERY, handleSaveQuery, magicEvasionAgainst,
   autoSaveAgainst } from "../../adapter/rolls/saves.mjs";
@@ -430,7 +431,9 @@ function onResolutionFlag(message, changes) {
   // still goes with the default button (adapter/damage/damage-dialog.mjs): a hit has damage.
   const dialog = damageDialog(damageFlow({ playerAuthor: !game.user.isGM }));
   log(dialog === "required" ? "damage roll: dnd5e's dialog for the author" : "chained damage roll");
-  rollDamageFor(message, resolution, isCriticalHit(resolution), mixedCriticalTokens(resolution), { dialog }).catch(err => {
+  rollDamageFor(message, resolution, isCriticalHit(resolution), mixedCriticalTokens(resolution), { dialog }).then(rolls => {
+    if ( rolls?.length ) projectileRolled(message, resolution);
+  }).catch(err => {
     damageRolling.delete(resolution.id);
     console.error(`${MODULE_ID} | automatic damage roll failed`, err);
     ui.notifications.warn("DND5ECOMBAT.DegatsManuels", { localize: true });

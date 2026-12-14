@@ -5,7 +5,7 @@
 
 import { MODULE_ID } from "../../constants.mjs";
 import { STEPS } from "../../core/engine/action.mjs";
-import { readAttackMessage, readDamageMessage, isCriticalExtra } from "../../adapter/engine/messages.mjs";
+import { readAttackMessage, readDamageMessage, isCriticalExtra, settledResolution } from "../../adapter/engine/messages.mjs";
 import { readSaveMessage, repairSaveAbility } from "../../adapter/rolls/saves.mjs";
 import { resolveAttack, hitsRegardless } from "../../core/attack/attack.mjs";
 import { offerInspiration, offerRollBonus, offerOthersRollBonus, othersMayHelp, keptD20, offerSaveLowering } from "../../adapter/characters/inspiration.mjs";
@@ -36,6 +36,16 @@ export function onUsageMessage(message) {
   // L'ouverture entre dans la file du porteur AVANT toute attente : un jet que le système enchaîne
   // aussitôt (dégâts d'une activité `damage`, soin) arrive après elle, dans l'ordre.
   return dispatcher.open(message.id, async () => {
+    // A same-target dart may have its card ready early. Never resolve two HP changes concurrently.
+    const previous = message.getFlag(MODULE_ID, "previousProjectile");
+    if ( previous ) {
+      const prior = game.messages.get(previous);
+      const root = message.getFlag(MODULE_ID, "projectileOf");
+      if ( !root || !prior || prior === message || prior.author?.id !== message.author?.id
+        || (prior.getFlag(MODULE_ID, "projectileOf") ?? prior.id) !== root ) return null;
+      const result = await settledResolution(previous);
+      if ( !result || result.step === STEPS.UNDONE ) return null;
+    }
     await repairSaveAbility(message);
     const usage = readUsage(message);
     if ( !usage ) return null;

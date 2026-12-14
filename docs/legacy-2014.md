@@ -57,4 +57,10 @@ The repeat run used a fresh world with Core alone. A second player joined as the
 - Moonbeam warned on an attempted same-turn move. A later move over a stationary creature did no immediate damage. Its next turn began with a successful Constitution save for half damage. A player reload retained the region and HP. Ending concentration removed the region.
 - A Sentinel decision delayed beyond 20 seconds can stop the current movement while waiting for an outcome. After a late miss, resume the move manually. The late-response path was checked offline only.
 
+### Haste and projectiles
+
+- Legacy Haste works with a single Hastened effect. A mid-turn cast grants one restricted action. Ending it prevents movement and actions through the end of the target's next turn without imposing Incapacitated.
+- Magic Missile can prepare the next same-target card once the author rolls damage. The GM waits for the previous resolution before opening the next one. Split targets and attack rolls stay sequential. Manual allocation distributes only the remaining shots.
+- Isolated GM and player checks covered Haste, Shield blocking all darts, Counterspell against Shield, spell slot costs, and a split volley with one excess target selection. Network delays were simulated locally.
+
 Rules reference: [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014), especially [Combat](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat), [Using Ability Scores](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/using-ability-scores) and [Conditions](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/appendix-a-conditions).

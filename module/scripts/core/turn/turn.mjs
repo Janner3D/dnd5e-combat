@@ -62,6 +62,7 @@ export function freshBudget({ reactions=1 }={}) {
     flurry: 0,      // §24 : frappes à mains nues gratuites ouvertes par le Déluge de coups
     flurryAny: false,   // §27 : … attaques d'arme comprises (Prêtre de guerre)
     bonusMove: 0,   // §20 : déplacement ouvert en plus ce tour (Repli du Roublard : la moitié de la Vitesse), unités de la grille
+    limitedSpent: false,
     limited: 0,     // §157 : action limitée (Hâte) — une seule attaque d'arme, Foncer, Se désengager ou Se cacher, quand l'action est prise
     stopped: false   // §16.59 : tour achevé par un ordre (Injonction) — plus de déplacement
   };
@@ -129,6 +130,7 @@ export const LIMITED_ACTION_KINDS = Object.freeze(["dash", "disengage", "hide"])
 /** §157 : l'action limitée (Hâte) couvre-t-elle cette utilisation, l'action du tour étant prise ? */
 function coveredByLimitedAction(budget, request) {
   if ( !((budget.limited ?? 0) >= 1) || (budget.action >= 1) || (request.cost !== "action") ) return false;
+  if ( request.spell || request.spellInAttack || request.replacesAttack || request.opensMultiattack || request.attackCost > 1 ) return false;
   return request.weaponAttack || (request.utilize === true) || LIMITED_ACTION_KINDS.includes(request.basic);
 }
 
@@ -245,6 +247,7 @@ export function spendUse(budget, request, { isOwnTurn, attacksPerAction, turnKey
   // §157 : l'action limitée de Hâte — une seule attaque, même avec Attaque supplémentaire.
   else if ( coveredByLimitedAction(budget, request) ) {
     next.limited = 0;
+    next.limitedSpent = true;
     if ( request.weaponAttack ) next.attacks = { granted: 1, used: 1 };
   }
   else {
@@ -283,6 +286,7 @@ export function refundUse(current, before, after) {
   // §19.6 : la réaction rendue ne compte plus pour son tour de jeu — sauf si une autre a été prise depuis (elle a posé sa marque).
   const reactionBack = (before.reaction ?? 0) > (after.reaction ?? 0);
   if ( reactionBack && (current.reactedAt === after.reactedAt) ) next.reactedAt = before.reactedAt ?? null;
+  if ( !before.limitedSpent && after.limitedSpent ) next.limitedSpent = false;
   const usedDelta = (after.attacks?.used ?? 0) - (before.attacks?.used ?? 0);
   next.attacks.used = Math.max(0, next.attacks.used - usedDelta);
   // La première attaque avait ouvert l'action Attaquer : si plus rien n'en est utilisé, on la referme.
@@ -338,7 +342,7 @@ export function basicAction(budget, kind) {
   if ( !flag ) return budget;
   const mark = b => (kind === "dash") ? addDash(b) : { ...b, [flag]: true };
   // §157 : l'action prise, l'action limitée de Hâte paie Foncer ou Se désengager.
-  if ( (budget.action < 1) && ((budget.limited ?? 0) >= 1) && LIMITED_ACTION_KINDS.includes(kind) ) return mark({ ...budget, limited: 0 });
+  if ( (budget.action < 1) && ((budget.limited ?? 0) >= 1) && LIMITED_ACTION_KINDS.includes(kind) ) return mark({ ...budget, limited: 0, limitedSpent: true });
   return mark({ ...budget, action: Math.max(0, budget.action - 1) });
 }
 

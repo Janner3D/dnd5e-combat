@@ -18,7 +18,7 @@ import { distanceBetween, speakerTokenOf } from "../../adapter/turn/turn.mjs";
 import { route } from "../router.mjs";
 import { log, loc, notice } from "../shared.mjs";
 import { lengthIn } from "../../adapter/movement/units.mjs";
-import { settledResolution } from "../../adapter/engine/messages.mjs";
+import { settledResolution, notifyResolution, markProjectileRoll } from "../../adapter/engine/messages.mjs";
 import { suspendedUse } from "../engine/suspended-uses.mjs";
 import { handleNearSpace } from "../movement/teleport.mjs";
 import { relaunchUse } from "../engine/relaunch.mjs";
@@ -77,6 +77,8 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
   const targets = [...game.user.targets];
   if ( targets.length < 2 ) return true;
   if ( messageConfig ) foundry.utils.setProperty(messageConfig, `data.flags.${MODULE_ID}.projectileTargets`, targets.map(t => t.document.uuid));
+  const captured = messageConfig?.data?.system?.targets;
+  if ( Array.isArray(captured) ) messageConfig.data.system.targets = captured.filter(t => t.token === targets[0].document.uuid);
   for ( const t of targets.slice(1) ) t.setTarget(false, { releaseOthers: false, groupSelection: true });
   return true;
 }
@@ -88,21 +90,18 @@ async function remainingShots(activity, usage, resolution, count) {
   const unique = !!projectilesOf(activity.item)?.onePerTarget;
   const first = resolution.targets?.[0]?.token ?? null;
   const designated = usage.getFlag(MODULE_ID, "projectileQueue");   // la visée multiple a déjà tout désigné
-  if ( Array.isArray(designated) ) return unique ? [...new Set(designated)].filter(t => t !== first).slice(0, count - 1) : [...designated];
+  if ( Array.isArray(designated) ) return unique ? [...new Set(designated)].filter(t => t !== first).slice(0, count - 1) : designated.slice(0, count - 1);
   const listed = usage.getFlag(MODULE_ID, "projectileTargets") ?? (first ? [first] : []);
   if ( !listed.length ) return [];
   if ( unique ) return [...new Set(listed)].filter(t => t !== (first ?? listed[0])).slice(0, count - 1);
-  let counts = { [listed[0]]: count };
+  let counts = { [listed[0]]: count - 1 };
   if ( listed.length > 1 ) {
     const targets = await Promise.all(listed.map(async token => ({ token, name: (await fromUuid(token))?.name ?? token })));
     ui.notifications.info(loc("Repartition.Rayons", { item: activity.item.name, count }));
-    const answer = await handleAllocationQuery({ item: activity.item.name, count, targets });
-    counts = allocateDarts(count, listed, answer?.counts ?? {});
+    const answer = await handleAllocationQuery({ item: activity.item.name, count: count - 1, targets, defaults: allocateDarts(count - 1, listed) });
+    counts = allocateDarts(count - 1, listed, answer?.counts ?? {});
   }
   const queue = listed.flatMap(token => Array(counts[token] ?? 0).fill(token));
-  const gone = queue.indexOf(first ?? listed[0]);
-  if ( gone >= 0 ) queue.splice(gone, 1);
-  else queue.pop();
   return queue;
 }
 
@@ -128,6 +127,8 @@ async function chain(usage, resolution) {
   const level = base.item.system.level ?? 0;
   const scaling = Number(usage.system?.scaling) || 0;
   log(`${base.item.name}: ${count} projectile(s), ${queue.length} chained`);
+  const pipeline = sameTarget(usage, resolution);
+  let previous = usage.id;
   for ( const tokenUuid of queue ) {
     const token = (await fromUuid(tokenUuid))?.object;
     if ( !token ) continue;
@@ -140,7 +141,7 @@ async function chain(usage, resolution) {
       // §448 : le premier a été forcé dans un champ antimagie (sinon il ne serait pas parti) — les suivants aussi, sans nouvelle fenêtre.
       [MODULE_ID]: { confirmed: true, cost: "free", projectileOf: usage.id, ...(antimagicBlocks(base) ? { antimagicForced: true } : {}) }
     };
-    const flags = { data: { flags: { [MODULE_ID]: { projectileOf: usage.id } } } };
+    const flags = { data: { flags: { [MODULE_ID]: { projectileOf: usage.id, ...(pipeline ? { previousProjectile: previous } : {}) } } } };
     let used = await relaunchUse(base, config, { configure: false }, flags);
     // Une porte a suspendu ce projectile pour poser sa question (Présage, réaction d'avant l'attaque) : elle le relance elle-même,
     // jet d'attaque compris. On attend sa relance ; sans elle, le troisième rayon ne partait jamais.
@@ -150,7 +151,12 @@ async function chain(usage, resolution) {
     if ( !gated && projectilesOf(base.item)?.attack ) {
       await base.rollAttack({}, { configure: false }, { data: { system: { origin: used.message.id } } });
     }
-    await settledResolution(used.message.id, { timeout: 30000, every: 300 });
+    previous = used.message.id;
+    const result = await settledResolution(previous, { allowRoll: pipeline });
+    if ( !result || result.step === "undone" ) {
+      log(`${base.item.name}: interrupted projectile chain (${previous})`);
+      return;
+    }
   }
   // §402 : « vous pouvez ensuite vous téléporter… à 1,50 m de l'une des cibles » (Frappe du vent d'acier) — sur ce client, l'auteur.
   const near = projectilesOf(base.item)?.teleportNear;
@@ -165,9 +171,29 @@ async function chain(usage, resolution) {
 /** Chez l'auteur : la résolution du premier projectile est tranchée — on enchaîne les autres, une fois. */
 function onResolutionFlag(message, changes) {
   const diff = changes.flags?.[MODULE_ID]?.resolution;
-  if ( !diff || !("step" in diff) || !message.isAuthor ) return;
+  if ( !diff || !("step" in diff) ) return;
   const resolution = message.getFlag(MODULE_ID, "resolution");
-  if ( !["done", "missed"].includes(resolution?.step) ) return;
+  notifyResolution(message, resolution);
+  if ( !message.isAuthor || !["done", "missed"].includes(resolution?.step) ) return;
+  startChain(message, resolution);
+}
+
+function sameTarget(message, resolution) {
+  const target = resolution.targets?.[0]?.token;
+  const queue = message.getFlag(MODULE_ID, "projectileQueue");
+  return !!target && resolution.targets.length === 1 && !message.getFlag(MODULE_ID, "projectileTargets")
+    && (!queue || (Array.isArray(queue) && queue.every(t => t === target)))
+    && projectilesOf(message.getAssociatedActivity?.()?.item)?.attack === false;
+}
+
+// Only the author of an automatic hit can prepare the next card, after the damage roll succeeds.
+export function projectileRolled(message, resolution) {
+  if ( resolution.attack || !sameTarget(message, resolution) ) return;
+  markProjectileRoll(message);
+  startChain(message, resolution);
+}
+
+function startChain(message, resolution) {
   const usage = game.messages.get(resolution.origin ?? message.id) ?? message;
   if ( usage.getFlag(MODULE_ID, "projectileOf") || started.has(usage.id) ) return;
   if ( !projectilesOf(usage.getAssociatedActivity?.()?.item) ) return;

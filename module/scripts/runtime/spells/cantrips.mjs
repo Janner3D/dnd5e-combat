@@ -1,3 +1,4 @@
+import { lethargic } from "../../adapter/effects/haste.mjs";
 /**
  * Tours de magie (SPEC §23) : ce que les données de dnd5e ne disent pas.
  *
@@ -40,6 +41,7 @@ import { switchOffProfile } from "../effects/endings.mjs";
 
 /** La règle `effectEnds` qui vaut pour cet effet (posé par un item), ou null. */
 function endRuleOf(effect) {
+  if ( lethargic(effect) ) return { when: "bearerTurnEnd", caster: null };
   const item = originItemOf(effect);
   const rules = item ? contentOf(item).entry?.effectEnds : null;
   if ( !rules ) return null;

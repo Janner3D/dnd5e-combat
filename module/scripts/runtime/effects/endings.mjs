@@ -1,8 +1,9 @@
+import { applyLethargy, legacyHasted, lethargic } from "../../adapter/effects/haste.mjs";
 /**
  * Fins de sorts (SPEC §42.2) : ce qui suit la fin d'un effet.
  *
  *  - `effectThen` (MJ actif) : quand un effet d'item cesse sur une créature — durée écoulée, concentration rompue, dissipation,
- *    retrait à la main —, un autre effet du même item y est posé. Hâte : « quand le sort prend fin, la cible est Neutralisée et sa
+ *    retrait à la main —, un autre effet du même item y est posé. Hâte : « quand le sort prend fin, la cible ne peut plus agir et sa
  *    Vitesse est de 0 jusqu'à la fin de son prochain tour » (l'effet « Lethargy », que `effectEnds` fait tomber à la fin du
  *    prochain tour du porteur, runtime/spells/cantrips.mjs).
  *  - §258 `endsWhen` (MJ actif) : les fins génériques relevées par l'audit CAT / CPR (core/effects/endings.mjs) — armure enfilée, porteur et
@@ -65,15 +66,19 @@ async function onDeleteEffect(effect) {
   if ( endKey ) enqueue(`endActivity:${actor.uuid}`, () => useOnEnd(item, ending[endKey], actor, effect))
     .catch(err => console.error(`${MODULE_ID} | endActivity`, err));
   // §53 : le sort qu'une potion a fait lancer n'a pas de suite (Rapidité : « sans la vague de léthargie » de Hâte).
-  const rules = (item && !potionOfCast(item)) ? contentOf(item).entry?.effectThen : null;
+  if ( !item || lethargic(effect) || potionOfCast(item) ) return;
+  const content = contentOf(item);
+  const rules = content.entry?.effectThen;
   if ( !rules ) return;
-  const key = Object.keys(rules).find(id => comesFromItemEffect(effect, id));
+  const key = Object.keys(rules).find(id => comesFromItemEffect(effect, id))
+    ?? (legacyHasted(effect, item, content) ? content.entry.limitedAction : null);
   if ( !key ) return;
   // Une créature à 0 PV n'a plus rien à subir ; un acteur de token supprimé avec son token non plus.
   if ( (actor.system?.attributes?.hp?.value ?? 0) <= 0 ) return;
   if ( actor.isToken ? !actor.token?.parent?.tokens?.has(actor.token.id) : !game.actors.has(actor.id) ) return;
   return enqueue(`effectThen:${actor.uuid}`, async () => {
-    const placed = await placeItemEffect(item, rules[key], actor, { scaling: effect.getFlag?.("dnd5e", "scaling") ?? 0 });
+    const placed = content.identifier === "haste" ? await applyLethargy(actor, item, item.effects?.get?.(rules[key]))
+      : await placeItemEffect(item, rules[key], actor, { scaling: effect.getFlag?.("dnd5e", "scaling") ?? 0 });
     if ( placed ) log(`${item.name}: "${effect.name}" ends on ${actor.name}, "${placed.name}" applied`);
   });
 }

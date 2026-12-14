@@ -135,11 +135,8 @@ export const SPELL_RULES = Object.freeze({
   // Legacy Ensnaring Strike must already be active before the hit.
   "ensnaring-strike": { actionEnds: { tFGMG3cjQTEeAhv2: { by: "other", roll: "check" } }, noDamage: ["dnd5eactivity000"],
     saveAdvantageSize: "lg" },
-  // Hâte (niveau 3), `phbsplHaste00000` : « quand le sort prend fin, la cible est Neutralisée et sa Vitesse est de 0 jusqu'à la fin
-  // de son prochain tour » — l'effet « Lethargy » (S5XcFawnnNHO8bUr) posé quand « Hasted » (NEFWcyysYgsE6de3) cesse, d'où que
-  // vienne la fin (durée, concentration rompue, dissipation) ; §42.2, runtime/effects/endings.mjs.
-  // §157 : « une action supplémentaire à chacun de ses tours, qui ne peut servir qu'à Attaquer (une seule attaque), Foncer, Se
-  // désengager, Se cacher ou Utiliser » — `limitedAction` sur l'effet « Hasted ».
+  // 2014 Haste grants one weapon attack, Dash, Disengage, Hide or Use an Object.
+  // Its end prevents actions and movement without imposing the Incapacitated condition.
   "haste": { limitedAction: "NEFWcyysYgsE6de3", effectThen: { NEFWcyysYgsE6de3: "S5XcFawnnNHO8bUr" }, effectEnds: { S5XcFawnnNHO8bUr: "bearerTurnEnd" } },
   "bestow-curse": BESTOW_CURSE,
   // Dissipation de la magie (niveau 3, Clerc, Druide…), `phbsplDispelMagi` : une activité utilitaire sans effet ; le moteur fait
