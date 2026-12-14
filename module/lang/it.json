@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.ObjectInteractions.UpgradeLoot": "Loot & Trade 0.28 gestisce ancora le interazioni. Installa la versione 0.29.0 o successiva per usare il conteggio condiviso del Core.",
   "DND5ECOMBAT.Marque.StaggeringSmite": "Punizione Vacillante",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "Entrare in frenesia? Dal prossimo turno puoi effettuare un attacco con arma da mischia come azione bonus. Alla fine dell’ira ottieni un livello di indebolimento.",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "Ira normale",
@@ -6,6 +7,8 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Usare l’azione bonus per questo attacco in mischia?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Attacco normale",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frenesia",
+  "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "Il motore tiene conto di una sola interazione gratuita per turno tra porte, chiavi, set di armi numerati di Combat UI 0.45 e raccolta di oggetti in Loot & Trade 0.29.",
+  "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Aggiorna Loot & Trade alla versione 0.29.0 per condividere il conteggio. Se la versione 0.28 è attiva, continua a gestire le interazioni.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Aggiornamenti alle regole del 2014 per Velocità, proiettili, Prepararsi, Frenesia, Tempesta di Nevischio e reazioni interrotte.",
   "DND5ECOMBAT.Nouveautes.Point.legacyRules": "DAS Legacy requires the 2014 system rules. This development build has partial automation coverage.",
   "DND5ECOMBAT.Reglage.potionHealing.Aide": "Legacy rules require an action to drink or administer a potion. The optional maximum healing rule requires compatible potion data.",

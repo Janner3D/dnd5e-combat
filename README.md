@@ -7,13 +7,13 @@ Public beta fork of [Darshyne’s DAS Core](https://github.com/Darshyne/dnd5e-co
 - Use 2014 documents. Existing 2024 sheets, class progressions, spells and compendiums are not converted automatically.
 - Test in a separate world first. Upstream Core and this fork share the same module ID. Keep only one installed.
 - This fork deliberately keeps the upstream ID for settings, flags, compendium links and companion APIs. Install from the Legacy manifest only. Check that the installed manifest points to Janner3D/dnd5e-combat before updating. Lock the module between deliberate updates. To switch editions, back up your world and module folder first, remove the existing package and install the intended edition. Do not switch editions in a running world.
-- No other DAS modules are required. Companion compatibility remains unverified.
+- Core works on its own. For [shared object interactions](docs/legacy-2014.md#shared-object-interactions), use Core 0.305.0 with Legacy Combat UI 0.45.0 and Legacy Loot & Trade 0.29.0. Upgrade Core first.
 
 The engine patches neither the Foundry core nor the system: it only uses public hooks. It exposes an API for
 neighbouring modules (`game.modules.get("dnd5e-combat").api`): UI state (`api.ui`, including the pending target
 pick, `api.ui.targeting()`), walking a token up to a
 target (`api.approach`), stopping this client's walks (`api.stopWalks`), the turn budget (`api.budget.issues` /
-`api.budget.spend`), content by identifier (`api.content`), and generic hooks (`dnd5e-combat.claimClick`,
+`api.budget.spend`), shared object interactions (`api.objectInteractions`), content by identifier (`api.content`), and generic hooks (`dnd5e-combat.claimClick`,
 `dnd5e-combat.tokenMenu` — on other tokens and on one's own —, `dnd5e-combat.dropItems`, `dnd5e-combat.targeting`,
 `dnd5e-combat.summonOnTargets` — take over a summon cast on targets —, `dnd5e-combat.criticalHit` — decide how a critical hit is handled —,
 `dnd5e-combat.groundMenu` / `dnd5e-combat.doorMenu` — add entries to the context menu of a cell or a door —, `dnd5e-combat.doorUnlocked` /
@@ -67,8 +67,8 @@ Use the 2014 edition of each spell, class, species, feat and equipment item. Aut
 | Module | Role |
 |---|---|
 | [`dnd5e-combat`](https://github.com/Janner3D/dnd5e-combat) | This module: rules, combat, movement, vision |
-| [`darsh-dnd-ui`](https://github.com/Darshyne/darsh-dnd-ui) | Combat UI (action bar, party portraits, initiative strip) |
-| [`darsh-loot`](https://github.com/Darshyne/darsh-loot) | Loot, containers, theft, merchants |
+| [`darsh-dnd-ui`](https://github.com/Janner3D/darsh-dnd-ui) | Combat UI (action bar, party portraits, initiative strip) |
+| [`darsh-loot`](https://github.com/Janner3D/darsh-loot) | Loot, containers, theft, merchants |
 | [`dnd5e-lumiere`](https://github.com/Darshyne/dnd5e-lumiere) | Shadows and ambience, purely visual |
 | [`darsh-animations`](https://github.com/Darshyne/darsh-animations) | Boss Loot (BLFX) animations for abilities it does not recognise |
 | [`darsh-homebrew`](https://github.com/Darshyne/darsh-homebrew) | Step-by-step creator of automated items, no code |

@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.ObjectInteractions.UpgradeLoot": "Loot & Trade 0.28 ainda controla as interações. Atualize para a versão 0.29.0 ou superior para usar o controle compartilhado do Core.",
   "DND5ECOMBAT.Marque.StaggeringSmite": "Destruição Estonteante",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "Entrar em frenesi? A partir do próximo turno, você pode fazer um ataque corpo a corpo com arma como ação bônus. Você ganha um nível de exaustão quando a fúria termina.",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "Fúria normal",
@@ -6,6 +7,8 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Usar sua ação bônus para este ataque corpo a corpo?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Ataque normal",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frenesi",
+  "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "O Core registra uma interação gratuita por turno para portas, chaves, conjuntos de armas numerados da Combat UI 0.45 e coleta de itens no Loot & Trade 0.29.",
+  "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Atualize o Loot & Trade para 0.29.0 para compartilhar a contagem. Com a versão 0.28 ativa, o Loot continua gerenciando as interações.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Atualizações das regras de 2014 para Velocidade, projéteis, Preparar, Frenesi, Nevasca e reações interrompidas.",
   "DND5ECOMBAT.Nouveautes.Point.legacyRules": "DAS Legacy requires the 2014 system rules. This development build has partial automation coverage.",
   "DND5ECOMBAT.Souci.surprised": "Surprised creatures cannot move or take actions on their first turn and cannot react until it ends.",

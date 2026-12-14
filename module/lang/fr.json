@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.ObjectInteractions.UpgradeLoot": "Loot & Trade 0.28 gère encore les interactions. Installez la version 0.29.0 ou ultérieure pour utiliser le suivi partagé du Core.",
   "DND5ECOMBAT.Marque.StaggeringSmite": "Châtiment déstabilisant",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "Entrer en frénésie ? Dès votre prochain tour, vous pouvez faire une attaque d’arme au corps à corps par action bonus. Vous gagnez un niveau d’épuisement à la fin de la rage.",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "Rage ordinaire",
@@ -6,6 +7,8 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Utiliser votre action bonus pour cette attaque au corps à corps ?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Attaque normale",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frénésie",
+  "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "Le moteur suit une interaction gratuite par tour pour les portes, les clés, les jeux d’armes numérotés de Combat UI 0.45 et le ramassage dans Loot & Trade 0.29.",
+  "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Passez à Loot & Trade 0.29.0 pour partager ce décompte. Si la version 0.28 est active, elle continue à gérer les interactions.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Mise à jour des règles de 2014 pour Hâte, les projectiles, Se tenir prêt, Frénésie, Tempête de grêle et les réactions interrompues.",
   "DND5ECOMBAT.Nouveautes.Point.legacyRules": "DAS Legacy requires the 2014 system rules. This development build has partial automation coverage.",
   "DND5ECOMBAT.Souci.surprised": "Surprised creatures cannot move or take actions on their first turn and cannot react until it ends.",

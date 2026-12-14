@@ -1,6 +1,32 @@
-# DAS Legacy Core 0.304.0
+# DAS Legacy Core 0.305.0
 
 Public beta derived from Darshyne Core 5db40ce5. This fork targets the 2014 fifth-edition rules, including compatible later supplements. It has no campaign-specific dependencies. The module ID remains `dnd5e-combat` for API compatibility. Do not install both versions together.
+
+## Shared object interactions
+
+Core 0.305.0 tracks one free simple interaction per combatant turn. Install **Legacy Combat UI 0.45.0** to include numbered weapon-set switches and **Legacy Loot & Trade 0.29.0** to share the same allowance with pickups, simple levers and keys. Both modules are optional. Update Core first. While Loot 0.28 is active, Core suspends its interaction tracker and the GM sees an upgrade notice. When upgrading mid-turn, Core reads the old Loot payment if no current Core receipt exists.
+
+- Deliberately opening or closing a door and unlocking it with a key can use the free interaction. Opening a door automatically along a movement path does not spend it.
+- After the free interaction, Core checks for an available action, including a qualifying Haste action. With no eligible action left, a thief with Fast Hands can use an available bonus action.
+- Loot’s action mode treats rummaging through a body or chest as an action from the start, once per source each turn. This is a module policy. The free interaction remains available.
+- An observed switch between existing numbered sets counts as one gesture. Automatic equipment changes and temporary summons are excluded. Combat UI may combine rapid layout changes into one saved update. Direct native player door clicks need one selected, owned token in reach. These observers run after the change and can warn the GM if the cost is unavailable. They cannot reverse the change.
+
+### Integrating other modules
+
+Use `game.modules.get("dnd5e-combat").api.objectInteractions` for gestures your module owns. Do not call it again for an interaction already handled by Core, UI or Loot. Pass a token, TokenDocument or token UUID.
+
+```js
+const interactions = game.modules.get("dnd5e-combat").api.objectInteractions;
+const quote = await interactions.preview(token);
+if (quote?.ok) {
+  const receipt = await interactions.spend(token);
+  if (receipt?.ok) await performInteraction();
+}
+```
+
+A preview reserves nothing. The active GM validates ownership and the current turn when processing the spend. A successful receipt has `cost` equal to `interaction`, `action`, `bonus` or `null` outside combat. A failed check returns an issue. A null response may mean a timeout, so check the state before retrying. A GM can call `await interactions.reset(token)` to restore only the free interaction.
+
+For a GM-side transfer, use `withLock(token, async pay => { … })`. Inside the callback call `cost(token, { simple })`, check for an issue, and use the supplied `pay(token, { simple, turn: quote.turn })` once if the transfer succeeded. Use `simple: false` for tasks that require an action. Calling the public `spend` or `pay` from inside the same lock would wait on itself. See the [API reference](reference/API.md#apiobjectinteractions).
 
 ## Native character advancement
 

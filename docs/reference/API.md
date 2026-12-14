@@ -2,7 +2,7 @@
 
 > Généré par `npm run reference` (`tools/reference.mjs`) : ne pas modifier à la main. `npm test` échoue si cette page n'est plus à jour.
 
-396 fonctions dans 35 groupes, relevées sur l'objet réel du module chargé. La description est le
+402 fonctions dans 36 groupes, relevées sur l'objet réel du module chargé. La description est le
 commentaire de la fonction dans le code (début seulement) ; le fichier est relatif à `module/scripts/`. Les valeurs non
 fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de test du connecteur, MJ seulement.
 
@@ -430,6 +430,17 @@ fonctions (`active`, `reason`…) sont l'état du module. `mcp` : fonctions de t
 | `api.nonLethal.get` | `(actor)` | `adapter/health/knockout.mjs` | Les coups de cet acteur sont-ils non létaux ? |
 | `api.nonLethal.knockedOut` | `(actor)` | `adapter/health/knockout.mjs` | La créature est-elle assommée (Inconsciente à 0 PV par un coup non létal) ? |
 | `api.nonLethal.set` | `(actor, on)` | `adapter/health/knockout.mjs` | Active ou coupe les coups non létaux de cet acteur. |
+
+## `api.objectInteractions`
+
+| Chemin | Signature | Fichier | Description |
+|---|---|---|---|
+| `api.objectInteractions.cost` | `(value, { simple=true }={})` | `runtime/turn/object-interactions.mjs` | Active GM only. Quote an interaction without reserving it. Use simple:false for actions that never qualify for a free interaction. |
+| `api.objectInteractions.pay` | `(token, options={})` | `runtime/turn/object-interactions.mjs` | Active GM only. Recheck and pay for a simple interaction or Use an Object, optionally bound to the turn returned by cost. |
+| `api.objectInteractions.preview` | `(token)` | `runtime/turn/object-interactions.mjs` | Ask the GM for a token's next cost. Returns {ok, cost} or {ok:false, issue}, null on refusal or timeout. |
+| `api.objectInteractions.reset` | `(token)` | `runtime/turn/object-interactions.mjs` | GM correction. Restore only this turn's free interaction, preserving actions and all other turn data. |
+| `api.objectInteractions.spend` | `(token)` | `runtime/turn/object-interactions.mjs` | Spend one simple gesture through the GM. Accepts an owned token, token document or UUID. Never retry unknown outcomes automatically. |
+| `api.objectInteractions.withLock` | `(value, callback)` | `runtime/turn/object-interactions.mjs` | Active GM only. Serialize a transfer and its payment. In the callback use await pay(token, options) once, never queue another spend on this actor. |
 
 ## `api.perf`
 

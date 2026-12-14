@@ -125,7 +125,7 @@ contexte du moment) et sert de clé `on` aux déclarations de contenu.
 
 ## Hooks écoutés, dans l'ordre d'appel
 
-160 hooks, relevés par `api.routes()` sur le module chargé au niveau d'automatisation « full ». Un seul écouteur par hook
+161 hooks, relevés par `api.routes()` sur le module chargé au niveau d'automatisation « full ». Un seul écouteur par hook
 (`runtime/router.mjs`) appelle les inscrits dans cet ordre, qui est celui des `register…()` de `dnd5e-combat.mjs`. **MJ** : l'inscrit
 ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendant `false`.
 
@@ -1141,7 +1141,8 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 
 ### `preUpdateActor`
 
-1. Exhaustion lock not applied _(stop)_
+1. mark numbered set switch
+2. Exhaustion lock not applied _(stop)_
 
 ### `preUpdateCombat`
 
@@ -1163,6 +1164,10 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 
 1. movement mode: elevation _(stop)_
 
+### `preUpdateWall`
+
+1. mark manual door
+
 ### `ready`
 
 1. welcome screen
@@ -1177,26 +1182,27 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 10. resuming pending resolutions _(MJ)_
 11. DDB Importer: Arcane Ward automation not turned off _(MJ)_
 12. movement modes: Better Levels setting
-13. mouse: listeners not attached
-14. real-time clock: not started
-15. vision: API check
-16. space: API check
-17. Elemental Adept: type not asked _(MJ)_
-18. feat effect not synced _(MJ)_
-19. basic actions added _(MJ)_
-20. awaiting: not synchronised
-21. familiar: vision not enabled _(MJ)_
-22. climbing: out-of-combat checks
-23. granted speed not synced _(MJ)_
-24. combat launch: pause message not shown
-25. combat launch: pending launch not cleared
-26. single card
-27. light chat log
-28. summon permissions: GM alert
-29. chat log purge on load _(MJ)_
-30. floating texts: system texts muted
-31. debug report: errors raised during loading not shown
-32. settings window: late settings taken from Foundry's list
+13. object interaction compatibility
+14. mouse: listeners not attached
+15. real-time clock: not started
+16. vision: API check
+17. space: API check
+18. Elemental Adept: type not asked _(MJ)_
+19. feat effect not synced _(MJ)_
+20. basic actions added _(MJ)_
+21. awaiting: not synchronised
+22. familiar: vision not enabled _(MJ)_
+23. climbing: out-of-combat checks
+24. granted speed not synced _(MJ)_
+25. combat launch: pause message not shown
+26. combat launch: pending launch not cleared
+27. single card
+28. light chat log
+29. summon permissions: GM alert
+30. chat log purge on load _(MJ)_
+31. floating texts: system texts muted
+32. debug report: errors raised during loading not shown
+33. settings window: late settings taken from Foundry's list
 
 ### `refreshToken`
 
@@ -1305,21 +1311,22 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 3. second phase not played _(MJ)_
 4. follow: a follower that dies stops following
 5. mount: fall at 0 HP not checked _(MJ)_
-6. vision: sources to rebuild
-7. auras: recalculation requested
-8. Undead Fortitude: saving throw not rolled _(MJ)_
-9. feat effect not synced _(MJ)_
-10. rise at 0 Hit Points not played _(MJ)_
-11. Bloodied / drop to 0 windows not opened _(MJ)_
-12. effect end at 0 HP: not played _(MJ)_
-13. Relentless Rage not played _(MJ)_
-14. knocked out: not woken up _(MJ)_
-15. granted speed not synced _(MJ)_
-16. hearing: ranges to read again
-17. Wild Shape: end at 0 Hit Points _(MJ)_
-18. floating texts: hit points changed by the engine
-19. perception: Devil's Sight or blind hearing not granted after an update
-20. sneak: cones redrawn
+6. record numbered set switch _(MJ)_
+7. vision: sources to rebuild
+8. auras: recalculation requested
+9. Undead Fortitude: saving throw not rolled _(MJ)_
+10. feat effect not synced _(MJ)_
+11. rise at 0 Hit Points not played _(MJ)_
+12. Bloodied / drop to 0 windows not opened _(MJ)_
+13. effect end at 0 HP: not played _(MJ)_
+14. Relentless Rage not played _(MJ)_
+15. knocked out: not woken up _(MJ)_
+16. granted speed not synced _(MJ)_
+17. hearing: ranges to read again
+18. Wild Shape: end at 0 Hit Points _(MJ)_
+19. floating texts: hit points changed by the engine
+20. perception: Devil's Sight or blind hearing not granted after an update
+21. sneak: cones redrawn
 
 ### `updateAmbientLight`
 
@@ -1439,8 +1446,9 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 
 ### `updateWall`
 
-1. vision: sources to rebuild
-2. perception: Devil's Sight or blind hearing not granted after an update
+1. record manual door _(MJ)_
+2. vision: sources to rebuild
+3. perception: Devil's Sight or blind hearing not granted after an update
 
 ### `updateWorldTime`
 

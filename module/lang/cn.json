@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.ObjectInteractions.UpgradeLoot": "Loot & Trade 0.28 仍在管理物件互动。请升级到 0.29.0 或更高版本以使用核心模块的共享计数。",
   "DND5ECOMBAT.Marque.StaggeringSmite": "惊愕斩",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "进入狂乱？从下一回合起，你可以用附赠动作进行一次近战武器攻击。狂暴结束时获得一级力竭。",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "普通狂暴",
@@ -6,6 +7,8 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "使用附赠动作进行这次近战攻击？",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "普通攻击",
   "DND5ECOMBAT.LegacyFrenzy.Title": "狂乱",
+  "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "核心模块统一记录每回合一次的免费物件互动，涵盖开关门、使用钥匙、切换战斗界面 0.45 的编号武器组，以及在战利品与交易 0.29 中拾取物品。",
+  "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "请将战利品与交易升级到 0.29.0 以共用互动次数。启用 0.28 时仍由该模块记录互动。",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "更新了 2014 版加速术、飞弹、预备、狂乱、雪雨暴及中断的反应。",
   "DND5ECOMBAT.Nouveautes.Point.legacyRules": "DAS Legacy requires the 2014 system rules. This development build has partial automation coverage.",
   "DND5ECOMBAT.Souci.surprised": "Surprised creatures cannot move or take actions on their first turn and cannot react until it ends.",

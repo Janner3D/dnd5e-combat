@@ -17,6 +17,7 @@ import { registerAltitude } from "./runtime/movement/altitude.mjs";
 import { registerActions, approach, pathTo, fleeFrom, gapCells, verticalGapCells } from "./runtime/engine/actions.mjs";
 import { registerFollow } from "./runtime/movement/follow.mjs";
 import { registerMount } from "./runtime/summons/mount.mjs";
+import { objectInteractions } from "./runtime/turn/object-interactions.mjs";
 import { registerDoors } from "./runtime/movement/doors.mjs";
 import { registerDoorLockUi } from "./ui/door-lock.mjs";
 import { registerWallGrateUi } from "./ui/wall-grate.mjs";
@@ -299,7 +300,7 @@ const state = {
     summonAlert: async () => ({ ...(await checkSummonPermissions()), windowId: SUMMON_WINDOW_ID }) }), perf: perfApi,
   ui: uiApi, light: lightState, approach, nonLethal: { get: isNonLethal, set: setNonLethal, knockedOut: isKnockedOut }, scrolls: { spellOf: scrollSpellOf }, basics: { data: basicActionData, take: takeBasicAction, give: giveBasics }, path: pathTo,
   flee: fleeFrom, save: requestSave, drop: dropHeldBy,
-  stopWalks: stopAllWalks, budget: { issues: budgetIssues, spend: spendBudget },
+  objectInteractions, stopWalks: stopAllWalks, budget: { issues: budgetIssues, spend: spendBudget },
   level: automationLevel, levelAtLeast, skippedRoutes,
   welcome: { open: openWelcome }, releaseNotes: { open: openReleaseNotes }, diagnostic: Object.freeze({ open: openDiagnostic, registerImporter, unregisterImporter }), debug: Object.freeze({ ...debugApi, open: openDebugReport, testConnection, openConnectionTest }), settings: { open: openSettings, registerWindow },
   vision: { canSee: publicCanSee, locates: publicLocates, sensed: publicSensed, cone: publicCone, canHear: publicCanHear },

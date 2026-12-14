@@ -17,6 +17,7 @@ import { LOCK_FAILURE_MODES, judgeAttempt, alreadyTried, recordTry, lockChoices,
 import { LOCK_TRIES_FLAG, lockOf, triesOf, keyItemFor, doorPoint } from "../../adapter/movement/locks.mjs";
 import { identifierOf } from "../../adapter/content/content.mjs";
 import { GRATE_SETTING } from "../../adapter/attack/cover.mjs";
+import { interactDoor, registerObjectInteractions } from "../turn/object-interactions.mjs";
 import { payAction } from "../effects/action-end.mjs";
 import { approachDoor } from "../engine/actions.mjs";
 import { clickDoor, setDoorState } from "../../adapter/movement/door-click.mjs";
@@ -86,7 +87,7 @@ export async function setDoorOpen(token, wall, open) {
     if ( !(await clickDoor(wall)) ) wall._playDoorSound?.("test");
     return ui.notifications.info(loc("Porte.Verrouillee"));
   }
-  await setDoorState(wall, open);
+  await interactDoor(token, wall, () => setDoorState(wall, open));
 }
 
 /** MJ : verrouiller une porte fermée, ou la déverrouiller. Les essais déjà faits sur la serrure repartent de zéro. */
@@ -148,7 +149,7 @@ async function rollFor(actor, method, event) {
 const tokenUuid = token => token.document?.uuid ?? token.uuid;
 
 /**
- * Crocheter (Manuel des joueurs 2024 : « Utiliser : crocheter une serrure » — test de Dextérité avec des outils de voleur ; dnd5e
+ * Crocheter (règles 2014 — test de Dextérité avec des outils de voleur ; dnd5e
  * ajoute la maîtrise si la créature l'a, actor.mjs `rollToolCheck`) ou forcer (Force (Athlétisme)). S'avance au contact, paie
  * l'action en combat, lance le test, puis le MJ actif le juge.
  * @returns {Promise<string|null>}  « success », « failure », « gm », ou null (rien n'a été tenté).
@@ -177,7 +178,7 @@ async function attempt(token, wall, method, { event=null }={}) {
 export const pickLock = (token, wall, options) => attempt(token, wall, "pick", options);
 export const forceDoor = (token, wall, options) => attempt(token, wall, "force", options);
 
-/** Déverrouiller avec la clé que porte le personnage : sans test ni coût (interagir avec un objet). */
+/** Déverrouiller avec la clé que porte le personnage : sans test (interagir avec un objet). */
 export async function unlockWithKey(token, wall) {
   if ( !token?.actor || !mayUse() ) return null;
   if ( !(await approachDoor(token, wall)) ) return null;
@@ -231,7 +232,13 @@ async function handleLockQuery({ wall: wallUuid, token: tokUuid, method, total }
   }
   const key = keyItemFor(actor, lock);
   const ds = (stateAfter(method) === "open") ? states().OPEN : states().CLOSED;
-  await wall.update({ ds, [`flags.${MODULE_ID}.-=${LOCK_TRIES_FLAG}`]: null });
+  const unlock = async () => {
+    await wall.update({ ds, [`flags.${MODULE_ID}.-=${LOCK_TRIES_FLAG}`]: null });
+    return wall.ds === ds;
+  };
+  if ( method === "key" ) {
+    if ( !(await interactDoor(token, wall, unlock)) ) return { outcome: null };
+  } else await unlock();
   const text = { pick: "Serrure.Crochetee", force: "Serrure.Forcee", key: "Serrure.OuverteCle" }[method];
   await say(speaker, loc(text, { name, key: esc(key?.name ?? "") }));
   notice(token, { key: "Serrure.Deverrouillee" }, "gain", { all: true, action: method, outcome: "success" });   // §252 : chez tous, avec son
@@ -242,6 +249,7 @@ async function handleLockQuery({ wall: wallUuid, token: tokUuid, method, total }
 }
 
 export function registerDoors() {
+  registerObjectInteractions();
   game.settings.register(MODULE_ID, LOCK_FAILURE_SETTING, {
     name: `DND5ECOMBAT.Reglage.${LOCK_FAILURE_SETTING}.Nom`, hint: `DND5ECOMBAT.Reglage.${LOCK_FAILURE_SETTING}.Aide`,
     scope: "world", config: true, type: String, default: "free",

@@ -1,4 +1,5 @@
 {
+  "DND5ECOMBAT.ObjectInteractions.UpgradeLoot": "Loot & Trade 0.28 still manages object interactions. Upgrade to 0.29.0 or later to use Core’s shared budget.",
   "DND5ECOMBAT.Marque.StaggeringSmite": "Staggering Smite",
   "DND5ECOMBAT.LegacyFrenzy.Prompt": "Enter a frenzy? Starting next turn you can make one melee weapon attack as a bonus action. Gain one level of exhaustion when Rage ends.",
   "DND5ECOMBAT.LegacyFrenzy.Normal": "Ordinary Rage",
@@ -6,6 +7,8 @@
   "DND5ECOMBAT.LegacyFrenzy.Attack": "Use your bonus action for this melee attack?",
   "DND5ECOMBAT.LegacyFrenzy.Regular": "Regular attack",
   "DND5ECOMBAT.LegacyFrenzy.Title": "Frenzy",
+  "DND5ECOMBAT.Nouveautes.Point.legacyInteraction": "Core tracks one free object interaction per turn across doors, keys, numbered weapon sets in Combat UI 0.45 and pickups in Loot & Trade 0.29.",
+  "DND5ECOMBAT.Nouveautes.Point.legacyLootUpgrade": "Upgrade Loot & Trade to 0.29.0 for the shared budget. With 0.28 active, Loot continues to handle interactions.",
   "DND5ECOMBAT.Nouveautes.Point.legacyCheck": "Legacy updates for Haste, projectiles, Ready, Frenzy, Sleet Storm and interrupted reactions.",
   "DND5ECOMBAT.Nouveautes.Point.legacyRules": "DAS Legacy requires the 2014 system rules. This development build has partial automation coverage.",
   "DND5ECOMBAT.Souci.surprised": "Surprised creatures cannot move or take actions on their first turn and cannot react until it ends.",
