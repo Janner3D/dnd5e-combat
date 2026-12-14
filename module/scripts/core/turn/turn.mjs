@@ -45,7 +45,7 @@ export function freshBudget({ reactions=1 }={}) {
     perTurnReaction: reactions > 1,   // plusieurs réactions par round : pas deux dans le même tour de jeu
     reactedAt: null,                  // le tour de jeu (combat.round.turn) de la dernière réaction
     onlyCantrips: null,   // §503 (B23) : après une capacité `afterUse.onlyCantrips` — { castTime, item } : plus de sort ce tour, sauf un sort mineur
-    dashed: false, dashes: 0, disengaged: false, dodging: false, slotCast: false, bonusSpellCast: false, incompatibleSpellCast: false,   // §402 : `dashes`, les Foncer du tour
+    dashed: false, dashes: 0, disengaged: false, avoidsOpportunity: false, dodging: false, slotCast: false, bonusSpellCast: false, incompatibleSpellCast: false,   // §402 : `dashes`, les Foncer du tour
     lightAttack: false,
     handWeapons: [],
     spellsInAttack: [],   // §652: the features (spellsInAttack) whose one casting replaced attacks in the current Attack action
@@ -393,6 +393,7 @@ export function standUpCost({ speed, remaining, fixed=null }) {
 
 /** Déplacement autorisé ce tour, dans l'unité de la vitesse : doublé par Foncer, plus ce qu'un effet ouvre (Repli, §20). */
 export function movementAllowance(budget, speed) {
+  if ( speed <= 0 ) return 0;
   return speed * (1 + dashCount(budget)) + (Number(budget.bonusMove) || 0);
 }
 

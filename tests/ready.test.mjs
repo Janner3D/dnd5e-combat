@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { readyOption, readyOptionsOf, readyNeedsSlot } from "../module/scripts/adapter/turn/ready.mjs";
 import { readyPlanOf, readyTriggered, readyReach, READY_TRIGGERS } from "../module/scripts/core/turn/ready.mjs";
 
 const plan = (over={}) => ({ activity: "Actor.a.Item.b.Activity.c", name: "Épée longue", trigger: "enters", target: null, reach: { value: 5, units: "ft" }, ...over });
@@ -35,4 +36,22 @@ describe("§211 Se tenir prêt", () => {
     expect(readyReach({ melee: false, range: { units: "self" }, template: { size: 15, units: "ft" } })).toEqual({ value: 15, units: "ft" });
     expect(readyReach({ melee: false, range: { value: null, units: "any" } })).toBeNull();
   });
+});
+
+it("uses effective activation time, and only prepares a slot for casts that need one", () => {
+  const item = { type: "spell", name: "Magic Missile", system: { method: "atwill", level: 1 } };
+  const cast = { item, type: "damage", uuid: "cast", activation: { type: "action" } };
+  item.system.activities = [cast, { ...cast, uuid: "reaction", activation: { type: "reaction" } }];
+  expect(readyOptionsOf({ items: [item] })).toMatchObject([{ activity: "cast", needsSlot: false }]);
+  item.system.method = "innate";
+  expect(readyNeedsSlot(cast)).toBe(false);
+  item.system.method = "spell";
+  expect(readyNeedsSlot(cast)).toBe(true);
+  expect(readyNeedsSlot({ ...cast, consumption: { spellSlot: false } })).toBe(false);
+  expect(readyNeedsSlot({ ...cast, requiresSpellSlot: false })).toBe(false);
+});
+it("readied spell release never takes another slot, including for slotless spell use", () => {
+  expect(readyOption(plan({ held: "hold" })).usage.consume.spellSlot).toBe(false);
+  expect(readyOption(plan({ held: "hold", slot: "pact" })).usage).toEqual({ consume: { spellSlot: false }, spell: { slot: "pact" } });
+  expect(readyOption(plan()).usage).toBe(null);
 });

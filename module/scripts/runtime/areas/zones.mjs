@@ -2,8 +2,7 @@
  * Zone déplaçable (SPEC §16.14, B18) : Rayon de lune — « une action Magie lors de vos tours suivants pour déplacer le
  * Cylindre de 18 m au maximum ». Relancer le sort quand sa zone est déjà là la déplace (ui/pointer.mjs : la visée d'une
  * case) ; ici, l'intention (sur le client de celui qui agit : distance, tour, budget) et son exécution par le MJ actif
- * (requête : un joueur ne peut pas modifier une région). Les créatures que la zone recouvre désormais font leur
- * sauvegarde : c'est la zone qui « vient sur elles » (runtime/areas/areas.mjs, `onUpdateRegion`).
+ * (requête : un joueur ne peut pas modifier une région). Moving Moonbeam over a stationary creature does not count as entry.
  */
 
 import { MODULE_ID } from "../../constants.mjs";

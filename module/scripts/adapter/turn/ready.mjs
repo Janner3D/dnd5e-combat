@@ -38,17 +38,18 @@ export function readyOptionsOf(actor) {
   for ( const item of actor?.items ?? [] ) {
     const spell = item.type === "spell";
     if ( spell ) {
-      if ( !castable(item) || ((item.system.activation?.type ?? "action") !== "action") ) continue;
+      if ( !castable(item) ) continue;
     } else if ( item.type === "weapon" ) {
       if ( (actor.type === "character") && !item.system.equipped ) continue;
     } else if ( item.type !== "feat" ) continue;
     const activities = [...(item.system.activities ?? [])].filter(a => spell
       ? ["attack", "save", "damage", "heal", "utility", "summon"].includes(a.type) : (a.type === "attack"));
     for ( const activity of activities ) {
+      if ( spell && (activity.activation?.type || item.system.activation?.type || "action") !== "action" ) continue;
       if ( !spell && !["weapon", "unarmed"].includes(activity.attack?.type?.classification) && (item.type === "feat") ) continue;
       const many = activities.length > 1;
       out.push({ activity: activity.uuid, name: many && activity.name ? `${item.name} : ${activity.name}` : item.name, img: item.img,
-        level: spell ? (item.system.level ?? 0) : 0, spell, reach: reachData(activity) });
+        level: spell ? (item.system.level ?? 0) : 0, spell, needsSlot: readyNeedsSlot(activity), reach: reachData(activity) });
     }
   }
   return out;
@@ -115,9 +116,19 @@ export async function holdSpell(activity) {
 export function readyOption(plan) {
   return {
     activity: plan.activity, name: plan.name, img: plan.img, consume: true, ready: true,
-    usage: plan.slot ? { consume: { spellSlot: false }, spell: { slot: plan.slot } } : null,
+    usage: plan.slot ? { consume: { spellSlot: false }, spell: { slot: plan.slot } }
+      : plan.held ? { consume: { spellSlot: false } } : null,
     drop: plan.held ? [plan.held] : [],
     flags: { readiedRelease: true },
     template: true
   };
+}
+
+/** Innate spells and spells granted by an item need concentration when readied, but no spell slot. */
+export function readyNeedsSlot(activity) {
+  const item = activity?.item;
+  return item?.type === "spell" && Number(item.system?.level) > 0
+    && !["atwill", "innate"].includes(item.system.method)
+    && !item.system.linkedActivity && !item.getFlag?.("dnd5e", "cachedFor")
+    && activity.requiresSpellSlot !== false && activity.consumption?.spellSlot !== false;
 }

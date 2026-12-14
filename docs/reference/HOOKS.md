@@ -196,36 +196,37 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 7. targets released at end of turn
 8. start-of-turn activity offered
 9. budget: turn reset _(MJ)_
-10. "enemy's end of turn" window not opened _(MJ)_
-11. creature's turn: triggers interrupted _(MJ)_
-12. area: trigger interrupted _(MJ)_
-13. lingering terrain not removed _(MJ)_
-14. cursed weapon: wrath not ended _(MJ)_
-15. monster emanation _(MJ)_
-16. regeneration at start of turn _(MJ)_
-17. turns in a row: note not removed _(MJ)_
-18. Reckless Attack expiry _(MJ)_
-19. Heroic Warrior: inspiration not given _(MJ)_
-20. feat turn start _(MJ)_
-21. spell effect end not played _(MJ)_
-22. effect end by distance at turn end: not judged _(MJ)_
-23. study to escape: not offered _(MJ)_
-24. Rage: end not evaluated _(MJ)_
-25. swallow: turn not handled _(MJ)_
-26. climbing: check not asked _(MJ)_
-27. Surprise expiry _(MJ)_
-28. Ready: held spell not lost at turn start _(MJ)_
-29. burning: start-of-turn fire damage not dealt _(MJ)_
-30. improvised weapon: not removed at end of turn _(MJ)_
-31. Blink: d6 not rolled _(MJ)_
-32. flammable: not burnt out _(MJ)_
-33. help: ends on the helper's turn _(MJ)_
-34. Stealth Attack: cover not judged _(MJ)_
-35. antimagic: cone not ended _(MJ)_
-36. Compulsion: direction not played _(MJ)_
-37. imposed command: not carried out _(MJ)_
-38. control spells: turn behaviour not played _(MJ)_
-39. involuntary change: not played _(MJ)_
+10. clear pending Sentinel attacks
+11. "enemy's end of turn" window not opened _(MJ)_
+12. creature's turn: triggers interrupted _(MJ)_
+13. area: trigger interrupted _(MJ)_
+14. lingering terrain not removed _(MJ)_
+15. cursed weapon: wrath not ended _(MJ)_
+16. monster emanation _(MJ)_
+17. regeneration at start of turn _(MJ)_
+18. turns in a row: note not removed _(MJ)_
+19. Reckless Attack expiry _(MJ)_
+20. Heroic Warrior: inspiration not given _(MJ)_
+21. feat turn start _(MJ)_
+22. spell effect end not played _(MJ)_
+23. effect end by distance at turn end: not judged _(MJ)_
+24. study to escape: not offered _(MJ)_
+25. Rage: end not evaluated _(MJ)_
+26. swallow: turn not handled _(MJ)_
+27. climbing: check not asked _(MJ)_
+28. Surprise expiry _(MJ)_
+29. Ready: held spell not lost at turn start _(MJ)_
+30. burning: start-of-turn fire damage not dealt _(MJ)_
+31. improvised weapon: not removed at end of turn _(MJ)_
+32. Blink: d6 not rolled _(MJ)_
+33. flammable: not burnt out _(MJ)_
+34. help: ends on the helper's turn _(MJ)_
+35. Stealth Attack: cover not judged _(MJ)_
+36. antimagic: cone not ended _(MJ)_
+37. Compulsion: direction not played _(MJ)_
+38. imposed command: not carried out _(MJ)_
+39. control spells: turn behaviour not played _(MJ)_
+40. involuntary change: not played _(MJ)_
 
 ### `controlToken`
 
@@ -311,31 +312,32 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 4. targets released
 5. Flurry of Blows: targeting not opened
 6. budget: spending not recorded _(MJ)_
-7. Dispel Magic: nothing dispelled _(MJ)_
-8. trace or mark not handled _(MJ)_
-9. manual roll mode: GM not told _(MJ)_
-10. granted activity not given _(MJ)_
-11. backfire: explosion chance not rolled _(MJ)_
-12. spent enchantment not removed _(MJ)_
-13. maneuver: Bait and Switch or Commander's Strike not played _(MJ)_
-14. Initiative d20 not rerolled _(MJ)_
-15. after casting one's own spell: nothing offered _(MJ)_
-16. effect end when the caster targets another creature: not judged _(MJ)_
-17. Rage: upkeep not recorded _(MJ)_
-18. swallow / engulf: action not tracked _(MJ)_
-19. GM queue: not refreshed (new message)
-20. fall damage not applied _(MJ)_
-21. Ready: "attacks / casts a spell" trigger not checked _(MJ)_
-22. effect ending on the caster's action not removed _(MJ)_
-23. help _(MJ)_
-24. group roll: result not processed
-25. single card: roll not folded
-26. GM alert: not posted _(MJ)_
-27. HP cost: not paid _(MJ)_
-28. GM alert: banner not shown
-29. chat log purge _(MJ)_
-30. visual feedback: effect ending
-31. group roll: tracker not opened
+7. late Sentinel opportunity attack
+8. Dispel Magic: nothing dispelled _(MJ)_
+9. trace or mark not handled _(MJ)_
+10. manual roll mode: GM not told _(MJ)_
+11. granted activity not given _(MJ)_
+12. backfire: explosion chance not rolled _(MJ)_
+13. spent enchantment not removed _(MJ)_
+14. maneuver: Bait and Switch or Commander's Strike not played _(MJ)_
+15. Initiative d20 not rerolled _(MJ)_
+16. after casting one's own spell: nothing offered _(MJ)_
+17. effect end when the caster targets another creature: not judged _(MJ)_
+18. Rage: upkeep not recorded _(MJ)_
+19. swallow / engulf: action not tracked _(MJ)_
+20. GM queue: not refreshed (new message)
+21. fall damage not applied _(MJ)_
+22. Ready: "attacks / casts a spell" trigger not checked _(MJ)_
+23. effect ending on the caster's action not removed _(MJ)_
+24. help _(MJ)_
+25. group roll: result not processed
+26. single card: roll not folded
+27. GM alert: not posted _(MJ)_
+28. HP cost: not paid _(MJ)_
+29. GM alert: banner not shown
+30. chat log purge _(MJ)_
+31. visual feedback: effect ending
+32. group roll: tracker not opened
 
 ### `createCombatant`
 
@@ -476,19 +478,20 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 1. stealth: detection not scheduled
 2. deleteCombat
 3. combatEnded not announced _(MJ)_
-4. vision: declared senses to read again
-5. turn statuses not synchronized _(MJ)_
-6. lingering terrain not removed with the combat _(MJ)_
-7. auras: recalculation requested
-8. turns in a row: note not removed (combat ended) _(MJ)_
-9. critical marks not removed _(MJ)_
-10. feat effect not synced _(MJ)_
-11. base actions: not taken back at the end of the combat _(MJ)_
-12. improvised weapon: not removed with the combat _(MJ)_
-13. flammable: fire not put out with the combat _(MJ)_
-14. help: end of combat _(MJ)_
-15. combat launch: music not restored _(MJ)_
-16. sneak: cones redrawn
+4. clear pending Sentinel attacks
+5. vision: declared senses to read again
+6. turn statuses not synchronized _(MJ)_
+7. lingering terrain not removed with the combat _(MJ)_
+8. auras: recalculation requested
+9. turns in a row: note not removed (combat ended) _(MJ)_
+10. critical marks not removed _(MJ)_
+11. feat effect not synced _(MJ)_
+12. base actions: not taken back at the end of the combat _(MJ)_
+13. improvised weapon: not removed with the combat _(MJ)_
+14. flammable: fire not put out with the combat _(MJ)_
+15. help: end of combat _(MJ)_
+16. combat launch: music not restored _(MJ)_
+17. sneak: cones redrawn
 
 ### `deleteCombatant`
 
@@ -1331,11 +1334,12 @@ ne s'exécute que chez le MJ actif. **stop** : il peut annuler le hook en rendan
 1. chained damage roll
 2. targets released
 3. chained projectiles
-4. GM queue: not refreshed (message changed)
-5. group roll: progress not announced
-6. visual feedback above tokens
-7. success at a cost: card refresh
-8. group roll: tracker not refreshed
+4. late Sentinel opportunity attack
+5. GM queue: not refreshed (message changed)
+6. group roll: progress not announced
+7. visual feedback above tokens
+8. success at a cost: card refresh
+9. group roll: tracker not refreshed
 
 ### `updateCombat`
 

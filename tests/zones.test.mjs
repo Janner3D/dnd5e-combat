@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canMoveArea, translateShapes, shapeCenter, expiryTime } from "../module/scripts/core/areas/area.mjs";
+import { stepsInside, actsOnPose, shouldTrigger as trig, openArea, markHit, canMoveArea, translateShapes, shapeCenter, expiryTime } from "../module/scripts/core/areas/area.mjs";
 
 describe("zone déplaçable (§16.14)", () => {
   it("pas au tour de la pose ; aux tours suivants, et hors combat, oui", () => {
@@ -25,7 +25,7 @@ describe("zone déplaçable (§16.14)", () => {
   });
 });
 
-import { stepsInside, actsOnPose, shouldTrigger as trig } from "../module/scripts/core/areas/area.mjs";
+
 describe("zone parcourue (§16.20, moves)", () => {
   it("compte les cases d'arrivée dans la zone", () => {
     expect(stepsInside([false, true, true, false])).toBe(2);
@@ -55,4 +55,11 @@ describe("fin d'une zone qui dure sans concentration (§16.37)", () => {
     expect(expiryTime(0, { value: "1", units: "inst" }, minutesPer)).toBe(null);
     expect(expiryTime(0, { value: 0, units: "hour" }, minutesPer)).toBe(null);
   });
+});
+
+it("a tick at the start of a later caster turn does not block moving Moonbeam", () => {
+  const zone = openArea(["enter", "turnStart"], "1-0");
+  const hit = markHit(zone, { turnKey: "2-0", token: "a" });
+  expect(canMoveArea(zone, "1-0")).toBe(false);
+  expect(canMoveArea(hit, "2-0")).toBe(true);
 });

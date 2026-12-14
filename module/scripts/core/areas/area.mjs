@@ -134,8 +134,10 @@ export function fromPulseReached(rule, pulses) {
  */
 export function canMoveArea(area, turnKey) {
   if ( !area ) return false;
-  if ( (turnKey === "hors-combat") || (area.turnKey === "hors-combat") ) return true;
-  return area.turnKey !== turnKey;
+  // turnKey follows the most recent trigger. The placement turn must survive a hit on a later caster turn.
+  const placed = area.placedTurn ?? area.turnKey;
+  if ( (turnKey === "hors-combat") || (placed === "hors-combat") ) return true;
+  return placed !== turnKey;
 }
 
 /**
@@ -173,7 +175,7 @@ export function shapeCenter(shape) {
 
 /** État de départ d'une zone : ceux qu'elle a touchés à la pose l'ont été pour ce tour. */
 export function openArea(on, turnKey, hit=[]) {
-  return { on: [...on], turnKey, hit: [...hit] };
+  return { on: [...on], placedTurn: turnKey, turnKey, hit: [...hit] };
 }
 
 /**

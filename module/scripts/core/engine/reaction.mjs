@@ -135,8 +135,8 @@ export function attributeTargetsAffordable(targets, valueAt) {
 
 /** Only called for an actual opportunity attack, never for the separate retaliation reaction. */
 export function sentinelStops(resolution, tokenUuid) {
-  return !!(resolution?.step === "done" && resolution.plan?.attack
-    && resolution.targets?.some(t => (t.token === tokenUuid) && t.hit));
+  return !!(["done", "awaitingRolls"].includes(resolution?.step) && resolution.plan?.attack
+    && resolution.targets?.some(t => (t.token === tokenUuid) && t.hit && !t.unaffected));
 }
 
 export function sentinelRetaliation(reactorId, targets, distance, fiveFeet) {
@@ -163,4 +163,16 @@ export function reactionBoundary(threats) {
   const first = threats[index];
   const events = threats.filter(t => t.at === first.at && !t.leaves);
   return { before: threats.slice(0, index), at: first.at, events, approach: events.some(t => t.approach) };
+}
+
+/** A direct movement exemption survives Sentinel, even if the mover also used Disengage. */
+export function opportunityProtection(budget, passive) {
+  return { disengaged: budget.disengaged === true, avoids: !!passive || budget.avoidsOpportunity === true };
+}
+
+/** A hit is final after defenses and duplicates have resolved. Damage can still be pending. */
+export function opportunityOutcome(result, usage, target, sentinel) {
+  if ( !result || (result.origin !== usage && result.carrier !== usage) ) return null;
+  if ( sentinel && sentinelStops(result, target) ) return "halt";
+  return ["done", "missed", "undone"].includes(result.step) ? "continue" : null;
 }

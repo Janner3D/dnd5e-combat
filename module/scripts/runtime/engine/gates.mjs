@@ -538,6 +538,16 @@ async function passReactionSpell(activity, actor, config={}) {
   return passed;
 }
 
+/** Ready casts now. Its action and slot are paid by setReadyPlan, never a second time here. */
+export async function passReadiedSpell(activity, origin, slot) {
+  if ( !origin?.parent || !canvas?.ready ) return true;
+  const config = slot ? { spell: { slot } } : { consume: { spellSlot: false } };
+  if ( noComponentLeft(activity.item.system.properties ?? [], waivedFor(activity, config)) ) return true;
+  const castLevel = castLevelFor(activity, config);
+  const candidates = counterCandidates(activity, origin, castLevel);
+  return !candidates.length || passCounters(activity, origin, candidates, { auto: false, castLevel });
+}
+
 export function registerGates() {
   setReactionSpellGate(passReactionSpell);
   route("dnd5e.preUseActivity", onPreUseActivity, { cancellable: true, label: "gates: Sanctuary, Counterspell, pre-attack reactions, Portent" });

@@ -1,5 +1,6 @@
+import { freshBudget, movementAllowance } from "../module/scripts/core/turn/turn.mjs";
 import { expect, it } from "vitest";
-import { opportunityAttackers, opportunityMisses, reachStrikers, sentinelStops, sentinelRetaliation, reachCrossings, reactionBoundary } from "../module/scripts/core/engine/reaction.mjs";
+import { opportunityAttackers, opportunityMisses, reachStrikers, sentinelStops, sentinelRetaliation, reachCrossings, reactionBoundary, opportunityOutcome, opportunityProtection } from "../module/scripts/core/engine/reaction.mjs";
 
 const mover = { disposition: 1, disengaged: true };
 const guard = { disposition: -1, token: "A", enters: 1, hasMeleeAttack: true, reactionAvailable: true, before: 5, after: 10, reach: 5, sentinel: true };
@@ -42,4 +43,26 @@ it("pauses on entry, bundles simultaneous arrivals and checks departures only on
   expect(reactionBoundary([before, ...arrivals, exit])).toMatchObject({ before: [before], at: 2, events: arrivals });
   expect(reactionBoundary([exit])).toMatchObject({ at: 2, events: [] });
   expect(reactionBoundary([before])).toBeNull();
+});
+
+it("preserves explicit movement protection independently of Disengage and resets it next turn", () => {
+  const b = { ...freshBudget(), disengaged: true, avoidsOpportunity: true };
+  const protectedMover = { ...mover, ...opportunityProtection(b, false) };
+  expect(opportunityAttackers(protectedMover, others)).toEqual([]);
+  expect(reachStrikers(protectedMover, others)).toEqual([]);
+  expect(opportunityProtection(freshBudget(), false)).toEqual({ disengaged: false, avoids: false });
+});
+
+it("does not turn banked movement into positive speed after a halt", () => {
+  expect(movementAllowance({ ...freshBudget(), dashed: true, bonusMove: 15 }, 0)).toBe(0);
+});
+
+it("recognizes a late confirmed hit before damage and ignores unresolved defenses or unrelated messages", () => {
+  const hit = { origin: "A", step: "awaitingRolls", plan: { attack: true }, targets: [{ token: "T", hit: true }] };
+  expect(opportunityOutcome(hit, "A", "T", true)).toBe("halt");
+  expect(opportunityOutcome(hit, "B", "T", true)).toBeNull();
+  expect(opportunityOutcome(hit, "A", "T", false)).toBeNull();
+  expect(opportunityOutcome({ ...hit, step: "awaitingReaction" }, "A", "T", true)).toBeNull();
+  expect(opportunityOutcome({ ...hit, step: "missed" }, "A", "T", true)).toBe("continue");
+  expect(opportunityOutcome({ ...hit, step: "done", targets: [{ token: "T", hit: true, unaffected: true }] }, "A", "T", true)).toBe("continue");
 });

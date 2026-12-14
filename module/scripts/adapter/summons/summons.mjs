@@ -10,7 +10,7 @@
 
 import { MODULE_ID } from "../../constants.mjs";
 import { initiativeAfter } from "../../core/turn/turn.mjs";
-import { summonRuleOf } from "../content/content.mjs";
+import { identifierOf, summonRuleOf } from "../content/content.mjs";
 import { expiryTime } from "../../core/areas/area.mjs";
 import { readTimeFactors } from "../areas/areas.mjs";
 import { summonChoices, profilesAtLevel, srdMonsterId, actorIdOf, summonCountFormula } from "../../core/summons/summon.mjs";
@@ -294,6 +294,30 @@ export async function joinSummonerCombat(tokenDoc) {
     data.initiative = initiativeAfter(mine.initiative, others);
   }
   const [combatant] = await combat.createEmbeddedDocuments("Combatant", [data]);
-  if ( combatant && (rule.initiative === "own") ) await combat.rollInitiative([combatant.id]);
+  if ( combatant && (rule.initiative === "own") ) {
+    const cast = tokenDoc.getFlag(MODULE_ID, "summonedBy");
+    const group = cast && GROUP_SPELLS.has(identifierOf(item).id) ? cast : null;
+    await rollSummonInitiative(combat, combatant, group);
+  }
   return combatant ?? null;
+}
+
+const GROUP_SPELLS = new Set(["conjure-animals", "conjure-woodland-beings", "conjure-minor-elementals"]);
+const pendingRolls = new WeakMap();
+
+/** Native token creation fires concurrently. Share one roll per concentration effect and combat.
+ * Existing combatants also preserve the shared initiative across GM reconnects. */
+export async function rollSummonInitiative(combat, member, cast) {
+  if ( !cast ) return combat.rollInitiative([member.id]);
+  let pending = pendingRolls.get(combat);
+  if ( !pending ) pendingRolls.set(combat, pending = new Map());
+  const active = pending.get(cast);
+  if ( active ) return member.update({ initiative: await active });
+  const previous = combat.combatants.find(c => c.id !== member.id && Number.isFinite(c.initiative)
+    && c.token?.getFlag(MODULE_ID, "summonedBy") === cast);
+  if ( previous ) return member.update({ initiative: previous.initiative });
+  const roll = combat.rollInitiative([member.id]).then(() => combat.combatants.get(member.id)?.initiative);
+  pending.set(cast, roll);
+  try { await roll; }
+  finally { pending.delete(cast); }
 }

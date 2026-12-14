@@ -21,6 +21,25 @@ import { committedPosition, speakerTokenOf } from "../turn/turn.mjs";
 import { declarationsOfItem } from "../engine/triggers.mjs";
 import { lengthIn } from "../movement/units.mjs";
 
+// SRD 5.1 splits placement from the recurring save or damage. The native placement
+// activity can be a utility or a different save. Explicit content overrides take priority.
+const LEGACY_REPLAYS = new Map([
+  ["moonbeam", "dnd5eactivity000"], ["cloudkill", "dnd5eactivity000"],
+  ["blade-barrier", "dnd5eactivity000"], ["evards-black-tentacles", "dnd5eactivity000"],
+  ["black-tentacles", "dnd5eactivity000"], ["sleet-storm", "dnd5eactivity000"],
+  ["spike-growth", "dnd5eactivity000"], ["web", "PRFBGysxlHdLt0l2"],
+  ["wall-of-fire", "mVqRN9uGISDMRO1z"], ["insect-plague", "bUIKbTl1GBitYgEi"]
+]);
+
+export function legacyReplayOf(activity) {
+  const item = activity?.item;
+  if ( item?.type !== "spell" || String(item.system?.source?.rules) === "2024" ) return null;
+  const id = LEGACY_REPLAYS.get(item.system?.identifier);
+  if ( !id || id === activity.id ) return null;
+  const sibling = item.system.activities?.get(id);
+  return ["save", "damage"].includes(sibling?.type) ? id : null;
+}
+
 /**
  * Ce qu'une activité déclare pour sa zone (moments où elle rejoue son activité, core/areas/area.mjs), ou
  * null si elle n'agit qu'à la pose : les déclarations de l'item à étape `replay` (registre).
@@ -38,6 +57,10 @@ export function areaRulesOf(activity) {
     d.on.forEach(m => on.add(m));
     let own = null;
     for ( const step of replays ) if ( step.activity && activity.item.system.activities?.get(step.activity) ) sibling = own = step.activity;
+    if ( !own && replays.some(step => !step.activity) ) {
+      own = legacyReplayOf(activity);
+      sibling ??= own;
+    }
     perDeclaration.push({ on: d.on, activity: own });
   }
   // §91 : une zone qui agit au tour de son lanceur (`casterPulse`) dure aussi, même sans rejeu au tour des créatures.

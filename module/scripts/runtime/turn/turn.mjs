@@ -899,7 +899,7 @@ async function onUsageMessage(message) {
   if ( request && (!request.cost || (request.cost === "free")) ) {   // §16.27 : un projectile enchaîné ne coûte rien
     // K5 (§334) : une action légendaire (hors budget) qui « se déplace sans provoquer d'attaque d'opportunité » libère quand même le
     // trajet (Corne chargeante de la Licorne, Charge du Loup-garou).
-    if ( !before.disengaged && freesMovement(activity.item) ) await writeBudget(combatant, { ...before, disengaged: true });
+    if ( !before.avoidsOpportunity && freesMovement(activity.item) ) await writeBudget(combatant, { ...before, avoidsOpportunity: true });
     return;
   }
   if ( request && message.getFlag(MODULE_ID, "readiedRelease") ) {
@@ -935,11 +935,11 @@ async function onUsageMessage(message) {
   const movement = shift ? movementOf(combatant, readUnitFactors()) : null;
   if ( movement ) {
     const disengage = (typeof shift === "string") || (shift.disengage !== false);
-    after = { ...after, bonusMove: (Number(after.bonusMove) || 0) + (movement.speed / 2), ...(disengage ? { disengaged: true } : {}) };
+    after = { ...after, bonusMove: (Number(after.bonusMove) || 0) + (movement.speed / 2), ...(disengage ? { avoidsOpportunity: true } : {}) };
     log(`${combatant.name}: +${movement.speed / 2} ${movement.units} of movement${disengage ? " without provoking Opportunity Attacks" : ""} (${activity.item.name})`);
   }
   // §18.15 : « se déplace … sans provoquer d'attaque d'opportunité » — le reste du tour, comme après Se désengager.
-  if ( !after.disengaged && freesMovement(activity.item) ) after = { ...after, disengaged: true };
+  if ( !after.avoidsOpportunity && freesMovement(activity.item) ) after = { ...after, avoidsOpportunity: true };
   // §503 (B23) : « aucun autre sort ce tour, sauf un sort mineur » — posé après cette utilisation, à son propre tour.
   const restriction = afterUseRestrictionOf(activity);
   if ( restriction && isOwnTurn(combatant) ) {

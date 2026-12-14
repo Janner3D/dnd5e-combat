@@ -1,5 +1,5 @@
 /**
- * §211 : Se tenir prêt (Ready, règles 2024) — agir hors de son tour.
+ * §211 : Se tenir prêt (Ready, règles 2014) — agir hors de son tour.
  *
  *  - À son tour, l'action de base « Se tenir prêt » (content/actions.mjs) dépense l'action ; sur le client qui l'a prise, une fenêtre
  *    demande quoi préparer (une attaque, un sort qui se lance par une action), le déclencheur — un ennemi arrive à portée de l'action,
@@ -16,7 +16,8 @@
 
 import { MODULE_ID } from "../../constants.mjs";
 import { READY_TRIGGERS, readyPlanOf, readyTriggered } from "../../core/turn/ready.mjs";
-import { readyOptionsOf, slotsFor, spendSlot, holdSpell } from "../../adapter/turn/ready.mjs";
+import { passReadiedSpell } from "../engine/gates.mjs";
+import { readyNeedsSlot, readyOptionsOf, slotsFor, spendSlot, holdSpell } from "../../adapter/turn/ready.mjs";
 import { basicActionOf } from "../../adapter/turn/basics.mjs";
 import { combatantFor, readBudget, writeBudget, distanceBetween } from "../../adapter/turn/turn.mjs";
 import { readUnitFactors, lengthIn } from "../../adapter/movement/units.mjs";
@@ -40,8 +41,8 @@ async function askPlan(actor, token) {
   if ( !options.length ) { ui.notifications.warn(loc("Pret.Rien", { name: actor.name })); return null; }
   const targets = Array.from(game.user.targets ?? []).filter(t => t.document !== token).map(t => t.document);
   const opt = (value, label, selected=false) => `<option value="${esc(value)}"${selected ? " selected" : ""}>${esc(label)}</option>`;
-  const slotsOf = o => (o.spell && o.level > 0) ? slotsFor(actor, o.level) : [];
-  const usable = options.filter(o => !o.spell || (o.level === 0) || slotsOf(o).length);
+  const slotsOf = o => o.needsSlot ? slotsFor(actor, o.level) : [];
+  const usable = options.filter(o => !o.needsSlot || slotsOf(o).length);
   if ( !usable.length ) { ui.notifications.warn(loc("Pret.Rien", { name: actor.name })); return null; }
   const content = `<p>${loc("Pret.Intro")}</p>
     <div class="form-group"><label>${loc("Pret.Action")}</label><select name="action">${usable.map((o, i) => opt(i, o.name)).join("")}</select></div>
@@ -114,16 +115,26 @@ export async function setReadyPlan(actor, { option, trigger, target: targetUuid=
   // Un sort préparé se lance maintenant : l'emplacement est dépensé, l'énergie retenue par la Concentration.
   if ( option.spell ) {
     const spell = await fromUuid(option.activity);
-    if ( option.level > 0 ) {
-      if ( readBudget(combatant).bonusSpellCast ) { ui.notifications.warn(loc("Souci.slotAlreadyCast")); return null; }
-      if ( !slot || !(await spendSlot(actor, slot)) ) { ui.notifications.warn(loc("Pret.SansEmplacement")); return null; }
+    if ( !spell?.item?.isEmbedded || spell.actor?.uuid !== actor.uuid || spell.item.type !== "spell"
+      || (spell.activation?.type || spell.item.system.activation?.type || "action") !== "action" ) return null;
+    const level = Number(spell.item.system.level) || 0;
+    if ( level > 0 && readBudget(combatant).bonusSpellCast ) { ui.notifications.warn(loc("Souci.slotAlreadyCast")); return null; }
+    if ( readyNeedsSlot(spell) ) {
+      if ( !slotsFor(actor, level).some(s => s.key === slot) || !(await spendSlot(actor, slot)) ) {
+        ui.notifications.warn(loc("Pret.SansEmplacement"));
+        return null;
+      }
       plan.slot = slot;
     }
-    const held = spell ? await holdSpell(spell) : null;
-    plan.held = held?.uuid ?? null;
+    // A countered spell was still cast. Preserve the restriction and any reaction spent during the exchange.
+    if ( level > 0 ) await writeBudget(combatant, { ...readBudget(combatant), incompatibleSpellCast: true,
+      ...(plan.slot ? { slotCast: true } : {}) });
+    if ( !(await passReadiedSpell(spell, token, plan.slot)) ) return null;
+    const held = await holdSpell(spell);
+    if ( !held?.uuid ) return null;
+    plan.held = held.uuid;
   }
-  await writeBudget(combatant, { ...readBudget(combatant), readied: plan,
-    ...(option.spell && option.level > 0 ? { incompatibleSpellCast: true, slotCast: true } : {}) });
+  await writeBudget(combatant, { ...readBudget(combatant), readied: plan });
   const when = loc(`Pret.Si.${trigger}`) + (plan.targetName ? ` (${plan.targetName})` : "");
   if ( token ) notice(token, loc("Pret.Annonce", { action: plan.name }), "info");
   await say({ actor, token }, loc("Pret.Carte", { name: esc(actor.name), action: esc(plan.name), when: esc(when) }));

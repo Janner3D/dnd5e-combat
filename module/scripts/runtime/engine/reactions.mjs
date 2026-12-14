@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../../constants.mjs";
 import { actsFor, needsCheck } from "../../core/engine/requests.mjs";
-import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers, sentinelStops, sentinelRetaliation, reachCrossings, reactionBoundary } from "../../core/engine/reaction.mjs";
+import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers, opportunityOutcome, opportunityProtection, sentinelRetaliation, reachCrossings, reactionBoundary } from "../../core/engine/reaction.mjs";
 import { alertGM } from "../table/gm-alert.mjs";
 import {
   REACTION_QUERY, handleReactionQuery, setReactionApproach, reactionOptions, reactionState, meleeAttacksOf, reactiveStrikesOf, approachReactionsOf, reactiveSpellsOf, askReaction, currentAc, opportunityBlocked
@@ -969,8 +969,7 @@ export function opportunityThreats(token, waypoints, { explain=false }={}) {
   const moverSide = {
     // §18.15 : Agile, Vol rasant — comme un Désengagement, pour ce déplacement.
     ...sideOf(token), teleported, carried: isCarried(followBlockerOf(token), hpOf(token)),
-    disengaged: readBudget(mover).disengaged === true,
-    avoids: avoidsOpportunity(token.actor, token, waypoints)
+    ...opportunityProtection(readBudget(mover), avoidsOpportunity(token.actor, token, waypoints))
   };
   const attacks = others.filter(o => opportunityAttackers(moverSide, [o]).length)
     .map(o => ({ token: o.token, leaves: true, at: o.leaves, reach: o.reach }));
@@ -1045,24 +1044,47 @@ export const OPPORTUNITY_QUERY = `${MODULE_ID}.opportunity`;
 const RESOLUTION_WAIT = 20000;
 
 /** Attend que l'attaque née d'un message d'utilisation soit jugée, dégâts appliqués compris. */
-async function attackSettled(usageId) {
-  const over = () => game.messages.contents.findLast(m => {
-    const r = current(m.getFlag(MODULE_ID, "resolution"));
-    return ((r?.carrier === usageId) || (r?.origin === usageId)) && ["done", "missed", "undone"].includes(r.step);
-  });
+async function attackSettled(usageId, target=null) {
+  const over = () => game.messages.contents.findLast(m =>
+    opportunityOutcome(current(m.getFlag(MODULE_ID, "resolution")), usageId, target, !!target));
   const until = Date.now() + RESOLUTION_WAIT;
   while ( !over() && (Date.now() < until) ) await sleep(250);
   return current(over()?.getFlag(MODULE_ID, "resolution"));
 }
 
+// Keep late decisions on the executing GM only. Do not resume an old path after a delayed miss.
+const pendingSentinel = new Map();
+async function finishSentinel(result, usage, { token, key }) {
+  const outcome = opportunityOutcome(result, usage, token.uuid, true);
+  if ( !outcome ) return false;
+  pendingSentinel.delete(usage);
+  if ( outcome !== "halt" || !key || key !== currentTurnKey() ) return false;
+  const mover = combatantFor(token.actor);
+  if ( mover ) await mover.setFlag(MODULE_ID, "sentinelTurn", key);
+  return true;
+}
+
+async function onLateOpportunity(message) {
+  if ( !pendingSentinel.size ) return;
+  const result = current(message.getFlag(MODULE_ID, "resolution"));
+  for ( const usage of [result?.origin, result?.carrier] ) {
+    const pending = pendingSentinel.get(usage);
+    if ( pending ) await finishSentinel(result, usage, pending);
+  }
+}
+
 async function stopOnOpportunity(answer, attacker, token) {
   if ( !answer?.message ) return false;
-  const result = await attackSettled(answer.message);
-  if ( !hasSentinel(attacker.actor) || !sentinelStops(result, token.uuid) ) return false;
   // War Caster casts a spell instead of making an opportunity attack.
-  if ( fromUuidSync(result.activity ?? "", { strict: false })?.item?.type === "spell" ) return false;
-  const mover = combatantFor(token.actor), key = currentTurnKey();
-  if ( mover && key ) await mover.setFlag(MODULE_ID, "sentinelTurn", key);
+  const spell = fromUuidSync(answer.used ?? "", { strict: false })?.item?.type === "spell";
+  const sentinel = !spell && hasSentinel(attacker.actor);
+  const key = currentTurnKey();
+  const result = await attackSettled(answer.message, sentinel ? token.uuid : null);
+  if ( !sentinel ) return false;
+  if ( key !== currentTurnKey() ) return true;
+  if ( result ) return finishSentinel(result, answer.message, { token, key });
+  // Unresolved attack after the normal wait. Stop this move and observe the final decision until turn end.
+  if ( key ) pendingSentinel.set(answer.message, { token, key });
   return true;
 }
 
@@ -1183,6 +1205,11 @@ function onReactionDamage(config) {
 }
 
 export function registerReactions() {
+  for ( const event of ["createChatMessage", "updateChatMessage"] ) {
+    route(event, onLateOpportunity, { label: "late Sentinel opportunity attack" });
+  }
+  route("combatTurnChange", () => pendingSentinel.clear(), { label: "clear pending Sentinel attacks" });
+  route("deleteCombat", () => pendingSentinel.clear(), { label: "clear pending Sentinel attacks" });
   route("dnd5e.preRollDamageV2", onReactionDamage, { cancellable: true, label: "riposte: superiority die" });
   // §438 suite : une Riposte ratée ne laisse pas son dé au coup suivant de la même arme (pas au jet raté : une relance peut le changer).
   route("dnd5e.rollAttackV2", (rolls, { subject }={}) => {

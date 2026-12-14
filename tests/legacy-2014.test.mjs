@@ -9,7 +9,7 @@ import { untrainedArmor, armorHampers } from "../module/scripts/adapter/items/ar
 import { heavyTooWeak } from "../module/scripts/adapter/effects/conditions.mjs";
 import { costFor } from "../module/scripts/adapter/turn/turn.mjs";
 import { clearSurprise } from "../module/scripts/runtime/health/knockout.mjs";
-import { preferredSummonUuid } from "../module/scripts/adapter/summons/summons.mjs";
+import { preferredSummonUuid, rollSummonInitiative } from "../module/scripts/adapter/summons/summons.mjs";
 
 describe("Legacy Core 2014 integration", () => {
   it("blocks actions and reactions until the surprised combatant finishes its turn", async () => {
@@ -74,4 +74,35 @@ describe("Legacy shipping boundary", () => {
   it("does not distribute revised handbook update tools", () => {
     expect(MACROS.some(m => /phb3-|reparer-effets-phb|reparer-objets/.test(m.file))).toBe(false);
   });
+});
+
+it("shares one initiative across simultaneous summons and keeps separate casts independent", async () => {
+  const members = new Map();
+  const combat = { combatants: Object.assign(members, { find: f => [...members.values()].find(f) }),
+    rollInitiative: vi.fn(async ([id]) => { await Promise.resolve(); members.get(id).initiative = id; }) };
+  const add = (id, cast) => {
+    const member = { id, token: { getFlag: () => cast }, update: data => Object.assign(member, data) };
+    members.set(id, member);
+    return rollSummonInitiative(combat, member, cast);
+  };
+  await Promise.all([add(8, "cast1"), add(9, "cast1"), add(10, "cast2")]);
+  await add(11, "cast1");
+  await add(12, null);
+  expect([...members.values()].map(c => c.initiative)).toEqual([8, 8, 10, 8, 12]);
+  expect(combat.rollInitiative).toHaveBeenCalledTimes(3);
+});
+
+it("links legacy zone placement to the recurring activity only when the sibling exists", async () => {
+  const { legacyReplayOf } = await import("../module/scripts/adapter/areas/areas.mjs");
+  const id = "dnd5eactivity000";
+  const system = { identifier: "moonbeam", source: { rules: "2014" }, activities: new Map([[id, { type: "save" }]]) };
+  const cast = { id: "place", item: { type: "spell", system } };
+  expect(legacyReplayOf(cast)).toBe(id);
+  expect(legacyReplayOf({ ...cast, id })).toBeNull();
+  system.identifier = "web";
+  expect(legacyReplayOf(cast)).toBeNull();
+  system.activities.set("PRFBGysxlHdLt0l2", { type: "save" });
+  expect(legacyReplayOf(cast)).toBe("PRFBGysxlHdLt0l2");
+  system.source.rules = "2024";
+  expect(legacyReplayOf(cast)).toBeNull();
 });
