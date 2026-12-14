@@ -2,6 +2,25 @@
 
 Development build derived from Darshyne Core 5db40ce5. This fork targets the 2014 fifth-edition rules, including compatible later supplements. It has no campaign-specific dependencies. The module ID remains `dnd5e-combat` for API compatibility. Do not install both versions together.
 
+## Native character advancement
+
+This is a compatibility requirement for Core and all DAS Legacy companions. Character creation and levelling must remain usable with every DAS module disabled.
+
+- Leave the advancement manager, prompts, eligibility checks, choice validation and grant processing to dnd5e. Use the system's class, subclass and feat documents. Do not require a DAS character builder, progression pack or migration.
+- Preserve native advancement definitions, selected values, item IDs and grant links. Respect ability increases, feats, proficiency and expertise choices, spells, hit points, class levels and multiclass decisions. Never auto-select a player's options or award an additional copy of a granted feature.
+- Read the resulting documents for combat automation. A missing automation must never block a native choice. Treat explicitly requested document repairs separately from advancement.
+- Core can add basic combat action items such as Dash and Dodge on load. These can remain after deactivation. They are independent of class advancement.
+
+### Verification before changing advancement-sensitive code
+
+Run `tests/native-advancement.test.mjs` and `tests/phb3-advancement-enchantments.test.mjs`. For changes affecting player choices, repeat the following comparison in a disposable world with a GM and player.
+
+1. Use the native manager to build a player-owned legacy Fighter with Core disabled. Choose Athletics, Perception, Archery, average HP, Champion and two Dexterity increases of two points each. At Fighter 6 add Rogue 1, choosing Stealth and Expertise in Stealth and Perception.
+2. Repeat with Core enabled on a second character. Compare the class and subclass advancement records, granted feature origins and derived values on both clients. Normalize generated embedded item IDs before comparing.
+3. Disable Core, reload both clients, compare again and advance the second character to Fighter 7.
+
+On 14 December 2026, Foundry 14.370 and dnd5e 6.1.2 with Core 0.304.0 produced matching records and ten grant links per build, 45 HP, Dexterity 14 and proficiency +3. After deactivation the second character gained Remarkable Athlete and reached 51 HP. The test used the native wizard with automatic grants enabled. It did not cover every elective feat, spell or third-party class.
+
 ## Installation and scope
 
 1. Back up your test world. Use Foundry V14 with dnd5e 6.x, Legacy rules and the system's exhaustion automation. Disable Midi-QOL in this separate test world.

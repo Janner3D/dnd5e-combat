@@ -3,6 +3,7 @@
 Development fork of [Darshyne’s DAS Core](https://github.com/Darshyne/dnd5e-combat) for Foundry V14 and dnd5e 6.x. MIT attribution and the upstream package ID are preserved. This is a standalone 2014 conversion in progress. See [coverage and test plan](docs/legacy-2014.md) before installing.
 
 - Select **Legacy (2014)** in the system rules settings. Core stays inactive under Modern rules and with Midi-QOL.
+- **Character advancement stays native to dnd5e.** Players can create characters and level up with DAS disabled or absent. Use the normal character sheet and advancement prompts. [Suite compatibility requirements](docs/legacy-2014.md#native-character-advancement) apply to Core and companion development.
 - Use 2014 documents. Existing 2024 sheets, class progressions, spells and compendiums are not converted automatically.
 - Test in a separate world first. Upstream Core and this fork share the same module ID. Keep only one installed.
 - This fork deliberately keeps the upstream ID for settings, flags, compendium links and companion APIs. Install from the Legacy manifest only. Check that the installed manifest points to Janner3D/dnd5e-combat before updating. Lock the module between deliberate updates. To switch editions, back up your world and module folder first, remove the existing package and install the intended edition. Do not switch editions in a running world.
