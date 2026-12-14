@@ -1,3 +1,4 @@
+import { opportunityDecision } from "../../adapter/engine/opportunity-query.mjs";
 import { MODULE_ID } from "../../constants.mjs";
 import { actsFor, needsCheck } from "../../core/engine/requests.mjs";
 import { opportunityAttackers, opportunityMisses, entersAt, isCarried, reachStrikers, opportunityOutcome, opportunityProtection, sentinelRetaliation, reachCrossings, reactionBoundary } from "../../core/engine/reaction.mjs";
@@ -1073,12 +1074,12 @@ async function onLateOpportunity(message) {
   }
 }
 
-async function stopOnOpportunity(answer, attacker, token) {
+async function stopOnOpportunity(answer, attacker, token, key) {
+  if ( key !== currentTurnKey() ) return true;
   if ( !answer?.message ) return false;
   // War Caster casts a spell instead of making an opportunity attack.
   const spell = fromUuidSync(answer.used ?? "", { strict: false })?.item?.type === "spell";
   const sentinel = !spell && hasSentinel(attacker.actor);
-  const key = currentTurnKey();
   const result = await attackSettled(answer.message, sentinel ? token.uuid : null);
   if ( !sentinel ) return false;
   if ( key !== currentTurnKey() ) return true;
@@ -1089,7 +1090,7 @@ async function stopOnOpportunity(answer, attacker, token) {
 }
 
 /** Côté MJ actif : propose chaque attaque d'opportunité, l'une après l'autre, et attend son issue. */
-async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=null }={}) {
+async function handleOpportunityQuery({ token: tokenUuid, attackers, turn=currentTurnKey() }, { user=null }={}) {
   const token = await fromUuid(tokenUuid);
   // §472 : d'un joueur, seulement pour son propre token qui bouge, et des attaquants de la même scène.
   if ( needsCheck(user) ) {
@@ -1098,6 +1099,7 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
   }
   let asked = false;
   for ( const entry of attackers ) {
+    if ( turn !== currentTurnKey() || user?.active === false || !game.users.activeGM?.isSelf ) return false;
     const { token: uuid, enters=false } = (typeof entry === "string") ? { token: entry } : entry;
     const attacker = await fromUuid(uuid);
     if ( !attacker?.actor || !token ) continue;
@@ -1114,7 +1116,7 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
       if ( !options.length ) continue;
       log(`${token.name} comes within reach of ${attacker.name}'s ${options.map(o => o.name).join(", ")}: reaction offered`);
       const answer = await askReaction(attacker.actor, {
-        actor: attacker.actor.uuid,
+        actor: attacker.actor.uuid, opportunityTurn: turn,
         prompt: { key: "ReactionApproche", data: { mover: token.name } },
         options,
         target: null
@@ -1129,25 +1131,25 @@ async function handleOpportunityQuery({ token: tokenUuid, attackers }, { user=nu
       // §136 : Maître d'hast — réglée avant le déplacement, comme l'attaque d'opportunité (le coup tombe quand la créature arrive).
       log(`${token.name} is about to enter ${attacker.name}'s reach: Reactive Strike offered before the move`);
       const answer = await askReaction(attacker.actor, {
-        actor: attacker.actor.uuid,
+        actor: attacker.actor.uuid, opportunityTurn: turn,
         prompt: { key: "ReactionAllonge", data: { mover: token.name } },
         options: reactiveStrikesOf(attacker.actor).options.filter(atReach),
         target: token.uuid
       });
-      if ( await stopOnOpportunity(answer, attacker, token) ) return false;
+      if ( await stopOnOpportunity(answer, attacker, token, turn) ) return false;
       continue;
     }
     log(`${token.name} is about to leave ${attacker.name}'s reach: Opportunity Attack offered before the move`);
     announce("leavesReach", { actor: attacker.actor, source: token.actor, target: attacker.actor, mover: token.uuid });
     const answer = await askReaction(attacker.actor, {
-      actor: attacker.actor.uuid,
+      actor: attacker.actor.uuid, opportunityTurn: turn,
       prompt: { key: "ReactionOpportunite", data: { mover: token.name } },
       // §16.26 : Mage de guerre — un sort visant la seule créature qui s'en va, au lieu de l'attaque.
       // §134 : Rapide — « les attaques d'opportunité contre vous ont le Désavantage » : marqué sur l'attaque choisie.
       options: [...meleeAttacksOf(attacker.actor).options.filter(atReach), ...reactiveSpellsOf(attacker.actor)].map(o => (hamperedBy(token.actor) ? { ...o, hampered: hamperedBy(token.actor) } : o)),
       target: token.uuid
     });
-    if ( await stopOnOpportunity(answer, attacker, token) ) return false;
+    if ( await stopOnOpportunity(answer, attacker, token, turn) ) return false;
   }
   return true;
 }
@@ -1179,11 +1181,15 @@ export async function resolveOpportunity(token, attackers) {
   const before = hpOf(token) ?? 1;
   const gm = game.users.activeGM;
   try {
-    const allowed = gm?.isSelf ? await handleOpportunityQuery({ token: token.uuid, attackers })
-      : gm ? await gm.query(OPPORTUNITY_QUERY, { token: token.uuid, attackers }, { timeout: 120000 }) : true;
-    if ( allowed === false ) return false;
+    const turn = currentTurnKey();
+    const payload = { token: token.uuid, attackers, turn };
+    const allowed = await opportunityDecision(gm, () => gm.isSelf ? handleOpportunityQuery(payload)
+      : gm.query(OPPORTUNITY_QUERY, payload, { timeout: 120000 }),
+    () => game.users.activeGM?.id === gm.id && turn === currentTurnKey());
+    if ( !allowed ) return false;
   } catch(err) {
     console.warn(`${MODULE_ID} | Opportunity Attacks: no answer from the GM`, err);
+    return false;
   }
   return (before <= 0) || ((hpOf(token) ?? 1) > 0);
 }

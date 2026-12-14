@@ -1,4 +1,5 @@
-import { it, expect } from "vitest";
+import { sleetStormSave } from "../module/scripts/adapter/areas/areas.mjs";
+import { it, expect, vi, afterEach } from "vitest";
 import { sleepDice, sleepers } from "../module/scripts/core/spells/legacy-sleep.mjs";
 import { movingAreaTriggersEntry } from "../module/scripts/core/areas/area.mjs";
 import { CONTENT } from "../module/scripts/content/index.mjs";
@@ -30,3 +31,19 @@ it("conjuration uses creatures with their own initiative rather than damaging zo
     expect(rule.movable).toBeUndefined();
   }
 });
+
+it("Sleet Storm checks concentration independently only at turn start against the spell DC", async () => {
+  vi.stubGlobal("game", { settings: { get: () => null }, modules: new Map() });
+  const spell = { item: { type: "spell", flags: {}, system: { identifier: "sleet-storm" } }, save: { dc: { value: 16 } } };
+  const actor = { concentration: { effects: new Set(["bless"]) }, rollConcentration: vi.fn() };
+  await sleetStormSave(spell, actor, "enter");
+  await sleetStormSave({}, actor, "turnStart");
+  await sleetStormSave(spell, actor, "turnStart", { save: { dc: { value: 18 } } });
+  actor.concentration.effects.clear();
+  await sleetStormSave(spell, actor, "turnStart");
+  expect(actor.rollConcentration).toHaveBeenCalledTimes(1);
+  expect(actor.rollConcentration).toHaveBeenCalledWith({ target: 18, ability: "con" }, { configure: false });
+  expect(CONTENT["sleet-storm"].triggers[1].do).toEqual([{ type: "status", status: "prone" }]);
+});
+
+afterEach(() => vi.unstubAllGlobals());

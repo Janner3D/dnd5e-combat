@@ -554,7 +554,7 @@ export function sees({ observerId, targetId }) {
  * §211 : Se tenir prêt, pour un scénario — sans `name`, ce que le token peut préparer et son plan ; avec, le plan rangé (l'option dont
  * le nom contient `name`, le déclencheur, la créature `targetId`, l'emplacement le plus bas pour un sort), sans la fenêtre.
  */
-export async function ready({ tokenId, name=null, trigger="enters", targetId=null }={}) {
+export async function ready({ tokenId, name=null, trigger="enters", targetId=null, slot: requestedSlot=null }={}) {
   gmOnly();
   const token = viewedToken({ tokenId });
   const actor = token.actor;
@@ -569,9 +569,9 @@ export async function ready({ tokenId, name=null, trigger="enters", targetId=nul
   if ( !name ) return state();
   const option = options.find(o => o.name.toLowerCase().includes(String(name).toLowerCase()));
   if ( !option ) throw new Error(`nothing to ready named "${name}"`);
-  const slot = (option.spell && (option.level > 0)) ? (slotsFor(actor, option.level)[0]?.key ?? null) : null;
+  const slot = option.needsSlot ? (requestedSlot ?? slotsFor(actor, option.level)[0]?.key ?? null) : null;
   const target = targetId ? token.parent.tokens.get(targetId)?.uuid ?? null : null;
-  const plan = await setReadyPlan(actor, { option, trigger, target, slot });
+  const plan = await setReadyPlan(actor, { option, trigger, target, slot, debitAction: true });
   return { set: !!plan, ...state() };
 }
 

@@ -13,7 +13,7 @@ import { basicActionOf, basicActionOfActivity, basicChoiceOf, declaredBasicsOf, 
 import { castItemOf, contentOf, identifierOf } from "../../adapter/content/content.mjs";
 import { borneItemOf } from "../../adapter/engine/facts.mjs";
 import { linkedBearers } from "../../adapter/spells/cast-from.mjs";
-import { isRaging, rageOptionsTaken } from "../../adapter/characters/rage.mjs";
+import { frenzyAttackAvailable, isRaging, rageOptionsTaken } from "../../adapter/characters/rage.mjs";
 import { secondRageOption } from "../../core/turn/limits.mjs";
 import { metamagicLimit, mayHold } from "../../core/characters/metamagic-rules.mjs";
 import { metamagicKindOf, pendingMetamagic, metamagicRulesOf } from "../../adapter/characters/metamagic.mjs";
@@ -550,6 +550,18 @@ function onPreUseActivity(activity, usageConfig, dialogConfig, messageConfig) {
   const use = useIssues(activity, { cost: usageConfig[MODULE_ID]?.cost ?? null,
     attackMode: usageConfig[MODULE_ID]?.attackMode ?? null, recast: !!usageConfig[MODULE_ID]?.recast, usageConfig });
   const { combatant, budget, own, request } = use;
+  // The 2014 Berserker may use the bonus attack before or after the regular Attack action.
+  const prior = usageConfig[MODULE_ID] ?? {};
+  if ( !prior.frenzyAsked && !prior.cost && request?.cost === "action"
+    && frenzyAttackAvailable(activity, budget, own, prior.attackMode, currentTurnKey()) ) {
+    timedWait({ window: { title: loc("LegacyFrenzy.Title") }, content: `<p>${loc("LegacyFrenzy.Attack")}</p>`,
+      buttons: [{ action: "normal", label: loc("LegacyFrenzy.Regular"), default: true }, { action: "bonus", label: loc("LegacyFrenzy.Title") }]
+    }, { fallback: "normal" }).then(choice => {
+      const next = { ...prior, frenzyAsked: true, ...(choice === "bonus" ? { cost: "bonus" } : {}) };
+      return relaunchUse(activity, { ...usageConfig, [MODULE_ID]: next }, dialogConfig, messageConfig);
+    }).catch(err => console.error(MODULE_ID, "Frenzy", err));
+    return false;
+  }
   const legend = legendaryIssues(activity, combatant, own);
   const range = assessRange(activity);
   // Furtivité : il faut être hors du champ de vision de tout ennemi (règle 2024, adapter/vision/hide.mjs) — sauf Furtivité non gérée (issue #65).

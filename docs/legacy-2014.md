@@ -1,4 +1,4 @@
-# DAS Legacy Core 0.303.1
+# DAS Legacy Core 0.304.0
 
 Development build derived from Darshyne Core 5db40ce5. This fork targets the 2014 fifth-edition rules, including compatible later supplements. It has no campaign-specific dependencies. The module ID remains `dnd5e-combat` for API compatibility. Do not install both versions together.
 
@@ -23,7 +23,7 @@ Development build derived from Darshyne Core 5db40ce5. This fork targets the 201
 ## Boundaries
 
 - No exhaustive class, race, feat, item or monster conversion is claimed. Some incompatible automation was removed. Native 2014 activities or GM adjudication are required where no legacy handler exists. Imported item IDs, untranslated names and missing activities may affect matching.
-- Spend Inspiration manually before rolling with advantage. Heroic rerolls are disabled. Some smite spells, Frenzy, special attack modes, noncreature targets, maximum damage against plants, and the separate Sleet Storm concentration check may need manual handling.
+- Spend Inspiration manually before rolling with advantage. Heroic rerolls are disabled. Some smite spells, special attack modes, noncreature targets and maximum damage against plants may need manual handling.
 - Conjure spells require summon profiles. Group initiative and hostility after loss of concentration can require GM action. Check Sentinel paths across floors and terrain separately. Verify Twinned Spell targeting and point pools on the actual character.
 - Revised-format parsers, historical release notes, inactive code and upstream extension fixtures remain for compatibility. Some upstream text still references revised data. New labels may fall back to English. Regenerated references describe the API and do not certify rules parity.
 - The automated suite includes generic engine tests, mock Foundry hooks, and tests of optional or historical data. `tests/fixtures/revised-examples.mjs` is test-only. Those checks do not measure legacy coverage. Run the live scenarios above before adoption.
@@ -53,14 +53,23 @@ The repeat run used a fresh world with Core alone. A second player joined as the
 ### Final checks with the legacy SRD
 
 - In a disposable world with player summon permissions, two wolves from one Conjure Animals cast shared initiative 17. Ending concentration removed both. A fresh cast gave both wolves 22. Tokens retain individual combatant entries with the same initiative. The test supplied the actor and placements to the native summon activity.
-- The Ready helper held Magic Missile for one slot. With sight to the caster, the player released it after an enemy Fire Bolt. Both clients saw the same damage, concentration ended and the slot was not charged twice. The helper bypasses the initial Ready action debit.
+- The Ready helper held Magic Missile for one slot. With sight to the caster, the player released it after an enemy Fire Bolt. Both clients saw the same damage, concentration ended and the slot was not charged twice. In 0.304.0 the helper also spends the initial action.
 - Moonbeam warned on an attempted same-turn move. A later move over a stationary creature did no immediate damage. Its next turn began with a successful Constitution save for half damage. A player reload retained the region and HP. Ending concentration removed the region.
-- A Sentinel decision delayed beyond 20 seconds can stop the current movement while waiting for an outcome. After a late miss, resume the move manually. The late-response path was checked offline only.
+- A Sentinel decision delayed beyond 20 seconds can stop the current movement while waiting for an outcome. After a late miss, resume the move manually. Automated tests cover late outcomes and interrupted GM queries.
 
 ### Haste and projectiles
 
 - Legacy Haste works with a single Hastened effect. A mid-turn cast grants one restricted action. Ending it prevents movement and actions through the end of the target's next turn without imposing Incapacitated.
 - Magic Missile can prepare the next same-target card once the author rolls damage. The GM waits for the previous resolution before opening the next one. Split targets and attack rolls stay sequential. Manual allocation distributes only the remaining shots.
 - Isolated GM and player checks covered Haste, Shield blocking all darts, Counterspell against Shield, spell slot costs, and a split volley with one excess target selection. Network delays were simulated locally.
+
+### 0.304.0 rehearsal
+
+The isolated Foundry 14.370 server ran dnd5e 6.1.2 with a GM, player, DAE, libWrapper, socketlib, Sequencer, Tidy 5e, Item Piles and its dnd5e integration. These were coexistence checks. Companion modules and conflicting engines were excluded.
+
+- Foundry Setup installed 0.303.1 from a loopback manifest and detected 0.304.0 as an upgrade. The same module ID preserved the player-owned actor, its flag and 25 items, a changed cover setting, active scene and combat. Check the manifest owner before updating. Never install both Core editions together.
+- Native advancement manager clones for all 12 legacy SRD classes reached level 20 and proficiency +6. The test applied automatic grants and inspected choices, without completing interactive build decisions or testing paid subclasses.
+- A player accepted Frenzy on a legacy Rage effect. Ending the effect removed the marker and added one exhaustion level. The Ready helper spent one action and one slot for Magic Missile. A forced high-DC Sleet Storm turn-start check ended that concentration on failure, while entry alone triggered no concentration roll.
+- Closing the GM client during an opportunity reaction denied movement. Rejoining preserved HP and the token position. The test called Core's movement resolver directly. A real hosted server and external package distribution were outside this rehearsal.
 
 Rules reference: [2014 Basic Rules](https://www.dndbeyond.com/sources/dnd/basic-rules-2014), especially [Combat](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat), [Using Ability Scores](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/using-ability-scores) and [Conditions](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/appendix-a-conditions).

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readyOption, readyOptionsOf, readyNeedsSlot } from "../module/scripts/adapter/turn/ready.mjs";
-import { readyPlanOf, readyTriggered, readyReach, READY_TRIGGERS } from "../module/scripts/core/turn/ready.mjs";
+import { readyDebit, readyPlanOf, readyTriggered, readyReach, READY_TRIGGERS } from "../module/scripts/core/turn/ready.mjs";
 
 const plan = (over={}) => ({ activity: "Actor.a.Item.b.Activity.c", name: "Épée longue", trigger: "enters", target: null, reach: { value: 5, units: "ft" }, ...over });
 const ok = { enemies: true, reactionAvailable: true, incapacitated: false, sees: true };
@@ -54,4 +54,12 @@ it("readied spell release never takes another slot, including for slotless spell
   expect(readyOption(plan({ held: "hold" })).usage.consume.spellSlot).toBe(false);
   expect(readyOption(plan({ held: "hold", slot: "pact" })).usage).toEqual({ consume: { spellSlot: false }, spell: { slot: "pact" } });
   expect(readyOption(plan()).usage).toBe(null);
+});
+
+it("charges one action for a direct Ready, never an extra Haste action or reaction", () => {
+  const before = { action: 1, limited: 1, reaction: 1 };
+  expect(readyDebit(before, false)).toBeNull();
+  const after = readyDebit(before, true);
+  expect(after).toEqual({ ...before, action: 0, readied: true });
+  expect(readyDebit(after, true)).toBeNull();
 });

@@ -5,6 +5,7 @@ Development fork of [Darshyne’s DAS Core](https://github.com/Darshyne/dnd5e-co
 - Select **Legacy (2014)** in the system rules settings. Core stays inactive under Modern rules and with Midi-QOL.
 - Use 2014 documents. Existing 2024 sheets, class progressions, spells and compendiums are not converted automatically.
 - Test in a separate world first. Upstream Core and this fork share the same module ID. Keep only one installed.
+- This fork deliberately keeps the upstream ID for settings, flags, compendium links and companion APIs. Install from the Legacy manifest only. Check that the installed manifest points to Janner3D/dnd5e-combat before updating. Lock the module between deliberate updates. To switch editions, back up your world and module folder first, remove the existing package and install the intended edition. Do not switch editions in a running world.
 - No other DAS modules are required. Companion compatibility remains unverified.
 
 The engine patches neither the Foundry core nor the system: it only uses public hooks. It exposes an API for

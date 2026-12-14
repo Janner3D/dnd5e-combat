@@ -283,6 +283,8 @@ export async function spendSmite(actor, option) {
     return;
   }
   const value = Number(actor.system.spells[option.slot]?.value) || 0;
+  // A slot spent while the choice dialog was open cannot power a second hit.
+  if ( option.rule?.divine && value < 1 ) return false;
   await actor.update({ [`system.spells.${option.slot}.value`]: Math.max(0, value - 1) });
 }
 
@@ -368,7 +370,7 @@ export async function chooseSmite(activity, attackMessage) {
   const option = await askSmite(actor, target, options);
   const dice = option ? smiteDamage(option, target) : null;
   if ( !dice ) return null;
-  await spendSmite(actor, option);
+  if ( await spendSmite(actor, option) === false ) return null;
   if ( option.rider ) {
     // §87 : les dés au type de dégâts de l'arme (manœuvres) ; la sauvegarde d'une faveur bornée en taille, seulement contre une cible
     // assez petite (Attaque repoussante, Croc-en-jambe : « Large or smaller »).

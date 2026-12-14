@@ -12,7 +12,7 @@
  */
 
 import { MODULE_ID } from "../../constants.mjs";
-import { contentOf, entryOfIdentifier } from "../content/content.mjs";
+import { identifierOf, contentOf, entryOfIdentifier } from "../content/content.mjs";
 import { potionOfCast } from "../items/potions.mjs";
 import { translateShapes, shapeCenter, expiryTime, siblingsByMoment, fromPulseReached } from "../../core/areas/area.mjs";
 import { stepsOf, holds } from "../../core/engine/triggers.mjs";
@@ -30,6 +30,14 @@ const LEGACY_REPLAYS = new Map([
   ["spike-growth", "dnd5eactivity000"], ["web", "PRFBGysxlHdLt0l2"],
   ["wall-of-fire", "mVqRN9uGISDMRO1z"], ["insect-plague", "bUIKbTl1GBitYgEi"]
 ]);
+
+// 2014 PH errata p. 285. The standard concentration chat listener handles failure.
+// This save is independent of the Dexterity save and never triggered merely by entering.
+export async function sleetStormSave(activity, actor, event, sibling=null) {
+  if ( event !== "turnStart" || !activity?.item || identifierOf(activity.item).id !== "sleet-storm" || contentOf(activity.item).withoutDas || !actor?.concentration?.effects?.size ) return;
+  const dc = Number(sibling?.save?.dc?.value || activity.save?.dc?.value || activity.actor?.system?.attributes?.spell?.dc);
+  if ( Number.isFinite(dc) && dc > 0 ) await actor.rollConcentration({ target: dc, ability: "con" }, { configure: false });
+}
 
 export function legacyReplayOf(activity) {
   const item = activity?.item;
@@ -190,6 +198,8 @@ export function describeTarget(token) {
 export async function replayAgainst(usageMessage, token, tick, { activity: siblingId=null }={}) {
   const activity = usageMessage.getAssociatedActivity?.();
   const sibling = siblingId ? activity?.item?.system.activities?.get(siblingId) : null;
+  await sleetStormSave(activity, token.actor, tick.event, sibling)
+    .catch(error => console.error(MODULE_ID, "Sleet Storm concentration save", error));
   const system = { ...usageMessage.system.toObject(), targets: [describeTarget(token)] };
   if ( sibling ) system.activity = { ...(system.activity ?? {}), ...sibling.messageSources.activity };
   return ChatMessage.implementation.create({

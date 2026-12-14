@@ -1,11 +1,18 @@
 /**
- * §211 : Se tenir prêt (Ready, règles 2024) — une action préparée à son tour, jouée plus tard par la Réaction, quand un déclencheur
+ * §211 : Se tenir prêt (Ready, règles 2014) — une action préparée à son tour, jouée plus tard par la Réaction, quand un déclencheur
  * perceptible survient, jusqu'au début de son prochain tour. Fonctions pures : le plan, et ce qui le déclenche.
  *
  * Le plan est rangé dans le budget du tour (`readied`, core/turn/turn.mjs) : remis à neuf au début du tour du combattant, il expire avec lui.
  */
 
 /** Les déclencheurs proposés : un ennemi arrive à portée de l'action préparée, attaque, lance un sort. */
+import { basicAction } from "./turn.mjs";
+
+// The native Ready activity already spends the action. Direct scenario calls must do so once.
+export function readyDebit(budget, ownTurn) {
+  return ownTurn && budget.action > 0 ? basicAction(budget, "ready") : null;
+}
+
 export const READY_TRIGGERS = Object.freeze(["enters", "attacks", "casts"]);
 
 /** Le plan préparé du budget, ou null (`readied: true` sans plan : l'action prise, le déclencheur laissé à la table). */

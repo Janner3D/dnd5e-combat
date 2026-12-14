@@ -1,7 +1,8 @@
+import { askChoice } from "../../adapter/engine/choices.mjs";
 /** 2014 Rage persists through an attack on a hostile creature or damage since the previous turn. */
 import { mindlessChanges, rageDamageTaken, relentlessDC } from "../../core/characters/legacy.mjs";
 import { MODULE_ID, hpByEngine } from "../../constants.mjs";
-import { isRaging, barbarianRule, statusEndsRage, endRage, keepRage, rageKeptOn, relentlessAtZero, recklessChoice } from "../../adapter/characters/rage.mjs";
+import { frenzyEndUpdate, frenzyFeature, isRaging, barbarianRule, statusEndsRage, endRage, keepRage, rageKeptOn, relentlessAtZero, recklessChoice } from "../../adapter/characters/rage.mjs";
 import { markData, marksOn } from "../../adapter/attack/mastery.mjs";
 import { combatantFor, isOwnTurn, currentTurnKey, usageTokenOf, speakerTokenOf } from "../../adapter/turn/turn.mjs";
 import { ensureDowned, AFTER_ZERO_HP_MS } from "../../adapter/health/death.mjs";
@@ -285,12 +286,23 @@ async function syncDuringRage(actor) {
   if ( (actor?.documentName !== "Actor") || !game.users.activeGM?.isSelf ) return;
   const raging = isRaging(actor);
   const was = !!actor.getFlag(MODULE_ID, DURING_RAGE_FLAG);
+  const frenzy = frenzyFeature(actor);
+  if ( !raging ) {
+    const change = frenzyEndUpdate(actor);
+    if ( change ) await actor.update(change);
+  } else if ( frenzy && !was && !actor.getFlag(MODULE_ID, "frenzy") ) {
+    const turn = currentTurnKey();
+    const answer = await askChoice(actor, { actor: actor.uuid, item: frenzy.name,
+      prompt: loc("LegacyFrenzy.Prompt"),
+      options: [{ id: "no", label: loc("LegacyFrenzy.Normal") }, { id: "yes", label: loc("LegacyFrenzy.Enter") }] });
+    await actor.setFlag(MODULE_ID, "frenzy", { turn, active: answer?.id === "yes" });
+  }
   const mindless = raging && actor.items.some(i => identifierOf(i).id === "mindless-rage");
   const suspended = mindlessChanges(actor.effects, mindless, MODULE_ID);
   if ( suspended.length ) await actor.updateEmbeddedDocuments("ActiveEffect", suspended);
   // Plus aucune aptitude tenue par la Rage (retirée pendant une Rage) : la marque d'entrée ne doit pas survivre, sinon la prochaine entrée
   // en Rage ne serait pas vue comme telle.
-  if ( !actor.items.some(i => contentOf(i).entry?.duringRage) ) {
+  if ( !frenzy && !actor.items.some(i => contentOf(i).entry?.duringRage) ) {
     if ( was ) await actor.unsetFlag(MODULE_ID, DURING_RAGE_FLAG);
     return;
   }
@@ -323,7 +335,8 @@ async function syncDuringRage(actor) {
 }
 
 const laterDuringRage = actor => (actor?.documentName === "Actor")
-  && (actor.items.some(i => contentOf(i).entry?.duringRage) || actor.getFlag(MODULE_ID, DURING_RAGE_FLAG))
+  && (actor.items.some(i => contentOf(i).entry?.duringRage) || actor.getFlag(MODULE_ID, DURING_RAGE_FLAG)
+    || actor.getFlag(MODULE_ID, "frenzy") || frenzyFeature(actor))
   ? enqueue(`duringRage:${actor.uuid}`, () => syncDuringRage(actor)) : null;
 
 export function registerBarbarian() {

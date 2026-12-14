@@ -24,6 +24,7 @@
 const PHB = "dnd-players-handbook";
 
 export const RELEASES = Object.freeze([
+  { version: "0.304.0", development: true, tested: { foundry: "14.370", system: "6.1.2" }, changes: ["legacyCheck"] },
   { version: "0.303.1", development: true, changes: ["legacyRules"] },
   {
     // `tested`: full two-bench pass of 2026-12-10 on 4f424510 + Combat UI e877c65 + Loot & Trade 56cbc68 (575 scenarios, 564 first

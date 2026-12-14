@@ -427,6 +427,9 @@ export async function handleReactionQuery(payload, { user=null }={}) {
   }, { fallback: "none", awaiting: { actor, kind: "reaction" } });
   const { option, slot: chosenSlot } = choices[Number(String(choice ?? "").replace("use", ""))] ?? {};
   if ( !choice?.startsWith?.("use") || !option ) return null;
+  // A delayed dialog must not spend the next turn's reaction or execute for a departed GM.
+  if ( payload.opportunityTurn != null && (payload.opportunityTurn !== currentTurnKey()
+    || (user && user.id !== game.users.activeGM?.id)) ) return null;
 
   // §72 : une réaction qui vise le réacteur lui-même ; sinon la source, si la fenêtre en a une.
   const selfToken = option.targetSelf ? (actor?.token ?? actor?.getActiveTokens?.(false, true)?.[0] ?? null) : null;

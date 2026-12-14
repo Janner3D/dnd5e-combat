@@ -15,7 +15,7 @@
  */
 
 import { MODULE_ID } from "../../constants.mjs";
-import { READY_TRIGGERS, readyPlanOf, readyTriggered } from "../../core/turn/ready.mjs";
+import { READY_TRIGGERS, readyDebit, readyPlanOf, readyTriggered } from "../../core/turn/ready.mjs";
 import { passReadiedSpell } from "../engine/gates.mjs";
 import { readyNeedsSlot, readyOptionsOf, slotsFor, spendSlot, holdSpell } from "../../adapter/turn/ready.mjs";
 import { basicActionOf } from "../../adapter/turn/basics.mjs";
@@ -105,10 +105,17 @@ async function onReadyUsed(activity) {
  * @param {Actor5e} actor
  * @param {{option: object, trigger: string, target?: string|null, slot?: string|null}} choice  `option` : de `readyOptionsOf`.
  */
-export async function setReadyPlan(actor, { option, trigger, target: targetUuid=null, slot=null }) {
+export async function setReadyPlan(actor, { option, trigger, target: targetUuid=null, slot=null, debitAction=false }) {
   const combatant = combatantFor(actor);
   const token = tokenOf(actor);
   if ( !combatant || !option || !READY_TRIGGERS.includes(trigger) ) return null;
+  const payAction = async () => {
+    if ( !debitAction ) return true;
+    const next = readyDebit(readBudget(combatant), game.combat?.combatant?.id === combatant.id);
+    if ( !next ) return false;
+    await writeBudget(combatant, next);
+    return true;
+  };
   const target = targetUuid ? await fromUuid(targetUuid) : null;
   const plan = { activity: option.activity, name: option.name, img: option.img, trigger, reach: option.reach,
     target: target?.uuid ?? null, targetName: target?.name ?? null, slot: null, held: null };
@@ -119,8 +126,14 @@ export async function setReadyPlan(actor, { option, trigger, target: targetUuid=
       || (spell.activation?.type || spell.item.system.activation?.type || "action") !== "action" ) return null;
     const level = Number(spell.item.system.level) || 0;
     if ( level > 0 && readBudget(combatant).bonusSpellCast ) { ui.notifications.warn(loc("Souci.slotAlreadyCast")); return null; }
-    if ( readyNeedsSlot(spell) ) {
-      if ( !slotsFor(actor, level).some(s => s.key === slot) || !(await spendSlot(actor, slot)) ) {
+    const needsSlot = readyNeedsSlot(spell);
+    if ( needsSlot && !slotsFor(actor, level).some(s => s.key === slot) ) {
+      ui.notifications.warn(loc("Pret.SansEmplacement"));
+      return null;
+    }
+    if ( !(await payAction()) ) return null;
+    if ( needsSlot ) {
+      if ( !(await spendSlot(actor, slot)) ) {
         ui.notifications.warn(loc("Pret.SansEmplacement"));
         return null;
       }
@@ -133,7 +146,7 @@ export async function setReadyPlan(actor, { option, trigger, target: targetUuid=
     const held = await holdSpell(spell);
     if ( !held?.uuid ) return null;
     plan.held = held.uuid;
-  }
+  } else if ( !(await payAction()) ) return null;
   await writeBudget(combatant, { ...readBudget(combatant), readied: plan });
   const when = loc(`Pret.Si.${trigger}`) + (plan.targetName ? ` (${plan.targetName})` : "");
   if ( token ) notice(token, loc("Pret.Annonce", { action: plan.name }), "info");

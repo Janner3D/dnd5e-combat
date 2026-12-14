@@ -1,6 +1,6 @@
 /** 2014 Rage and Persistent Rage. */
 import { MODULE_ID } from "../../constants.mjs";
-import { contentOf } from "../content/content.mjs";
+import { identifierOf, contentOf } from "../content/content.mjs";
 import { currentTurnKey } from "../turn/turn.mjs";
 import { comesFromItemEffect } from "../engine/triggers.mjs";
 import { originItemOf } from "../engine/facts.mjs";
@@ -9,7 +9,7 @@ import { originItemOf } from "../engine/facts.mjs";
 export function rageOf(actor) {
   for ( const item of actor?.items ?? [] ) {
     const rule = contentOf(item).entry?.rage;
-    const effect = rule ? item.effects.get(rule.effect) ?? item.effects.find(e => e.name === item.name) : null;
+    const effect = rule ? item.effects?.get?.(rule.effect) ?? item.effects?.find?.(e => e.name === item.name) : null;
     if ( effect ) return { item, rule: { ...rule, effect: effect.id }, effect };
   }
   return null;
@@ -94,4 +94,29 @@ export function rageOptionsTaken(item) {
   const actor = item?.actor;
   if ( !actor ) return [];
   return Array.from(actor.effects ?? []).filter(e => !e.transfer && !e.disabled && (originItemOf(e) === item));
+}
+
+/** The owner decides at Rage entry. The bonus attack is available on subsequent turns only. */
+export function frenzyFeature(actor) {
+  return actor?.items?.find?.(item => item.type === "feat" && identifierOf(item).id === "frenzy" && !contentOf(item).withoutDas);
+}
+
+export function frenzyAttackAvailable(activity, budget, own, mode, turn) {
+  if ( !own || !turn || !(budget?.bonus > 0) || activity?.type !== "attack" || activity.attack?.type?.value !== "melee"
+    || mode?.startsWith("thrown") || mode?.endsWith("offhand") ) return false;
+  if ( activity.item?.type !== "weapon" && !["weapon", "unarmed"].includes(activity.attack?.type?.classification) ) return false;
+  if ( activity.item?.type === "spell" ) return false;
+  const state = activity.actor?.getFlag?.(MODULE_ID, "frenzy");
+  return !!state?.active && state.turn !== turn && isRaging(activity.actor);
+}
+
+/** Remove the marker and add exactly one level together so repeated effect hooks cannot charge twice. */
+export function frenzyEndUpdate(actor) {
+  const state = actor.getFlag(MODULE_ID, "frenzy");
+  if ( !state ) return null;
+  const update = { ["flags." + MODULE_ID + ".-=frenzy"]: null };
+  if ( state.active && !actor.system?.traits?.ci?.value?.has?.("exhaustion") ) {
+    update["system.attributes.exhaustion"] = Math.min(6, (Number(actor.system?.attributes?.exhaustion) || 0) + 1);
+  }
+  return update;
 }
